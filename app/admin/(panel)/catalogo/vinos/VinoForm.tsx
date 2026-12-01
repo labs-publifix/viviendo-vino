@@ -12,7 +12,7 @@ import { AROMAS, EJES_PERFIL, NIVELES_PERFIL, NOMBRE_EJE, OCASIONES, PLATOS, ROL
 import { centavosATexto, pesos, precioACentavos, TIPOS } from "@/lib/admin/catalogo-rules";
 import { comisionMPEstimada, MARGEN_MINIMO_BPS, margenBotella, precioMinimo } from "@/lib/admin/pedidos-rules";
 import { discountPercent } from "@/lib/money";
-import { guardarVino, type VinoState } from "../actions";
+import { eliminarVino, guardarVino, type VinoState } from "../actions";
 import styles from "../catalogo.module.css";
 import { recortarFoto } from "../../_ui/foto";
 import { Select } from "../../_ui/Select";
@@ -51,7 +51,7 @@ const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado",
 const FOTO_W = 880;
 const FOTO_H = 1184;
 
-export function VinoForm({ vino, categorias, aliados, inventario }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode }) {
+export function VinoForm({ vino, categorias, aliados, inventario, vendido = false }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode; vendido?: boolean }) {
   const router = useRouter();
   const nuevo = !vino.id;
   const [v, setV] = useState({
@@ -290,6 +290,7 @@ export function VinoForm({ vino, categorias, aliados, inventario }: { vino: Vino
               </a>
             )}
           </section>
+          {vino.id && <EliminarVino id={vino.id} nombre={vino.nombre_oficial} vendido={vendido} enKits={vino.kits} />}
         </aside>
       </div>
 
@@ -356,6 +357,58 @@ function PerfilSabor({ perfil, tipo, errores }: { perfil: PerfilInput; tipo: str
         <small className={styles.small}>Por qué lo sugerimos, en una frase. Si la dejas vacía se usa la descripción del vino.</small>
         {errores.perfil_argumento && <small className={styles.err}>{errores.perfil_argumento}</small>}
       </label>
+    </section>
+  );
+}
+
+/** Eliminar del catálogo: solo un vino que nunca se vendió y no está en un kit. Si ya se vendió, se oculta. */
+function EliminarVino({ id, nombre, vendido, enKits }: { id: string; nombre: string; vendido: boolean; enKits: string[] }) {
+  const router = useRouter();
+  const [confirmando, setConfirmando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const bloqueo = vendido
+    ? "Ya tiene pedidos: no se puede eliminar sin perder ese historial. Para quitarlo de la tienda, apaga “Mostrar en la tienda”."
+    : enKits.length
+      ? `Está en ${enKits.join(", ")}. Quítalo de esos kits antes de eliminarlo.`
+      : null;
+  return (
+    <section className={styles.card} aria-labelledby="eliminar-vino">
+      <h3 id="eliminar-vino">Eliminar del catálogo</h3>
+      {bloqueo ? (
+        <p className={styles.small}>{bloqueo}</p>
+      ) : confirmando ? (
+        <>
+          <p className={styles.small}>¿Eliminar “{nombre}”? Se borran el vino, su foto en la tienda, su perfil de sabor y sus movimientos de inventario. No se puede deshacer.</p>
+          <div className={styles.inline}>
+            <Button
+              type="button"
+              variant="secondary"
+              loading={pending}
+              onClick={async () => {
+                setPending(true);
+                const r = await eliminarVino(id);
+                setPending(false);
+                if (r.error) return setError(r.error);
+                router.replace("/admin/catalogo/vinos");
+              }}
+            >
+              Sí, eliminar
+            </Button>
+            <button type="button" className={styles.linkBtn} onClick={() => setConfirmando(false)}>
+              Cancelar
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className={styles.small}>Solo para un vino que se cargó por error o que nunca se vendió. Si solo quieres que deje de verse, apaga “Mostrar en la tienda”.</p>
+          <button type="button" className={styles.linkBtn} onClick={() => setConfirmando(true)}>
+            Eliminar este vino
+          </button>
+        </>
+      )}
+      {error && <Notice kind="error">{error}</Notice>}
     </section>
   );
 }

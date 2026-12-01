@@ -175,6 +175,29 @@ async function guardarPerfil(slug: string, nombre: string, tipo: string, uva: st
   else updateTag("wine_profiles");
 }
 
+/**
+ * Elimina un vino del catálogo (solo admin). Solo si nunca se vendió ni se apartó y no está en un kit prearmado; si
+ * no, se oculta (para conservar pedidos, finanzas e inventario). Se borran también su perfil y sus movimientos.
+ */
+export async function eliminarVino(id: string): Promise<{ ok?: boolean; error?: string; message?: string }> {
+  const user = await requireAdmin(["admin"]);
+  if (!UUID.test(id)) return { error: "No se pudo eliminar. Recarga la página." };
+  const db = supabaseAdmin();
+  const { data: antes } = await db.from("productos").select(VINO_COLS).eq("id", id).maybeSingle();
+  if (!antes) return { ok: true, message: "Ese vino ya no existe." };
+  const { error } = await db.rpc("admin_eliminar_producto", { p_producto: id });
+  if (error?.message === "tiene_ventas") return { error: "Este vino ya tiene pedidos, así que no se puede eliminar sin perder ese historial. Apaga “Mostrar en la tienda” para ocultarlo." };
+  if (error?.message === "en_kit") return { error: "Este vino está en un kit prearmado. Quítalo del kit (o elimina el kit) antes de eliminarlo." };
+  if (error) {
+    console.error("admin/catalogo: no se eliminó el vino", error.code);
+    return { error: "No se pudo eliminar el vino. Intenta otra vez." };
+  }
+  await audit(user, "eliminar", "productos", id, antes, null);
+  updateTag("wine_profiles");
+  done([`/vinos/${antes.slug}`]);
+  return { ok: true, message: `Eliminaste “${antes.nombre_oficial}” del catálogo.` };
+}
+
 // ---------- Kit prearmado (solo admin) ----------
 
 export async function guardarKit(_prev: KitState, form: FormData): Promise<KitState> {

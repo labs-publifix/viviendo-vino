@@ -6,7 +6,7 @@ import { Icon } from "@/app/_ui/Icon";
 import type { PasoAlta } from "@/lib/admin/alta-rules";
 import { TextArea, TextField } from "@/app/_ui/Field";
 import { Notice } from "@/app/_ui/Notice";
-import { guardarAliado, pausarAliado, type AliadoState } from "./actions";
+import { darDeBajaAliado, eliminarAliado, guardarAliado, pausarAliado, type AliadoState } from "./actions";
 import styles from "../config.module.css";
 
 export type AliadoRow = {
@@ -32,14 +32,19 @@ export type AliadoRow = {
   /** Lo que tiene y lo que le falta para venderse (los requeridos impiden publicarlo). */
   pasos: PasoAlta[];
   listo: boolean;
+  /** Dado de baja (deja de vender; su historial se conserva). */
+  baja: boolean;
+  /** Tiene pedidos o transferencias: no se puede eliminar, solo dar de baja. */
+  vendio: boolean;
 };
-type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas" | "pasos" | "listo">;
+type Baja = "suspender" | "baja" | "eliminar";
+type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas" | "pasos" | "listo" | "baja" | "vendio">;
 const VACIO: Campos = { nombre: "", nombre_publico: "", descripcion_publica: "", ciudad: "", estado: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
 
 export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
   const [nuevo, setNuevo] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
-  const [confirmando, setConfirmando] = useState<string | null>(null);
+  const [confirmando, setConfirmando] = useState<{ id: string; tipo: Baja } | null>(null);
   const [aviso, setAviso] = useState<{ ok?: boolean; message?: string; error?: string } | null>(null);
   const [pending, start] = useTransition();
 
@@ -78,7 +83,7 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
                 <p className={styles.memberMeta}>
                   <span className={styles.badge} data-estado={a.activo ? "activo" : "sin-acceso"}>
                     <span className={styles.dot} aria-hidden="true" />
-                    {a.activo ? "En la tienda" : "No se ve en la tienda"}
+                    {a.activo ? "En la tienda" : a.baja ? "Dado de baja" : a.vendio ? "Suspendido" : "No se ve en la tienda"}
                   </span>
                   <span>Margen mínimo {a.margen_minimo} %</span>
                   <span>
@@ -90,48 +95,55 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
                 </p>
               </div>
               <div className={styles.memberActions}>
-                {confirmando === a.id ? (
-                  <div className={styles.confirm} role="group" aria-label={`Confirmar: pausar a ${a.nombre}`}>
-                    <span>¿Pausarlo? Sus {a.vinos} vinos y sus kits dejan de verse en la tienda.</span>
-                    <button
-                      type="button"
-                      className={styles.danger}
-                      disabled={pending}
-                      onClick={() => {
-                        setConfirmando(null);
-                        start(async () => setAviso(await pausarAliado(a.id, false)));
-                      }}
-                    >
-                      Sí, pausar
-                    </button>
-                    <button type="button" className={styles.textBtn} onClick={() => setConfirmando(null)} autoFocus>
-                      Cancelar
-                    </button>
-                  </div>
+                {confirmando?.id === a.id ? (
+                  <Confirmar
+                    aliado={a}
+                    tipo={confirmando.tipo}
+                    pending={pending}
+                    onCancel={() => setConfirmando(null)}
+                    onOk={(texto) => {
+                      const tipo = confirmando.tipo;
+                      setConfirmando(null);
+                      start(async () =>
+                        setAviso(tipo === "suspender" ? await pausarAliado(a.id, false) : tipo === "baja" ? await darDeBajaAliado(a.id) : await eliminarAliado(a.id, texto)),
+                      );
+                    }}
+                  />
                 ) : (
                   <>
                     <button type="button" className={styles.textBtn} disabled={pending} onClick={() => (setEditando(a.id), setNuevo(false), setAviso(null))}>
                       Editar<span className="vv-sr-only"> {a.nombre}</span>
                     </button>
                     {a.activo ? (
-                      <button type="button" className={`${styles.textBtn} ${styles.textDanger}`} disabled={pending} onClick={() => setConfirmando(a.id)}>
-                        Pausar<span className="vv-sr-only"> {a.nombre}</span>
+                      <button type="button" className={styles.textBtn} disabled={pending} onClick={() => setConfirmando({ id: a.id, tipo: "suspender" })}>
+                        Suspender<span className="vv-sr-only"> {a.nombre}</span>
                       </button>
                     ) : (
                       <button
                         type="button"
                         className={styles.textBtn}
-                        disabled={pending || !a.listo}
-                        title={a.listo ? undefined : "Le falta lo necesario para vender (ver la lista)."}
+                        disabled={pending || (!a.listo && !a.baja)}
+                        title={a.listo || a.baja ? undefined : "Le falta lo necesario para vender (ver la lista)."}
                         onClick={() => start(async () => setAviso(await pausarAliado(a.id, true)))}
                       >
-                        Publicar en la tienda<span className="vv-sr-only"> {a.nombre}</span>
+                        {a.baja || a.vendio ? "Reactivar" : "Publicar en la tienda"}
+                        <span className="vv-sr-only"> {a.nombre}</span>
+                      </button>
+                    )}
+                    {!a.baja && a.vendio && (
+                      <button type="button" className={`${styles.textBtn} ${styles.textDanger}`} disabled={pending} onClick={() => setConfirmando({ id: a.id, tipo: "baja" })}>
+                        Dar de baja<span className="vv-sr-only"> {a.nombre}</span>
+                      </button>
+                    )}
+                    {!a.vendio && (
+                      <button type="button" className={`${styles.textBtn} ${styles.textDanger}`} disabled={pending} onClick={() => setConfirmando({ id: a.id, tipo: "eliminar" })}>
+                        Eliminar<span className="vv-sr-only"> {a.nombre}</span>
                       </button>
                     )}
                   </>
                 )}
               </div>
-              {(!a.activo || a.pasos.some((p) => !p.ok)) && <Pasos aliado={a} />}
+              {!a.baja && (!a.activo || a.pasos.some((p) => !p.ok)) && <Pasos aliado={a} />}
             </li>
           ),
         )}
@@ -250,6 +262,40 @@ function Pasos({ aliado }: { aliado: AliadoRow }) {
     <div className={styles.alta}>
       <p className={styles.altaTitulo}>{aliado.listo ? "Listo para publicarse en la tienda." : "Para publicarlo en la tienda:"}</p>
       {contenido}
+    </div>
+  );
+}
+
+const CONFIRMAR: Record<Baja, { titulo: (a: AliadoRow) => string; boton: string }> = {
+  suspender: {
+    titulo: (a) => `¿Suspender a ${a.nombre}? Sus ${a.vinos} vinos y sus kits dejan de verse en la tienda hasta que lo reactives. Su gente sigue entrando al panel.`,
+    boton: "Sí, suspender",
+  },
+  baja: {
+    titulo: (a) =>
+      `¿Dar de baja a ${a.nombre}? Sale de la tienda, sus vinos y kits se ocultan y sus ${a.personas} ${a.personas === 1 ? "persona pierde" : "personas pierden"} el acceso al panel. Sus pedidos, pagos y transferencias se conservan. Si después lo reactivas, sus vinos y kits vuelven a mostrarse.`,
+    boton: "Sí, dar de baja",
+  },
+  eliminar: {
+    titulo: (a) => `Eliminar a ${a.nombre} borra para siempre sus ${a.vinos} vinos, sus kits, sus datos y a su gente del panel. No se puede deshacer.`,
+    boton: "Eliminar para siempre",
+  },
+};
+
+function Confirmar({ aliado, tipo, pending, onOk, onCancel }: { aliado: AliadoRow; tipo: Baja; pending: boolean; onOk: (texto: string) => void; onCancel: () => void }) {
+  const [texto, setTexto] = useState("");
+  const c = CONFIRMAR[tipo];
+  const listo = tipo !== "eliminar" || texto.trim().toLowerCase() === aliado.nombre.trim().toLowerCase();
+  return (
+    <div className={styles.confirm} role="group" aria-label={`Confirmar: ${c.boton.toLowerCase()} ${aliado.nombre}`}>
+      <span>{c.titulo(aliado)}</span>
+      {tipo === "eliminar" && <TextField label={`Escribe “${aliado.nombre}” para confirmar`} value={texto} onChange={(ev) => setTexto(ev.target.value)} autoFocus autoComplete="off" />}
+      <button type="button" className={styles.danger} disabled={pending || !listo} onClick={() => onOk(texto)}>
+        {c.boton}
+      </button>
+      <button type="button" className={styles.textBtn} onClick={onCancel} autoFocus={tipo !== "eliminar"}>
+        Cancelar
+      </button>
     </div>
   );
 }

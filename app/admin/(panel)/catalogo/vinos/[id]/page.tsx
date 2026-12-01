@@ -92,6 +92,7 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
       categorias={categorias}
       aliados={aliados}
       inventario={inventario}
+      vendido={((await supabaseAdmin().from("pedido_items").select("kit_id", { count: "exact", head: true }).eq("producto_id", w.id)).count ?? 0) > 0}
     />
   );
 }

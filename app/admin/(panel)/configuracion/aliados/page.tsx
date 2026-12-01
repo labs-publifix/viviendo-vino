@@ -10,14 +10,17 @@ export const metadata: Metadata = { title: "Aliados · Configuración" };
 
 async function getAliados(): Promise<AliadoRow[]> {
   const db = supabaseAdmin();
-  const [aliados, conf, datos, productos, personas, perfiles] = await Promise.all([
-    db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo, created_at").order("created_at"),
+  const [aliados, conf, datos, productos, personas, perfiles, pedidos, transferencias] = await Promise.all([
+    db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo, baja_at, created_at").order("created_at"),
     db.from("configuracion_comercial").select("aliado_id, plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps"),
     db.from("aliados_datos").select("aliado_id, razon_social, rfc, contacto_nombre, contacto_telefono, contacto_email, clabe, notas"),
     db.from("productos").select("aliado_id, activo, slug, existencias, imagen_url"),
     db.from("admin_usuarios").select("aliado_id, activo").eq("rol", "aliado"),
     db.from("wine_profiles").select("slug").eq("activo", true),
+    db.from("pedidos").select("aliado_id").limit(10000),
+    db.from("transferencias").select("aliado_id"),
   ]);
+  const conHistorial = new Set([...(pedidos.data ?? []), ...(transferencias.data ?? [])].map((x) => x.aliado_id as string));
   const conPerfil = new Set((perfiles.data ?? []).map((x) => x.slug as string));
   if (aliados.error) throw new Error("No se pudieron leer los aliados.");
   const c = new Map((conf.data ?? []).map((x) => [x.aliado_id, x]));
@@ -39,6 +42,8 @@ async function getAliados(): Promise<AliadoRow[]> {
       kitSize: 6,
     };
     return {
+      baja: Boolean(a.baja_at),
+      vendio: conHistorial.has(a.id),
       pasos: pasosAlta(estado),
       listo: listoParaPublicar(estado),
       id: a.id,
