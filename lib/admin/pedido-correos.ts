@@ -3,6 +3,7 @@ import { Resend } from "resend";
 import { CONTACTO, renderNuevoPedidoEquipo, renderPagoRechazado, renderPedidoConfirmado, renderPedidoEntregado, renderPedidoEnviado, type PedidoCorreo } from "@/lib/email/pedido";
 import { registrarCorreo, type TipoCorreo } from "@/lib/email/registro";
 import { registrarCompraLista } from "@/lib/lista/regalo";
+import { unirFolios } from "./pedidos";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // Envía los correos de un pedido. Se llama con after(): el panel responde de inmediato y el correo sale después.
@@ -76,7 +77,8 @@ async function mandar(p: { id: string; folio: string }, tipo: TipoCorreo, para: 
 }
 
 /**
- * Manda los correos que tocan según el paso: pagado (cliente + equipo), enviado y entregado (cliente).
+ * Correos de un solo pedido según el paso: pagado (cliente + equipo; desde el panel), enviado y entregado (cliente).
+ * El pago de la tienda usa enviarCorreosCompra (un resumen por compra).
  * `origen` es el sitio del panel para el enlace del aviso al equipo (www o dev). `cliente: false` no le escribe al
  * cliente (pagos de prueba del checkout de dev hechos con un correo que no es del equipo).
  */
@@ -92,10 +94,69 @@ export async function enviarCorreosPedido(id: string, paso: CorreoPedido, origen
   }
 }
 
-/** Reenvía al cliente uno de sus correos (desde el historial del pedido). true si Resend lo aceptó. */
+type Leido = NonNullable<Awaited<ReturnType<typeof leer>>>;
+
+/** Los pedidos de una compra (uno por aliado), ya leídos para los correos. */
+async function leerCompra(compraId: string): Promise<Leido[]> {
+  const { data } = await supabaseAdmin().from("pedidos").select("id").eq("compra_id", compraId).order("created_at").order("folio");
+  const out: Leido[] = [];
+  for (const x of data ?? []) {
+    const p = await leer(x.id as string);
+    if (p) out.push(p);
+  }
+  return out;
+}
+
+/**
+ * Resumen de la compra para el cliente: todos sus pedidos en un correo, con la selección y el folio de cada uno.
+ * Se registra en el primer pedido de la compra.
+ */
+function resumenCompra(pedidos: Leido[]): Leido {
+  const [p] = pedidos;
+  if (pedidos.length === 1) return p;
+  return {
+    ...p,
+    folio: unirFolios(pedidos.map((x) => x.folio)),
+    total: pedidos.reduce((t, x) => t + x.total, 0),
+    descuento: pedidos.reduce((t, x) => t + x.descuento, 0),
+    kits: pedidos.flatMap((x) => x.kits),
+    // Cada aliado tiene su propio plazo: en el resumen no se promete uno solo.
+    plazo: "",
+    selecciones: pedidos.map((x) => ({ nombre: x.kits[0]?.grupo ?? "", folio: x.folio })),
+  };
+}
+
+/**
+ * Correos de una compra que se pagó (o cuyo pago no se aprobó). Al cliente, un solo resumen con todas sus
+ * selecciones. Al equipo, un aviso por pedido: la gente de cada aliado recibe solo el suyo.
+ */
+export async function enviarCorreosCompra(compraId: string, paso: Extract<CorreoPedido, "pagado" | "rechazado">, origen: string, opciones: { cliente?: boolean } = {}): Promise<void> {
+  const pedidos = await leerCompra(compraId);
+  if (!pedidos.length) return;
+  // El descorchador de regalo va una sola vez por compra: en la caja del primer pedido.
+  if (paso === "pagado") pedidos[0].descorchador = await registrarCompraLista({ email: pedidos[0].email, pagadoAt: pedidos[0].pagadoAt, prueba: pedidos[0].prueba });
+  const resumen = resumenCompra(pedidos);
+  if (opciones.cliente !== false) await mandar(pedidos[0], TIPO[paso], "cliente", resumen.email, RENDER[paso](resumen));
+  if (paso === "pagado") {
+    for (const p of pedidos) {
+      const aviso = renderNuevoPedidoEquipo(p, `${origen}/admin/pedidos/${p.id}`);
+      for (const to of await equipo(p.aliadoId)) await mandar(p, "pedido_equipo", "equipo", to, aviso);
+    }
+  }
+}
+
+/**
+ * Reenvía al cliente uno de sus correos (desde el historial del pedido). La confirmación de pago es el resumen de
+ * toda su compra; en camino y entregado son de cada pedido. true si Resend lo aceptó.
+ */
 export async function reenviarCorreoCliente(id: string, paso: CorreoPedido, usuarioId: string): Promise<boolean> {
   const p = await leer(id);
   if (!p) return false;
-  if (paso === "pagado") p.descorchador = await registrarCompraLista({ email: p.email, pagadoAt: p.pagadoAt, prueba: p.prueba });
+  if (paso === "pagado" || paso === "rechazado") {
+    const { data } = await supabaseAdmin().from("pedidos").select("compra_id").eq("id", id).maybeSingle();
+    const pedidos = data?.compra_id ? await leerCompra(data.compra_id as string) : [p];
+    if (paso === "pagado") pedidos[0].descorchador = await registrarCompraLista({ email: p.email, pagadoAt: p.pagadoAt, prueba: p.prueba });
+    return mandar(p, TIPO[paso], "cliente", p.email, RENDER[paso](resumenCompra(pedidos.length ? pedidos : [p])), { reenvio: true, usuarioId });
+  }
   return mandar(p, TIPO[paso], "cliente", p.email, RENDER[paso](p), { reenvio: true, usuarioId });
 }

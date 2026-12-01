@@ -98,5 +98,7 @@ export function huellaCarrito(kits: readonly { items: readonly { slug: string; q
       for (const i of k.items) m.set(i.slug, (m.get(i.slug) ?? 0) + i.quantity);
       return [...m].sort(([a], [b]) => a.localeCompare(b)).map(([s, q]) => `${s}:${q}`).join(",");
     })
+    // En orden: una compra guarda sus kits por aliado, no en el orden del carrito.
+    .sort()
     .join("|");
 }

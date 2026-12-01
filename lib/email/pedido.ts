@@ -27,6 +27,8 @@ export type PedidoCorreo = {
   plazo: string;
   /** Lleva el descorchador de regalo de la lista de espera (lib/lista/regalo-rules.ts). */
   descorchador?: boolean;
+  /** Compra de varias selecciones (un pedido por aliado): nombre y folio de cada una. */
+  selecciones?: { nombre: string; folio: string }[];
 };
 
 const DESCORCHADOR_CLIENTE = "Y como te apuntaste en la lista de espera, tu descorchador Viviendo Vino de regalo va en esta caja.";
@@ -34,15 +36,20 @@ const DESCORCHADOR_EQUIPO = "Este pedido lleva descorchador Viviendo Vino de reg
 
 const asunto = (p: PedidoCorreo, texto: string) => `${p.prueba ? "[Prueba] " : ""}${texto}`;
 const primerNombre = (nombre: string) => nombre.replace(/\(prueba\)/i, "").trim().split(/\s+/)[0] || "";
+const varias = (p: PedidoCorreo) => (p.selecciones?.length ?? 0) > 1;
 const botellas = (p: PedidoCorreo) =>
-  p.kits.flatMap((k, i) => k.items.map((it) => `${p.kits.length > 1 ? `Kit ${i + 1} · ` : ""}${it.cantidad} × ${it.nombre}`));
+  p.kits.flatMap((k, i) => k.items.map((it) => `${varias(p) ? `${k.grupo} · ` : p.kits.length > 1 ? `Kit ${i + 1} · ` : ""}${it.cantidad} × ${it.nombre}`));
+const listaSelecciones = (p: PedidoCorreo) => {
+  const t = (p.selecciones ?? []).map((x) => `${x.nombre} (pedido ${x.folio})`);
+  return t.length > 1 ? `${t.slice(0, -1).join(", ")} y ${t[t.length - 1]}` : (t[0] ?? "");
+};
 const resumenKits = (p: PedidoCorreo) => `${p.kits.length} ${p.kits.length === 1 ? "kit" : "kits"} de 6 botellas`;
 
 const RAZON_CLIENTE = "Recibes este correo porque hiciste un pedido en viviendovino.com.";
 const DUDAS = `¿Dudas sobre tu pedido? Responde a este correo o escríbenos a ${CONTACTO} con tu número de pedido.`;
 
 export function renderPedidoConfirmado(p: PedidoCorreo) {
-  const subject = asunto(p, `Recibimos tu pedido ${p.folio}`);
+  const subject = asunto(p, varias(p) ? `Recibimos tu compra: pedidos ${p.folio}` : `Recibimos tu pedido ${p.folio}`);
   const nombre = primerNombre(p.cliente);
   const { html, text } = renderBrandEmail({
     title: subject,
@@ -50,17 +57,22 @@ export function renderPedidoConfirmado(p: PedidoCorreo) {
     eyebrow: "Pedido confirmado",
     heading: nombre ? `Gracias, ${nombre}` : "Gracias por tu pedido",
     highlight: {
-      label: "Tu pedido",
+      label: varias(p) ? "Tus pedidos" : "Tu pedido",
       value: p.folio,
       sub: `Total ${formatMXN(p.total)}`,
       note: p.descuento > 0 && p.codigo ? `Envío incluido · ahorraste ${formatMXN(p.descuento)} con ${p.codigo}` : "Envío incluido",
     },
     paragraphs: [
-      "Tu pago quedó confirmado y ya estamos preparando tu caja.",
-      ...(p.descorchador ? [DESCORCHADOR_CLIENTE] : []),
-      `La enviamos a ${p.envio.recibe ? `${p.envio.recibe}, ` : ""}${p.envio.calle}, ${p.envio.colonia}, CP ${p.envio.codigoPostal}, ${p.envio.ciudad}, ${p.envio.estado}.`,
+      varias(p) ? "Tu pago quedó confirmado y ya estamos preparando tus cajas." : "Tu pago quedó confirmado y ya estamos preparando tu caja.",
+      ...(varias(p)
+        ? [`Tu compra llega en ${p.selecciones!.length} cajas, una por selección: ${listaSelecciones(p)}. Cada una sale por separado, con su propia paquetería y número de guía.`]
+        : []),
+      ...(p.descorchador ? [varias(p) ? DESCORCHADOR_CLIENTE.replace("en esta caja", `en la caja del pedido ${p.selecciones![0].folio}`) : DESCORCHADOR_CLIENTE] : []),
+      `${varias(p) ? "Las enviamos" : "La enviamos"} a ${p.envio.recibe ? `${p.envio.recibe}, ` : ""}${p.envio.calle}, ${p.envio.colonia}, CP ${p.envio.codigoPostal}, ${p.envio.ciudad}, ${p.envio.estado}.`,
       ...(p.plazo ? [p.plazo.endsWith(".") ? p.plazo : `${p.plazo}.`] : []),
-      "Cuando salga te mandamos otro correo con la paquetería y el número de guía para rastrearla.",
+      varias(p)
+        ? "Cuando salga cada caja te mandamos un correo con su paquetería y su número de guía para rastrearla."
+        : "Cuando salga te mandamos otro correo con la paquetería y el número de guía para rastrearla.",
       DUDAS,
     ],
     items: botellas(p),
@@ -110,7 +122,7 @@ export function renderPedidoEntregado(p: PedidoCorreo) {
 
 /** Un pago que estaba en revisión no se aprobó: no se cobró nada y las botellas se liberaron. */
 export function renderPagoRechazado(p: PedidoCorreo) {
-  const subject = asunto(p, `No se pudo completar el pago de tu pedido ${p.folio}`);
+  const subject = asunto(p, varias(p) ? `No se pudo completar el pago de tus pedidos ${p.folio}` : `No se pudo completar el pago de tu pedido ${p.folio}`);
   const nombre = primerNombre(p.cliente);
   const { html, text } = renderBrandEmail({
     title: subject,

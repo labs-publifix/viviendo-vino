@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 import { checkoutSchema, type CheckoutInput } from "@/lib/checkout/schema";
 import { type CartInput } from "@/lib/cart/validate";
 import { aplicarDescuento, normalizarCodigo, textoMotivo, type MotivoCodigo } from "@/lib/descuentos/rules";
@@ -7,7 +8,7 @@ import { validateKit, type KitWine } from "@/lib/kit/rules";
 import type { TipoCorreo } from "@/lib/email/tipos";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { SELECCION_SIN_ALIAS } from "@/lib/catalog/selection";
-import { comisionMPEstimada, esVenta, puedeVerPedido, repartoBroker, resumenFinanzas, veCorreoCliente, veMargen, veParteAliado, veTotalCobrado, type EstadoPedido } from "./pedidos-rules";
+import { comisionMPEstimada, esVenta, puedeVerPedido, repartirCompra, resumenFinanzas, veCorreoCliente, veMargen, veParteAliado, veTotalCobrado, type EstadoPedido } from "./pedidos-rules";
 import type { AdminUser } from "./session";
 import { pedidosConDescorchador } from "@/lib/lista/regalo";
 
@@ -45,7 +46,8 @@ export type CrearPedido = {
 /** cambios: existencias antes y después de cada vino (solo si el pedido nació pagado), para los avisos de umbral. */
 export type CambioInventario = { productoId: string; antes: number; despues: number };
 export type CrearResultado =
-  | { ok: true; id: string; folio: string; expiraAt: string | null; cambios: CambioInventario[]; descuento: number; total: number; codigo: string | null }
+  /** id: la compra (un solo cobro y apartado); pedidos: uno por aliado; folio: sus folios unidos para el cliente. */
+  | { ok: true; id: string; pedidos: { id: string; folio: string }[]; folio: string; expiraAt: string | null; cambios: CambioInventario[]; descuento: number; total: number; codigo: string | null }
   | { ok: false; error: string; faltantes?: Faltante[]; codigo?: MotivoCodigo };
 
 /** [{producto_id, antes, despues}] de la base → CambioInventario[]. */
@@ -90,83 +92,103 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
     productos.map((p) => [p.slug, { slug: p.slug, name: p.nombre_oficial, selection: p.aliado_id, priceCents: p.precio_centavos, available: p.activo }]),
   );
 
-  // Por ahora cada pedido es de un solo aliado (cada aliado prepara y envía lo suyo).
-  const aliados = new Set(slugs.map((s) => porSlug.get(s)?.aliado_id as string | undefined).filter(Boolean));
-  if (aliados.size > 1) return { ok: false, error: "Por ahora un pedido solo puede llevar vinos de un aliado." };
-  const aliadoId = [...aliados][0];
-  // Cada kit guarda el alias de su selección (lo que vio el cliente), nunca el nombre real del aliado.
-  const aliadoRes = await db.from("aliados").select("activo, nombre_publico").eq("id", aliadoId ?? "").maybeSingle();
-  const { data: aliado, error: aliadoError } = aliadoRes.error?.code === "42703" ? await db.from("aliados").select("activo").eq("id", aliadoId ?? "").maybeSingle() : aliadoRes;
-  fallo(aliadoError, "el aliado");
-  const seleccion = ((aliado as { nombre_publico?: string | null } | null)?.nombre_publico ?? "").trim() || SELECCION_SIN_ALIAS;
-
-  const kits = [];
+  // Cada kit es de un solo aliado (la regla del kit). La compra se parte en un pedido por aliado: cada uno prepara y
+  // envía lo suyo. El cobro es uno solo por toda la compra.
+  const validos: Extract<ReturnType<typeof validateKit>, { ok: true }>[] = [];
   for (const k of input.kits) {
     const v = validateKit(k.items, wines);
     if (!v.ok) return { ok: false, error: v.message };
-    kits.push({
-      grupo: seleccion,
-      total_centavos: v.totalCents,
-      items: v.lines.map((l) => ({
-        producto_id: porSlug.get(l.slug)!.id,
-        slug: l.slug,
-        nombre: l.name,
-        precio_centavos: l.priceCents,
-        precio_aliado_centavos: porSlug.get(l.slug)!.precio_aliado_centavos as number | null,
-        cantidad: l.quantity,
-      })),
-    });
+    validos.push(v);
   }
-  if (!aliadoId || !aliado?.activo) return { ok: false, error: "Ese aliado está en pausa." };
+  const aliadoIds = [...new Set(validos.map((v) => v.selection))];
+  const aliadosRes = await db.from("aliados").select("id, activo, nombre_publico").in("id", aliadoIds);
+  const aliadosRows = aliadosRes.error?.code === "42703" ? check(await db.from("aliados").select("id, activo").in("id", aliadoIds), "los aliados") : check(aliadosRes, "los aliados");
+  const aliadoDe = new Map(aliadosRows.map((a) => [a.id as string, a as { id: string; activo: boolean; nombre_publico?: string | null }]));
+  if (aliadoIds.some((id) => !aliadoDe.get(id)?.activo)) return { ok: false, error: "Ese aliado está en pausa." };
+
+  const partes = aliadoIds.map((aliadoId) => {
+    // Cada kit guarda el alias de su selección (lo que vio el cliente), nunca el nombre real del aliado.
+    const seleccion = (aliadoDe.get(aliadoId)?.nombre_publico ?? "").trim() || SELECCION_SIN_ALIAS;
+    const kits = validos
+      .filter((v) => v.selection === aliadoId)
+      .map((v) => ({
+        grupo: seleccion,
+        total_centavos: v.totalCents,
+        items: v.lines.map((l) => ({
+          producto_id: porSlug.get(l.slug)!.id,
+          slug: l.slug,
+          nombre: l.name,
+          precio_centavos: l.priceCents,
+          precio_aliado_centavos: porSlug.get(l.slug)!.precio_aliado_centavos as number | null,
+          cantidad: l.quantity,
+        })),
+      }));
+    return { aliadoId, kits };
+  });
 
   // Modelo broker: sin precio acordado no se puede saber cuánto le toca al aliado, así que no se vende.
-  const lineas = kits.flatMap((k) => k.items);
+  const lineas = partes.flatMap((p) => p.kits.flatMap((k) => k.items));
   if (lineas.some((l) => l.precio_aliado_centavos === null)) return { ok: false, error: "Un vino del pedido no tiene precio acordado con el aliado." };
-  const lineasBroker = lineas.map((l) => ({ precio: l.precio_centavos, acordado: l.precio_aliado_centavos!, cantidad: l.cantidad }));
-  const base = repartoBroker(lineasBroker);
+  const sumas = partes.map((p) => {
+    const ls = p.kits.flatMap((k) => k.items);
+    return { subtotal: ls.reduce((s, l) => s + l.precio_centavos * l.cantidad, 0), aliado: ls.reduce((s, l) => s + l.precio_aliado_centavos! * l.cantidad, 0) };
+  });
+  const subtotalCompra = sumas.reduce((s, x) => s + x.subtotal, 0);
+  const aliadoCompra = sumas.reduce((s, x) => s + x.aliado, 0);
 
-  // Código de descuento: sale del margen de Viviendo Vino y nunca baja de "acordado + comisión de MP".
+  // Código de descuento: uno por compra. Sale del margen de Viviendo Vino y nunca baja de "acordado + comisión de MP".
   let codigo: { id: string; codigo: string } | null = null;
   let descuento = 0;
   if (input.codigo) {
     const texto = normalizarCodigo(input.codigo);
-    const { data: c, error: ce } = await db.from("codigos_descuento").select("id, codigo, tipo, valor, tope_centavos, min_kits").eq("codigo", texto).maybeSingle();
+    const { data: cd, error: ce } = await db.from("codigos_descuento").select("id, codigo, tipo, valor, tope_centavos, min_kits").eq("codigo", texto).maybeSingle();
     fallo(ce, "el código de descuento");
-    if (!c) return { ok: false, error: textoMotivo("no_existe"), codigo: "no_existe" };
-    if (c.min_kits && input.kits.length < c.min_kits) return { ok: false, error: textoMotivo("min_kits", { minKits: c.min_kits }), codigo: "min_kits" };
-    descuento = aplicarDescuento({ tipo: c.tipo, valor: c.valor, topeCentavos: c.tope_centavos }, base.subtotal, base.aliado).descuento;
+    if (!cd) return { ok: false, error: textoMotivo("no_existe"), codigo: "no_existe" };
+    if (cd.min_kits && input.kits.length < cd.min_kits) return { ok: false, error: textoMotivo("min_kits", { minKits: cd.min_kits }), codigo: "min_kits" };
+    descuento = aplicarDescuento({ tipo: cd.tipo, valor: cd.valor, topeCentavos: cd.tope_centavos }, subtotalCompra, aliadoCompra).descuento;
     if (descuento <= 0) return { ok: false, error: textoMotivo("sin_margen"), codigo: "sin_margen" };
-    codigo = { id: c.id, codigo: c.codigo };
+    codigo = { id: cd.id, codigo: cd.codigo };
   }
-  const r = repartoBroker(lineasBroker, descuento);
+  const reparto = repartirCompra(sumas, descuento);
+  const compraId = randomUUID();
   const envio = 0; // Envío incluido en el precio (lo cubre el aliado dentro del precio acordado).
-  const subtotal = r.subtotal;
-  const total = r.total + envio;
 
-  const pedido = {
-    aliado_id: aliadoId,
-    estado: input.estado,
-    prueba: input.prueba,
-    ...datosCliente(c),
-    origen: input.origen ?? null,
-    subtotal_centavos: subtotal,
-    envio_centavos: envio,
-    total_centavos: total,
-    modelo: "broker",
-    comision_bps: null,
-    // En el modelo broker comision_centavos guarda el margen bruto de Viviendo Vino.
-    comision_centavos: r.margen,
-    aliado_centavos: r.aliado,
-    comision_mp_centavos: r.mp,
-    codigo_id: codigo?.id ?? null,
-    codigo: codigo?.codigo ?? null,
-    descuento_centavos: descuento,
-    reserva_minutos: input.reserva?.minutos ?? null,
-    reserva_token_hash: input.reserva?.tokenHash ?? null,
+  const pedidos = partes.map((parte, n) => {
+    const r = reparto[n];
+    return {
+      pedido: {
+        compra_id: compraId,
+        compra_kits: input.kits.length,
+        aliado_id: parte.aliadoId,
+        estado: input.estado,
+        prueba: input.prueba,
+        ...datosCliente(c),
+        origen: input.origen ?? null,
+        subtotal_centavos: r.subtotal,
+        envio_centavos: envio,
+        total_centavos: r.total + envio,
+        modelo: "broker",
+        comision_bps: null,
+        // En el modelo broker comision_centavos guarda el margen bruto de Viviendo Vino.
+        comision_centavos: r.margen,
+        aliado_centavos: r.aliado,
+        comision_mp_centavos: r.mp,
+        codigo_id: codigo?.id ?? null,
+        codigo: codigo?.codigo ?? null,
+        descuento_centavos: r.descuento,
+        reserva_minutos: input.reserva?.minutos ?? null,
+        reserva_token_hash: input.reserva?.tokenHash ?? null,
+      },
+      kits: parte.kits,
+    };
+  });
+  const evento = {
+    detalle: `${input.prueba ? "Pedido de prueba creado desde el panel" : "Pedido creado en la tienda"}${pedidos.length > 1 ? ` (compra de ${pedidos.length} selecciones)` : ""}`,
+    usuario_id: input.por?.id ?? "",
+    usuario_nombre: input.por?.nombre ?? null,
   };
-  const evento = { detalle: input.prueba ? "Pedido de prueba creado desde el panel" : "Pedido creado en la tienda", usuario_id: input.por?.id ?? "", usuario_nombre: input.por?.nombre ?? null };
-  const { data, error } = await db.rpc("crear_pedido", { p_pedido: pedido, p_kits: kits, p_evento: evento });
-  const row = Array.isArray(data) ? data[0] : null;
+  const { data, error } = await db.rpc("crear_compra", { p_pedidos: pedidos, p_evento: evento });
+  const rows = (Array.isArray(data) ? data : []) as { pedido_id: string; pedido_folio: string; cambios: unknown; reserva_expira_at: string | null }[];
   if (error?.message === "codigo_invalido") {
     const motivo = String(error.details ?? "no_existe") as MotivoCodigo;
     return { ok: false, error: textoMotivo(motivo), codigo: motivo };
@@ -175,11 +197,29 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
     const faltantes = leerFaltantes(error.details);
     return { ok: false, error: "Ya no hay suficientes botellas de un vino de tu carrito.", faltantes };
   }
-  if (error || !row) {
+  if (error || rows.length !== pedidos.length) {
     console.error("admin/pedidos: no se pudo crear el pedido", error?.code);
     return { ok: false, error: "No se pudo crear el pedido. Intenta otra vez." };
   }
-  return { ok: true, id: row.pedido_id, folio: row.pedido_folio, expiraAt: row.reserva_expira_at ?? null, cambios: leerCambios(row.cambios), descuento, total, codigo: codigo?.codigo ?? null };
+  const total = reparto.reduce((s, r) => s + r.total, 0) + envio * pedidos.length;
+  const expiras = rows.map((r) => r.reserva_expira_at).filter((x): x is string => !!x);
+  return {
+    ok: true,
+    id: compraId,
+    pedidos: rows.map((r) => ({ id: r.pedido_id, folio: r.pedido_folio })),
+    folio: unirFolios(rows.map((r) => r.pedido_folio)),
+    expiraAt: expiras.length ? expiras.sort()[0] : null,
+    cambios: rows.flatMap((r) => leerCambios(r.cambios)),
+    descuento,
+    total,
+    codigo: codigo?.codigo ?? null,
+  };
+}
+
+/** "VV-1004" · "VV-1004 y VV-1005" · "VV-1004, VV-1005 y VV-1006". */
+export function unirFolios(folios: string[]): string {
+  if (folios.length <= 1) return folios[0] ?? "";
+  return `${folios.slice(0, -1).join(", ")} y ${folios[folios.length - 1]}`;
 }
 
 // ---------- Leer ----------
@@ -208,12 +248,29 @@ export type PedidoFila = {
   descorchador: boolean;
 };
 
+/**
+ * El descorchador de regalo va una vez por compra: en su primer pedido. De los pedidos que califican, deja solo los
+ * que son el primero de su compra (los de antes son compras de un pedido).
+ */
+async function primeroDeCompra(conRegalo: Set<string>, pedidos: { id: string; compra_id?: string | null }[]): Promise<Set<string>> {
+  const compras = [...new Set(pedidos.filter((p) => conRegalo.has(p.id) && p.compra_id).map((p) => p.compra_id as string))];
+  if (!compras.length) return conRegalo;
+  const { data, error } = await supabaseAdmin().from("pedidos").select("id, compra_id, created_at, folio").in("compra_id", compras).order("created_at").order("folio");
+  if (error) return conRegalo;
+  const primero = new Map<string, string>();
+  for (const x of data ?? []) if (!primero.has(x.compra_id as string)) primero.set(x.compra_id as string, x.id as string);
+  return new Set([...conRegalo].filter((id) => {
+    const compra = pedidos.find((p) => p.id === id)?.compra_id;
+    return !compra || primero.get(compra) === id;
+  }));
+}
+
 export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
   if (user.rol === "aliado" && !user.aliadoId) return [];
   const db = supabaseAdmin();
   let q = db
     .from("pedidos")
-    .select("id, folio, created_at, estado, prueba, aliado_id, cliente_nombre, cliente_email, ciudad, estado_mx, kits, total_centavos, comision_centavos, aliado_centavos, mp_estado, pagado_at")
+    .select("id, folio, created_at, estado, prueba, aliado_id, compra_id, cliente_nombre, cliente_email, ciudad, estado_mx, kits, total_centavos, comision_centavos, aliado_centavos, mp_estado, pagado_at")
     .order("created_at", { ascending: false })
     .limit(MAX_LISTA);
   if (user.rol === "aliado") q = q.eq("aliado_id", user.aliadoId!);
@@ -221,7 +278,7 @@ export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
   const nombres = new Map(check(aliados, "los aliados").map((a) => [a.id as string, a.nombre as string]));
   const correo = veCorreoCliente(user.rol);
   const lista = check(rows, "los pedidos");
-  const conRegalo = await pedidosConDescorchador(lista.map((p) => ({ id: p.id, email: p.cliente_email, pagadoAt: p.pagado_at }))).catch(() => new Set<string>());
+  const conRegalo = await primeroDeCompra(await pedidosConDescorchador(lista.map((p) => ({ id: p.id, email: p.cliente_email, pagadoAt: p.pagado_at }))).catch(() => new Set<string>()), lista);
   return lista.map((p) => ({
     id: p.id,
     folio: p.folio,
@@ -257,6 +314,10 @@ export async function getPedido(user: AdminUser, id: string) {
     db.from("aliados").select("nombre").eq("id", p.aliado_id).maybeSingle(),
     db.from("correos_enviados").select("id, created_at, tipo, para, destinatario, estado, reenvio").eq("pedido_id", id).order("created_at"),
   ]);
+  // Los demás pedidos de su compra (otros aliados, mismo cobro). El aliado no los ve: son de otros aliados.
+  const hermanos = p.compra_id
+    ? check(await db.from("pedidos").select("id, folio, created_at, compra_id").eq("compra_id", p.compra_id).order("created_at").order("folio"), "la compra del pedido")
+    : [];
   const kits = check(kitsR, "los kits del pedido");
   // Si la tabla de correos aún no existe (falta su SQL), el pedido se ve igual, solo sin correos.
   if (correosR.error) console.error("admin/pedidos: no se pudieron leer los correos", correosR.error.code);
@@ -294,7 +355,10 @@ export async function getPedido(user: AdminUser, id: string) {
       paqueteria: (p.paqueteria as string | null) ?? "",
       guia: (p.guia as string | null) ?? "",
     },
-    descorchador: (await pedidosConDescorchador([{ id: p.id as string, email: p.cliente_email as string, pagadoAt: (p.pagado_at as string | null) ?? null }]).catch(() => new Set<string>())).has(p.id as string),
+    descorchador:
+      (hermanos.length <= 1 || hermanos[0].id === p.id) &&
+      (await pedidosConDescorchador([{ id: p.id as string, email: p.cliente_email as string, pagadoAt: (p.pagado_at as string | null) ?? null }]).catch(() => new Set<string>())).has(p.id as string),
+    compra: user.rol === "aliado" ? [] : hermanos.filter((h) => h.id !== p.id).map((h) => ({ id: h.id as string, folio: h.folio as string })),
     fechas: { pagado: p.pagado_at as string | null, enviado: p.enviado_at as string | null, entregado: p.entregado_at as string | null, cancelado: p.cancelado_at as string | null },
     motivoCancelacion: (p.motivo_cancelacion as string | null) ?? "",
     kits: kits.map((k) => ({

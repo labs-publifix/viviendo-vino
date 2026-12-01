@@ -62,6 +62,18 @@ export default async function Page({
             {fechaCdmx(p.creado)}
             {user.rol !== "aliado" && p.aliado ? ` · ${p.aliado}` : ""}
           </p>
+          {p.compra.length > 0 && (
+            <p className={s.sub}>
+              Se pagó junto con{" "}
+              {p.compra.map((h, i) => (
+                <span key={h.id}>
+                  {i > 0 && (i === p.compra.length - 1 ? " y " : ", ")}
+                  <Link href={`/admin/pedidos/${h.id}`}>{h.folio}</Link>
+                </span>
+              ))}{" "}
+              (un solo cobro, una caja por aliado).
+            </p>
+          )}
         </div>
         <span className={s.estado} data-tono={ESTADO_TONO[p.estado]}>
           <span className={s.dot} aria-hidden="true" />

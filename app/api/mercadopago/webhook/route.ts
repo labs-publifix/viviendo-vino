@@ -37,14 +37,16 @@ export async function POST(request: Request) {
       // Mercado Pago reintenta si no respondemos 2xx: un error temporal de su API vale la pena reintentarlo.
       return new Response(null, { status: r.status >= 500 ? 503 : 200 });
     }
-    // external_reference es el id del pedido; si no, se busca por la orden del último intento.
+    // external_reference es la compra (en pedidos de antes, el id del pedido, que es también su compra); si no, se
+    // busca por la orden del último intento.
     const ref = typeof orden.external_reference === "string" && /^[0-9a-f-]{36}$/i.test(orden.external_reference) ? orden.external_reference : null;
     const db = supabaseAdmin();
-    const { data: p } = ref
-      ? await db.from("pedidos").select("id").eq("id", ref).maybeSingle()
-      : await db.from("pedidos").select("id").eq("mp_order_id", orden.id).maybeSingle();
-    if (!p) return new Response(null, { status: 200 });
-    await aplicarOrden(p.id, orden, "webhook");
+    const { data: filas } = ref
+      ? await db.from("pedidos").select("compra_id").or(`compra_id.eq.${ref},id.eq.${ref}`).limit(1)
+      : await db.from("pedidos").select("compra_id").eq("mp_order_id", orden.id).limit(1);
+    const compraId = filas?.[0]?.compra_id as string | undefined;
+    if (!compraId) return new Response(null, { status: 200 });
+    await aplicarOrden(compraId, orden, "webhook");
     return new Response(null, { status: 200 });
   } catch (e) {
     console.error("mercadopago: no se pudo procesar el aviso", e instanceof Error ? e.message : "error");

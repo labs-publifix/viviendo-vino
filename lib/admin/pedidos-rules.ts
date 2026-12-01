@@ -276,3 +276,42 @@ export function lineaDeTiempo(eventos: EventoLinea[], correos: CorreoLinea[]): L
   }
   return lineas.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
+
+export type ParteCompra = { subtotal: number; aliado: number };
+export type RepartoParte = { subtotal: number; descuento: number; total: number; aliado: number; mp: number; margen: number };
+
+/**
+ * Reparte una compra de varios aliados (un solo cobro) entre sus pedidos. El descuento (ya calculado sobre toda la
+ * compra) y la comisión de Mercado Pago (una sola, sobre el total cobrado) se reparten según el margen bruto de cada
+ * pedido: así ninguno queda por debajo de lo del aliado más su parte de la comisión, y las sumas cuadran al centavo.
+ * Con un solo pedido es lo mismo que repartoBroker.
+ */
+export function repartirCompra(partes: ParteCompra[], descuento = 0): RepartoParte[] {
+  const n = partes.length;
+  if (n === 0) return [];
+  const subtotal = partes.reduce((s, p) => s + p.subtotal, 0);
+  const total = subtotal - descuento;
+  const mp = comisionMPEstimada(total);
+  const pesos = partes.map((p) => Math.max(0, p.subtotal - p.aliado));
+  const repartir = (monto: number, tope: (i: number) => number) => {
+    const suma = pesos.reduce((s, x) => s + x, 0);
+    const out = pesos.map((w, i) => Math.min(tope(i), suma > 0 ? Math.floor((monto * w) / suma) : Math.floor(monto / n)));
+    // Lo que sobra por redondeo, al pedido de mayor margen que aún tenga cupo.
+    let resto = monto - out.reduce((s, x) => s + x, 0);
+    const orden = pesos.map((w, i) => [w, i] as const).sort((a, b) => b[0] - a[0] || a[1] - b[1]).map(([, i]) => i);
+    while (resto > 0) {
+      const i = orden.find((j) => out[j] < tope(j));
+      if (i === undefined) break;
+      const dar = Math.min(resto, tope(i) - out[i]);
+      out[i] += dar;
+      resto -= dar;
+    }
+    return out;
+  };
+  const descuentos = repartir(descuento, (i) => partes[i].subtotal);
+  const comisiones = repartir(mp, () => Number.MAX_SAFE_INTEGER);
+  return partes.map((p, i) => {
+    const t = p.subtotal - descuentos[i];
+    return { subtotal: p.subtotal, descuento: descuentos[i], total: t, aliado: p.aliado, mp: comisiones[i], margen: t - p.aliado };
+  });
+}

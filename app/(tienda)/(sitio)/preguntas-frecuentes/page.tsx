@@ -49,7 +49,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
       },
       {
         q: "¿Puedo mezclar vinos de distintas selecciones en un kit?",
-        a: <p>No. Cada selección la prepara y la envía un aliado distinto, así que un kit lleva vinos de una sola selección. Si quieres vinos de dos selecciones, arma un kit de cada una.</p>,
+        a: <p>No. Cada selección la prepara y la envía un aliado distinto, así que un kit lleva vinos de una sola selección. Si quieres vinos de dos selecciones, arma un kit de cada una: van en el mismo carrito, se pagan juntos y llegan en cajas separadas.</p>,
       },
       {
         q: "¿Qué es el quiz de IA?",

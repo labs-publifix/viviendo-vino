@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { siteOrigin } from "@/lib/admin/invite";
-import { enviarCorreosPedido } from "@/lib/admin/pedido-correos";
+import { enviarCorreosCompra } from "@/lib/admin/pedido-correos";
 import { CORREOS_PRUEBA } from "@/lib/admin/pedidos-prueba";
 import { ipDe, leerJson, NO_STORE } from "@/lib/checkout/request";
 import { pagarApartado, previoValido } from "@/lib/inventario/apartado";
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
       const origen = await siteOrigin();
       const cliente = CORREOS_PRUEBA.includes(r.email.toLowerCase());
       after(async () => {
-        await enviarCorreosPedido(r.id, "pagado", origen, { cliente });
+        await enviarCorreosCompra(r.id, "pagado", origen, { cliente });
         await avisarUmbrales(r.cambios, origen);
       });
     }

@@ -44,7 +44,7 @@ export async function getCodigos(): Promise<CodigoPanel[]> {
   const db = supabaseAdmin();
   const [c, p] = await Promise.all([
     db.from("codigos_descuento").select("*").order("created_at", { ascending: false }),
-    db.from("pedidos").select("codigo_id, estado, reserva_expira_at, total_centavos, descuento_centavos, comision_centavos, comision_mp_centavos").not("codigo_id", "is", null),
+    db.from("pedidos").select("codigo_id, compra_id, estado, reserva_expira_at, total_centavos, descuento_centavos, comision_centavos, comision_mp_centavos").not("codigo_id", "is", null),
   ]);
   fallo(c.error, "los códigos");
   fallo(p.error, "los pedidos con código");
@@ -52,6 +52,9 @@ export async function getCodigos(): Promise<CodigoPanel[]> {
   return (c.data ?? []).map((x) => {
     const suyos = (p.data ?? []).filter((y) => y.codigo_id === x.id);
     const vendidos = suyos.filter((y) => esVenta(y.estado));
+    // Un uso del código es una compra (aunque se parta en un pedido por aliado).
+    const compras = (filas: typeof suyos) => new Set(filas.map((y) => y.compra_id ?? y.codigo_id)).size;
+    const apartadosVigentes = suyos.filter((y) => y.estado === "pendiente_pago" && y.reserva_expira_at && Date.parse(y.reserva_expira_at) > ahora);
     return {
       id: x.id,
       codigo: x.codigo,
@@ -69,14 +72,14 @@ export async function getCodigos(): Promise<CodigoPanel[]> {
       activo: x.activo,
       creadoPor: x.creado_por_nombre ?? "",
       creado: x.created_at,
-      pagados: vendidos.length,
-      apartados: suyos.filter((y) => y.estado === "pendiente_pago" && y.reserva_expira_at && Date.parse(y.reserva_expira_at) > ahora).length,
+      pagados: compras(vendidos),
+      apartados: compras(apartadosVigentes),
       descontado: vendidos.reduce((s, y) => s + Number(y.descuento_centavos ?? 0), 0),
       ventas: vendidos.reduce((s, y) => s + Number(y.total_centavos), 0),
-      pedidos: suyos.length,
+      pedidos: compras(suyos),
       estado: estadoCodigo(
         { activo: x.activo, iniciaAt: x.inicia_at, terminaAt: x.termina_at ?? null, usosMax: x.usos_max ?? null },
-        vendidos.length + suyos.filter((y) => y.estado === "pendiente_pago" && y.reserva_expira_at && Date.parse(y.reserva_expira_at) > ahora).length,
+        compras(vendidos) + compras(apartadosVigentes),
         ahora,
       ),
       margenNeto: vendidos.reduce((s, y) => s + Number(y.comision_centavos) - Number(y.comision_mp_centavos ?? comisionMPEstimada(Number(y.total_centavos))), 0),

@@ -1,7 +1,7 @@
 // Reglas de Pedidos y Finanzas del panel: `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accionesPara, comisionMPEstimada, destino, MARGEN_MINIMO_BPS, margenBotella, precioMinimo, puedeVerPedido, repartoBroker, resumenFinanzas, validarAccion, validarNota, validarTransferencia, veCorreoCliente, veMargen, veParteAliado, veTotalCobrado } from "../lib/admin/pedidos-rules.ts";
+import { accionesPara, comisionMPEstimada, destino, MARGEN_MINIMO_BPS, margenBotella, precioMinimo, puedeVerPedido, repartirCompra, repartoBroker, resumenFinanzas, validarAccion, validarNota, validarTransferencia, veCorreoCliente, veMargen, veParteAliado, veTotalCobrado } from "../lib/admin/pedidos-rules.ts";
 
 test("acciones: el pago no se marca a mano salvo en un pedido de prueba, y solo un admin", () => {
   assert.deepEqual(accionesPara("pendiente_pago", "admin", false), ["cancelar"]);
@@ -133,4 +133,28 @@ test("correos: el historial junta los avisos al equipo de un mismo momento", asy
   const equipo = lineas.find((l) => l.id === "c2");
   assert.deepEqual([equipo.enviados, equipo.fallidos, equipo.destinatarios.length], [1, 1, 2]);
   assert.equal(lineas.find((l) => l.id === "c4").fallidos, 1);
+});
+
+test("repartirCompra: un pedido es igual que repartoBroker", () => {
+  const b = repartoBroker([{ precio: 45000, acordado: 30000, cantidad: 6 }], 5000);
+  const [r] = repartirCompra([{ subtotal: 270000, aliado: 180000 }], 5000);
+  assert.deepEqual(r, { subtotal: b.subtotal, descuento: b.descuento, total: b.total, aliado: b.aliado, mp: b.mp, margen: b.margen });
+});
+
+test("repartirCompra: dos aliados, un cobro; descuento y comisión cuadran al centavo y ninguno queda en negativo", () => {
+  const partes = [{ subtotal: 270000, aliado: 180000 }, { subtotal: 300000, aliado: 255000 }];
+  const descuento = 50000;
+  const r = repartirCompra(partes, descuento);
+  assert.equal(r.reduce((s, x) => s + x.descuento, 0), descuento);
+  assert.equal(r.reduce((s, x) => s + x.total, 0), 570000 - descuento);
+  assert.equal(r.reduce((s, x) => s + x.mp, 0), comisionMPEstimada(570000 - descuento), "una sola comisión de Mercado Pago");
+  for (const x of r) assert.ok(x.margen - x.mp >= 0, "cada aliado recibe íntegro su precio acordado");
+  assert.ok(r[0].descuento > r[1].descuento, "el descuento sale más del pedido con más margen");
+});
+
+test("repartirCompra: sin descuento y con un pedido sin margen", () => {
+  const r = repartirCompra([{ subtotal: 100000, aliado: 100000 }, { subtotal: 200000, aliado: 100000 }]);
+  assert.deepEqual(r.map((x) => x.descuento), [0, 0]);
+  assert.equal(r[0].mp, 0, "la comisión la absorbe el pedido con margen");
+  assert.equal(r[1].mp, comisionMPEstimada(300000));
 });

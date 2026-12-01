@@ -1,14 +1,14 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { crearPedido, datosCliente, leerCambios, type CambioInventario } from "@/lib/admin/pedidos";
+import { crearPedido, datosCliente, leerCambios, unirFolios, type CambioInventario } from "@/lib/admin/pedidos";
 import type { CartInput } from "@/lib/cart/validate";
 import type { CheckoutInput } from "@/lib/checkout/schema";
 import { normalizarCodigo, textoMotivo, type MotivoCodigo } from "@/lib/descuentos/rules";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { APARTADO_MINUTOS, huellaCarrito, leerFaltantes, MAX_RENOVACIONES, type Faltante } from "./rules";
 
-// Apartado de botellas al iniciar el pago (checkout). El pedido nace "Pago pendiente" y sus botellas quedan
-// apartadas 30 minutos. El navegador guarda solo el id del pedido y una llave al azar; la base guarda la huella
+// Apartado de botellas al iniciar el pago (checkout). La compra nace "Pago pendiente" (un pedido por aliado, todos
+// con el mismo compra_id) y sus botellas quedan apartadas 30 minutos. El navegador guarda solo el id de la compra y una llave al azar; la base guarda la huella
 // (sha-256) de esa llave, así nadie más puede renovar, soltar ni pagar ese apartado.
 // - Mismo carrito y apartado vigente: se actualizan los datos del cliente y el tiempo sigue corriendo.
 // - Mismo carrito y apartado vencido: se renueva (hasta 3 veces seguidas) si las botellas siguen libres.
@@ -41,22 +41,58 @@ export type ApartarResultado = { ok: true; apartado: Apartado } | { ok: false; e
 export const previoValido = (x: unknown): x is Previo =>
   !!x && typeof x === "object" && UUID.test(String((x as Previo).id)) && TOKEN.test(String((x as Previo).token));
 
-type Fila = { id: string; folio: string; estado: string; reserva_token_hash: string | null; reserva_expira_at: string | null; reserva_renovaciones: number; total_centavos: number; descuento_centavos: number; codigo: string | null; prueba: boolean; cliente_email: string };
+type PedidoFila = { id: string; folio: string; estado: string; reserva_token_hash: string | null; reserva_expira_at: string | null; reserva_renovaciones: number; total_centavos: number; descuento_centavos: number; codigo: string | null; prueba: boolean; cliente_email: string };
+/** Una compra: sus pedidos (uno por aliado) y sus datos sumados. id = compra_id. */
+type Fila = PedidoFila & { pedidos: PedidoFila[] };
 
-/** El pedido del apartado, solo si la llave coincide. */
-export async function leerApartado(previo: Previo): Promise<Fila | null> {
-  if (!previoValido(previo)) return null;
-  const { data } = await supabaseAdmin()
-    .from("pedidos")
-    .select("id, folio, estado, reserva_token_hash, reserva_expira_at, reserva_renovaciones, total_centavos, descuento_centavos, codigo, prueba, cliente_email")
-    .eq("id", previo.id)
-    .maybeSingle();
-  return data && data.reserva_token_hash === hashToken(previo.token) ? (data as Fila) : null;
+const PAGADOS = ["pagado", "preparando", "enviado", "entregado"];
+
+/** Estado de la compra: pendiente si algún pedido lo está; pagada si alguno se pagó; si no, el del primero. */
+export function estadoCompra(estados: string[]): string {
+  if (estados.includes("pendiente_pago")) return "pendiente_pago";
+  if (estados.some((e) => PAGADOS.includes(e))) return "pagado";
+  return estados[0] ?? "";
 }
 
-async function huellaPedido(id: string): Promise<string> {
+/** Los pedidos de una compra (por folio) y sus datos sumados. Sin llave: para el webhook y el cobro. */
+export async function leerCompra(compraId: string): Promise<Fila | null> {
+  if (!UUID.test(compraId)) return null;
+  const { data } = await supabaseAdmin()
+    .from("pedidos")
+    .select("id, folio, estado, reserva_token_hash, reserva_expira_at, reserva_renovaciones, total_centavos, descuento_centavos, codigo, prueba, cliente_email, created_at")
+    .eq("compra_id", compraId)
+    .order("created_at")
+    .order("folio");
+  const pedidos = (data ?? []) as PedidoFila[];
+  if (!pedidos.length) return null;
+  const pendientes = pedidos.filter((x) => x.estado === "pendiente_pago");
+  const expiras = (pendientes.length ? pendientes : pedidos).map((x) => x.reserva_expira_at);
+  return {
+    ...pedidos[0],
+    id: compraId,
+    folio: unirFolios(pedidos.map((x) => x.folio)),
+    estado: estadoCompra(pedidos.map((x) => x.estado)),
+    // Vence cuando vence el primero: sin todas sus botellas, la compra no se puede pagar.
+    reserva_expira_at: expiras.some((x) => !x) ? null : (expiras as string[]).sort()[0],
+    reserva_renovaciones: Math.max(...pedidos.map((x) => x.reserva_renovaciones)),
+    total_centavos: pedidos.reduce((t, x) => t + Number(x.total_centavos), 0),
+    descuento_centavos: pedidos.reduce((t, x) => t + Number(x.descuento_centavos ?? 0), 0),
+    prueba: pedidos.some((x) => x.prueba),
+    pedidos,
+  };
+}
+
+/** La compra del apartado, solo si la llave coincide con la de todos sus pedidos. */
+export async function leerApartado(previo: Previo): Promise<Fila | null> {
+  if (!previoValido(previo)) return null;
+  const c = await leerCompra(previo.id);
+  const hash = hashToken(previo.token);
+  return c && c.pedidos.every((x) => x.reserva_token_hash === hash) ? c : null;
+}
+
+async function huellaPedido(c: Fila): Promise<string> {
   const db = supabaseAdmin();
-  const { data: kits } = await db.from("pedido_kits").select("id, posicion").eq("pedido_id", id).order("posicion");
+  const { data: kits } = await db.from("pedido_kits").select("id, posicion").in("pedido_id", c.pedidos.map((x) => x.id)).order("posicion");
   if (!kits?.length) return "";
   const { data: items } = await db.from("pedido_items").select("kit_id, slug, cantidad").in("kit_id", kits.map((k) => k.id));
   return huellaCarrito(kits.map((k) => ({ items: (items ?? []).filter((i) => i.kit_id === k.id).map((i) => ({ slug: i.slug as string, quantity: Number(i.cantidad) })) })));
@@ -80,12 +116,24 @@ export async function apartar(input: { customer: CheckoutInput; kits: CartInput[
   const codigo = input.codigo ? normalizarCodigo(input.codigo) : null;
   const p = input.previo ? await leerApartado(input.previo) : null;
   if (p && p.estado === "pendiente_pago") {
-    if ((await huellaPedido(p.id)) === huellaCarrito(input.kits) && (p.codigo ?? null) === codigo) {
+    if (p.pedidos.every((x) => x.estado === "pendiente_pago") && (await huellaPedido(p)) === huellaCarrito(input.kits) && (p.codigo ?? null) === codigo) {
       // Mismo carrito: los datos del cliente pueden haber cambiado (dirección, teléfono).
-      await db.from("pedidos").update({ ...datosCliente(input.customer), updated_at: new Date().toISOString() }).eq("id", p.id);
+      await db.from("pedidos").update({ ...datosCliente(input.customer), updated_at: new Date().toISOString() }).eq("compra_id", p.id);
       if (p.reserva_expira_at && Date.parse(p.reserva_expira_at) > Date.now()) return { ok: true, apartado: info(p) };
-      const { data, error } = await db.rpc("renovar_apartado", { p_pedido: p.id, p_token_hash: p.reserva_token_hash, p_minutos: APARTADO_MINUTOS, p_max: MAX_RENOVACIONES });
-      if (!error && Array.isArray(data) && data[0]) return { ok: true, apartado: info(p, { expiraAt: data[0].reserva_expira_at, renovaciones: Number(data[0].renovaciones) }) };
+      // Se renueva cada pedido de la compra; si uno falla, la compra no se puede pagar así.
+      const expiras: string[] = [];
+      const vueltas: number[] = [];
+      let error: { message: string; code?: string; details?: string } | null = null;
+      for (const x of p.pedidos) {
+        const res = await db.rpc("renovar_apartado", { p_pedido: x.id, p_token_hash: x.reserva_token_hash, p_minutos: APARTADO_MINUTOS, p_max: MAX_RENOVACIONES });
+        if (res.error || !Array.isArray(res.data) || !res.data[0]) {
+          error = res.error ?? { message: "apartado_invalido" };
+          break;
+        }
+        expiras.push(String(res.data[0].reserva_expira_at));
+        vueltas.push(Number(res.data[0].renovaciones));
+      }
+      if (!error && expiras.length) return { ok: true, apartado: info(p, { expiraAt: expiras.sort()[0], renovaciones: Math.max(...vueltas) }) };
       if (error?.message === "sin_existencias") return { ok: false, error: "Ya no hay suficientes botellas de un vino de tu carrito.", faltantes: leerFaltantes(error.details) };
       if (error?.message === "limite_renovaciones") return { ok: true, apartado: info(p, { expiraAt: null, limite: true }) };
       if (error?.message === "codigo_invalido") {
@@ -96,8 +144,10 @@ export async function apartar(input: { customer: CheckoutInput; kits: CartInput[
         console.error("checkout: no se pudo renovar el apartado", error.code);
         return { ok: false, error: "No pudimos apartar tus botellas. Intenta de nuevo." };
       }
+      // No se pudo renovar (otro pedido de la compra ya no es válido): se suelta lo que quedó y se aparta de nuevo.
+      for (const x of p.pedidos) await db.rpc("liberar_apartado", { p_pedido: x.id, p_token_hash: x.reserva_token_hash });
     } else {
-      await db.rpc("liberar_apartado", { p_pedido: p.id, p_token_hash: p.reserva_token_hash });
+      for (const x of p.pedidos) if (x.estado === "pendiente_pago") await db.rpc("liberar_apartado", { p_pedido: x.id, p_token_hash: x.reserva_token_hash });
     }
   }
   const token = nuevoToken();
@@ -116,7 +166,7 @@ export async function botellasApartadas(previo: unknown): Promise<Map<string, nu
   const p = await leerApartado(previo);
   if (!p || p.estado !== "pendiente_pago" || !p.reserva_expira_at || Date.parse(p.reserva_expira_at) <= Date.now()) return out;
   const db = supabaseAdmin();
-  const { data: kits } = await db.from("pedido_kits").select("id").eq("pedido_id", p.id);
+  const { data: kits } = await db.from("pedido_kits").select("id").in("pedido_id", p.pedidos.map((x) => x.id));
   if (!kits?.length) return out;
   const { data: items } = await db.from("pedido_items").select("slug, cantidad").in("kit_id", kits.map((k) => k.id));
   for (const i of items ?? []) out.set(i.slug as string, (out.get(i.slug as string) ?? 0) + Number(i.cantidad));
@@ -130,6 +180,7 @@ export async function estadoApartado(previo: Previo): Promise<EstadoApartado | n
 }
 
 export type PagoResultado =
+  /** id: la compra. */
   | { ok: true; folio: string; id: string; email: string; cambios: CambioInventario[]; yaPagado: boolean }
   | { ok: false; error: string; faltantes?: Faltante[] };
 
@@ -142,8 +193,8 @@ export async function pagarApartado(previo: Previo, pago: { proveedor: "prueba" 
   if (!p) return { ok: false, error: "No encontramos tu pedido. Vuelve a intentarlo desde el carrito." };
   if (p.estado === "pagado") return { ok: true, folio: p.folio, id: p.id, email: p.cliente_email, cambios: [], yaPagado: true };
   if (p.estado !== "pendiente_pago") return { ok: false, error: "Este pedido ya no se puede pagar. Vuelve a intentarlo desde el carrito." };
-  const { data, error } = await supabaseAdmin().rpc("confirmar_pago", {
-    p_pedido: p.id,
+  const { data, error } = await supabaseAdmin().rpc("confirmar_compra", {
+    p_compra: p.id,
     p_pago: { proveedor: pago.proveedor, referencia: pago.referencia ?? null, prueba: pago.prueba },
     p_evento: { detalle: pago.detalle },
   });

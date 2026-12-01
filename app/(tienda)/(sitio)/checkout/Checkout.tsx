@@ -106,6 +106,8 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
   }, [paso]);
 
   const ready = validation.status === "done";
+  // Una caja por selección (cada aliado envía lo suyo).
+  const cajas = new Set(validation.kits.flatMap((k) => (k.ok ? [k.selection] : []))).size;
   const cartOk = ready && validation.kits.length === kits.length && validation.kits.every((k) => k.ok) && validation.stockIssues.length === 0;
 
   const vista = (a: { expiraAt: string | null; renovaciones: number; maxRenovaciones: number; limite?: boolean }, serverNow: string): ApartadoVista => ({
@@ -392,7 +394,15 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
         <div className={styles.listo} role="status">
           <h2>En unos minutos recibirás un correo con los detalles.</h2>
           <p>
-            Tu número de pedido es <span className={styles.folio}>{folio}</span>. Te avisaremos por correo otra vez cuando tu caja salga.
+            {folio.includes(" y ") ? (
+              <>
+                Tus números de pedido son <span className={styles.folio}>{folio}</span>, uno por selección. Te avisaremos por correo cuando salga cada caja.
+              </>
+            ) : (
+              <>
+                Tu número de pedido es <span className={styles.folio}>{folio}</span>. Te avisaremos por correo otra vez cuando tu caja salga.
+              </>
+            )}
           </p>
           {fuePrueba && <Notice kind="info">Fue un pago de prueba: no se hizo ningún cargo.</Notice>}
           <ButtonLink href="/vinos" size="lg">
@@ -410,7 +420,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
         <div className={styles.listo} role="status">
           <h2>Tu pago está en revisión.</h2>
           <p>
-            Mercado Pago está revisando el pago de tu pedido <span className={styles.folio}>{folio}</span>. Suele tardar unos minutos y, a veces, hasta 48 horas.
+            Mercado Pago está revisando el pago de {folio.includes(" y ") ? "tus pedidos" : "tu pedido"} <span className={styles.folio}>{folio}</span>. Suele tardar unos minutos y, a veces, hasta 48 horas.
           </p>
           <p>Tus botellas siguen apartadas. Te escribimos por correo en cuanto se confirme; no tienes que hacer nada más.</p>
           <ButtonLink href="/vinos" variant="secondary">
@@ -676,6 +686,12 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
                 </li>
               ))}
             </ul>
+          )}
+
+          {ready && cajas > 1 && (
+            <p className={styles.muted}>
+              Tu compra llega en {cajas} cajas, una por selección. Pagas todo en un solo cobro y cada caja trae su propia guía de envío.
+            </p>
           )}
 
           {(codigosActivos || aplicado) && ready && (

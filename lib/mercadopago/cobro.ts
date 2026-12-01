@@ -3,18 +3,18 @@ import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { siteOrigin } from "@/lib/admin/invite";
-import { enviarCorreosPedido } from "@/lib/admin/pedido-correos";
-import { leerCambios } from "@/lib/admin/pedidos";
+import { enviarCorreosCompra } from "@/lib/admin/pedido-correos";
+import { leerCambios, unirFolios } from "@/lib/admin/pedidos";
 import type { MX_STATES } from "@/lib/checkout/schema";
-import { leerApartado, type Previo } from "@/lib/inventario/apartado";
+import { estadoCompra, leerApartado, type Previo } from "@/lib/inventario/apartado";
 import { avisarUmbrales } from "@/lib/inventario/avisos";
 import { leerFaltantes, textoFaltante } from "@/lib/inventario/rules";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { mp } from "./client";
 import { DESCRIPTOR, ESTADO_MX, estadoTexto, HORAS_REVISION, interpretarOrden, MINUTOS_COBRO, montoMP, textoRechazo, type DatosTarjeta, type OrdenMP } from "./rules";
 
-// Cobro con tarjeta (API de Orders de Mercado Pago). El monto sale del pedido en la base (con su descuento), nunca
-// del navegador. Antes de cobrar se aseguran las botellas; si no alcanzan, no se cobra. El resultado de Mercado Pago
+// Cobro con tarjeta (API de Orders de Mercado Pago). Se cobra la compra completa (uno o varios pedidos, uno por
+// aliado) en una sola orden. El monto sale de los pedidos en la base (con su descuento), nunca del navegador. Antes de cobrar se aseguran las botellas; si no alcanzan, no se cobra. El resultado de Mercado Pago
 // (al cobrar, al consultar después del reto 3-D Secure o por su webhook) se aplica siempre en aplicarOrden, que es
 // idempotente: el mismo aviso dos veces no cobra ni descuenta dos veces.
 
@@ -32,15 +32,30 @@ export type EstadoPago =
 const ERROR = "No pudimos procesar el pago. No se hizo ningún cargo; intenta de nuevo en un momento.";
 
 type PedidoPago = { id: string; folio: string; estado: string; prueba: boolean; total_centavos: number; comision_mp_centavos: number | null; cliente_nombre: string; cliente_email: string; cliente_telefono: string; estado_mx: string; mp_order_id: string | null; mp_estado: string | null };
-const COLS = "id, folio, estado, prueba, total_centavos, comision_mp_centavos, cliente_nombre, cliente_email, cliente_telefono, estado_mx, mp_order_id, mp_estado";
+const COLS = "id, folio, estado, prueba, total_centavos, comision_mp_centavos, cliente_nombre, cliente_email, cliente_telefono, estado_mx, mp_order_id, mp_estado, created_at";
+/** Una compra para cobrar: id = compra_id; montos sumados; estado y orden de Mercado Pago de la compra. */
+type CompraPago = PedidoPago & { pedidos: PedidoPago[] };
 
-async function pedido(id: string): Promise<PedidoPago | null> {
-  const { data } = await supabaseAdmin().from("pedidos").select(COLS).eq("id", id).maybeSingle();
-  return (data as PedidoPago | null) ?? null;
+async function compra(compraId: string): Promise<CompraPago | null> {
+  const { data } = await supabaseAdmin().from("pedidos").select(COLS).eq("compra_id", compraId).order("created_at").order("folio");
+  const pedidos = (data ?? []) as PedidoPago[];
+  if (!pedidos.length) return null;
+  return {
+    ...pedidos[0],
+    id: compraId,
+    folio: unirFolios(pedidos.map((x) => x.folio)),
+    estado: estadoCompra(pedidos.map((x) => x.estado)),
+    prueba: pedidos.some((x) => x.prueba),
+    total_centavos: pedidos.reduce((t, x) => t + Number(x.total_centavos), 0),
+    pedidos,
+  };
 }
 
-async function evento(pedidoId: string, detalle: string) {
-  await supabaseAdmin().from("pedido_eventos").insert({ pedido_id: pedidoId, tipo: "pago", detalle: detalle.slice(0, 300) });
+/** Evento de pago en cada pedido de la compra. */
+async function evento(c: CompraPago, detalle: string) {
+  await supabaseAdmin()
+    .from("pedido_eventos")
+    .insert(c.pedidos.map((x) => ({ pedido_id: x.id, tipo: "pago", detalle: detalle.slice(0, 300) })));
 }
 
 /** Intento en curso: en revisión o esperando el reto del banco (no se cobra otra vez mientras tanto). */
@@ -49,19 +64,20 @@ const enRevision = (mpEstado: string | null) => !!mpEstado && /^(processing|in_r
 const enRevisionAntifraude = (mpEstado: string | null) => !!mpEstado && /^(processing|in_review|created)\//.test(mpEstado);
 const enReto = (mpEstado: string | null) => !!mpEstado && /^action_required\/pending_challenge/.test(mpEstado);
 
-/** Cobra un apartado con la tarjeta del Brick. */
+/** Cobra un apartado (la compra completa) con la tarjeta del Brick. */
 export async function cobrar(previo: Previo, tarjeta: DatosTarjeta): Promise<EstadoPago> {
   const a = await leerApartado(previo);
   if (!a) return { estado: "error", mensaje: "No encontramos tu pedido. Vuelve a intentarlo desde el carrito." };
   if (a.estado === "pagado") return { estado: "pagado", folio: a.folio };
   if (a.estado !== "pendiente_pago") return { estado: "error", mensaje: "Este pedido ya no se puede pagar. Vuelve a intentarlo desde el carrito." };
-  const p = await pedido(a.id);
+  const p = await compra(a.id);
   if (!p) return { estado: "error", mensaje: ERROR };
   // Un intento anterior que sigue en curso (reto o revisión) no se cobra otra vez: se consulta.
-  if (p.mp_order_id && enRevision(p.mp_estado)) return consultarPedido(p.id);
+  if (p.mp_order_id && enRevision(p.mp_estado)) return consultarCompra(p.id);
 
   const db = supabaseAdmin();
-  const { error: ae } = await db.rpc("asegurar_apartado", { p_pedido: p.id, p_minutos: MINUTOS_COBRO });
+  // Todas las botellas de la compra, o no se cobra.
+  const { error: ae } = await db.rpc("asegurar_compra", { p_compra: p.id, p_minutos: MINUTOS_COBRO });
   if (ae?.message === "sin_existencias") {
     return { estado: "error", mensaje: `Ya no hay suficientes botellas: ${leerFaltantes(ae.details).map(textoFaltante).join(" ")} No se hizo ningún cargo.` };
   }
@@ -77,7 +93,7 @@ export async function cobrar(previo: Previo, tarjeta: DatosTarjeta): Promise<Est
       processing_mode: "automatic",
       total_amount: monto,
       external_reference: p.id,
-      description: `Viviendo Vino · pedido ${p.folio}`,
+      description: `Viviendo Vino · ${p.pedidos.length > 1 ? "pedidos" : "pedido"} ${p.folio}`.slice(0, 150),
       payer: {
         email: p.cliente_email,
         first_name: nombre,
@@ -109,10 +125,10 @@ export async function cobrar(previo: Previo, tarjeta: DatosTarjeta): Promise<Est
 }
 
 /** Consulta la orden del último intento y la aplica (después del reto 3-D Secure o mientras está en revisión). */
-export async function consultarPedido(pedidoId: string): Promise<EstadoPago> {
-  const p = await pedido(pedidoId);
+export async function consultarCompra(compraId: string): Promise<EstadoPago> {
+  const p = await compra(compraId);
   if (!p) return { estado: "error", mensaje: ERROR };
-  if (p.estado === "pagado" || p.estado === "preparando" || p.estado === "enviado" || p.estado === "entregado") return { estado: "pagado", folio: p.folio };
+  if (p.estado === "pagado") return { estado: "pagado", folio: p.folio };
   if (!p.mp_order_id) return { estado: "rechazado", mensaje: "Todavía no hay un pago para este pedido." };
   const r = await mp<OrdenMP>(`/v1/orders/${encodeURIComponent(p.mp_order_id)}`, { method: "GET" }).catch(() => null);
   if (!r?.body?.id) return { estado: "revision", folio: p.folio };
@@ -122,20 +138,21 @@ export async function consultarPedido(pedidoId: string): Promise<EstadoPago> {
 export async function consultarApartado(previo: Previo): Promise<EstadoPago> {
   const a = await leerApartado(previo);
   if (!a) return { estado: "error", mensaje: "No encontramos tu pedido." };
-  return consultarPedido(a.id);
+  return consultarCompra(a.id);
 }
 
 /**
- * Aplica el estado de una orden de Mercado Pago a su pedido. Lo usan el cobro, la consulta y el webhook.
+ * Aplica el estado de una orden de Mercado Pago a su compra (todos sus pedidos). Lo usan el cobro, la consulta y el
+ * webhook.
  * - Aprobada: descuenta las botellas y pasa a "Por preparar" (confirmar_pago); correos al cliente y al equipo.
  *   Si el pedido ya no podía pagarse (se canceló o venció mientras el banco decidía), se reembolsa sola.
  * - Reto 3-D Secure: las botellas siguen aseguradas mientras el cliente confirma con su banco.
  * - En revisión: siguen apartadas hasta 48 h.
  * - Rechazada: si estaba en revisión, se liberan las botellas y se le avisa al cliente.
  */
-export async function aplicarOrden(pedidoId: string, orden: OrdenMP, origen: "cobro" | "consulta" | "webhook"): Promise<EstadoPago> {
+export async function aplicarOrden(compraId: string, orden: OrdenMP, origen: "cobro" | "consulta" | "webhook"): Promise<EstadoPago> {
   const db = supabaseAdmin();
-  const p = await pedido(pedidoId);
+  const p = await compra(compraId);
   if (!p) return { estado: "error", mensaje: ERROR };
   const antes = p.mp_estado;
   const estado = estadoTexto(orden);
@@ -143,45 +160,46 @@ export async function aplicarOrden(pedidoId: string, orden: OrdenMP, origen: "co
   const nuevoIntento = p.mp_order_id !== orden.id;
   // Una orden vieja (otro intento) no pisa la del intento vigente, salvo que sea la que se aprobó.
   if (!nuevoIntento || origen === "cobro" || r.tipo === "aprobado") {
-    await db.from("pedidos").update({ mp_order_id: orden.id, mp_estado: estado, mp_actualizado_at: new Date().toISOString() }).eq("id", p.id);
+    await db.from("pedidos").update({ mp_order_id: orden.id, mp_estado: estado, mp_actualizado_at: new Date().toISOString() }).eq("compra_id", p.id);
   }
-  if (antes !== estado || nuevoIntento) await evento(p.id, `Mercado Pago: ${descripcion(r)} (${estado})`);
+  if (antes !== estado || nuevoIntento) await evento(p, `Mercado Pago: ${descripcion(r)} (${estado})`);
 
   if (r.tipo === "aprobado") {
     if (p.estado !== "pendiente_pago") {
-      if (["pagado", "preparando", "enviado", "entregado"].includes(p.estado)) return { estado: "pagado", folio: p.folio };
+      if (p.estado === "pagado") return { estado: "pagado", folio: p.folio };
       // Cancelado o vencido mientras el banco decidía: no hay pedido que surtir, se devuelve el dinero.
-      await reembolsarOrden(p.id, orden.id!, p.total_centavos, "El pago se aprobó después de que el pedido se canceló o venció");
+      await reembolsarCompra(p, orden.id!, "El pago se aprobó después de que el pedido se canceló o venció");
       return { estado: "error", mensaje: "Tu pago se aprobó cuando el pedido ya había vencido, así que lo reembolsamos completo. Vuelve a intentarlo desde el carrito." };
     }
-    const { data, error } = await db.rpc("confirmar_pago", {
-      p_pedido: p.id,
-      p_pago: { proveedor: "mercadopago", referencia: orden.id, prueba: false, comision_centavos: p.comision_mp_centavos },
+    // Todos los pedidos de la compra en una sola transacción; cada uno guarda su propia comisión estimada.
+    const { data, error } = await db.rpc("confirmar_compra", {
+      p_compra: p.id,
+      p_pago: { proveedor: "mercadopago", referencia: orden.id, prueba: false },
       p_evento: { detalle: "Pago aprobado por Mercado Pago" },
     });
     if (error?.message === "estado_invalido") return { estado: "pagado", folio: p.folio };
     if (error) {
       // Cobrado pero sin botellas (no debería pasar: se aseguraron antes de cobrar). Se reembolsa completo.
       console.error("mercadopago: pago aprobado que no se pudo confirmar", error.message);
-      await reembolsarOrden(p.id, orden.id!, p.total_centavos, "El pago se aprobó pero ya no había botellas");
+      await reembolsarCompra(p, orden.id!, "El pago se aprobó pero ya no había botellas");
       return { estado: "error", mensaje: "Tu pago se aprobó pero las botellas se acabaron en ese momento, así que lo reembolsamos completo. Disculpa la molestia." };
     }
     revalidateTag("catalogo", "max");
     const sitio = await siteOrigin().catch(() => "");
     const cambios = leerCambios(data);
     after(async () => {
-      await enviarCorreosPedido(p.id, "pagado", sitio);
+      await enviarCorreosCompra(p.id, "pagado", sitio);
       await avisarUmbrales(cambios, sitio);
     });
     return { estado: "pagado", folio: p.folio };
   }
 
   if (r.tipo === "reto") {
-    if (p.estado === "pendiente_pago") await db.rpc("asegurar_apartado", { p_pedido: p.id, p_minutos: MINUTOS_COBRO });
+    if (p.estado === "pendiente_pago") await db.rpc("asegurar_compra", { p_compra: p.id, p_minutos: MINUTOS_COBRO });
     return { estado: "reto", url: r.url };
   }
   if (r.tipo === "revision") {
-    if (p.estado === "pendiente_pago") await db.rpc("asegurar_apartado", { p_pedido: p.id, p_minutos: HORAS_REVISION * 60 });
+    if (p.estado === "pendiente_pago") await db.rpc("asegurar_compra", { p_compra: p.id, p_minutos: HORAS_REVISION * 60 });
     return { estado: "revision", folio: p.folio };
   }
   if (r.tipo === "rechazado") {
@@ -189,10 +207,10 @@ export async function aplicarOrden(pedidoId: string, orden: OrdenMP, origen: "co
     if (enReto(antes)) return { estado: "rechazado", mensaje: textoRechazo(r.detalle === "failed" ? "cc_rejected_3ds_challenge" : r.detalle) };
     // Un pago que estaba en revisión antifraude y no se aprobó: se liberan las botellas y se le avisa por correo.
     if (p.estado === "pendiente_pago" && origen !== "cobro" && enRevisionAntifraude(antes)) {
-      await db.from("pedidos").update({ reserva_expira_at: new Date().toISOString() }).eq("id", p.id).eq("estado", "pendiente_pago");
+      await db.from("pedidos").update({ reserva_expira_at: new Date().toISOString() }).eq("compra_id", p.id).eq("estado", "pendiente_pago");
       revalidateTag("catalogo", "max");
       const sitio = await siteOrigin().catch(() => "");
-      after(() => enviarCorreosPedido(p.id, "rechazado", sitio));
+      after(() => enviarCorreosCompra(p.id, "rechazado", sitio));
     }
     return { estado: "rechazado", mensaje: textoRechazo(r.detalle) };
   }
@@ -217,21 +235,61 @@ function descripcion(r: ReturnType<typeof interpretarOrden>) {
   }
 }
 
-/** Reembolso completo de una orden de Mercado Pago. true si Mercado Pago lo aceptó. */
-export async function reembolsarOrden(pedidoId: string, orderId: string, montoCentavos: number, motivo: string): Promise<boolean> {
+/** Reembolso completo de la orden de una compra (todos sus pedidos). true si Mercado Pago lo aceptó. */
+async function reembolsarCompra(c: CompraPago, orderId: string, motivo: string): Promise<boolean> {
   const r = await mp<{ id?: string; status?: string; transactions?: { refunds?: { id?: string }[] } }>(`/v1/orders/${encodeURIComponent(orderId)}/refund`, {
     method: "POST",
-    idempotencia: `reembolso-${pedidoId}`,
+    idempotencia: `reembolso-${c.id}`,
   }).catch(() => null);
   const ok = !!r && r.status >= 200 && r.status < 300;
   const db = supabaseAdmin();
   if (ok) {
+    const ref = (r!.body?.transactions?.refunds?.[0]?.id ?? orderId).slice(0, 120);
+    await db.from("pagos").insert(c.pedidos.map((x) => ({ pedido_id: x.id, proveedor: "mercadopago", referencia: ref, estado: "reembolsado", monto_centavos: Number(x.total_centavos) })));
+    await db.from("pedidos").update({ mp_estado: "refunded/refunded", mp_actualizado_at: new Date().toISOString() }).eq("compra_id", c.id);
+  } else {
+    console.error("mercadopago: no se pudo reembolsar", r?.status ?? "sin respuesta");
+  }
+  await evento(c, ok ? `Reembolso completo en Mercado Pago: ${motivo}` : `No se pudo reembolsar en Mercado Pago (${motivo}). Revisa el pago en Mercado Pago.`);
+  return ok;
+}
+
+/**
+ * Reembolso de un pedido cancelado desde el panel. Si su orden de Mercado Pago cubre solo ese pedido, se devuelve
+ * completa; si es una compra de varios aliados, se devuelve solo lo de este pedido (reembolso parcial del pago).
+ * true si Mercado Pago lo aceptó.
+ */
+export async function reembolsarOrden(pedidoId: string, orderId: string, montoCentavos: number, motivo: string): Promise<boolean> {
+  const db = supabaseAdmin();
+  const { count } = await db.from("pedidos").select("id", { count: "exact", head: true }).eq("mp_order_id", orderId);
+  const parcial = (count ?? 0) > 1;
+  let body: unknown;
+  if (parcial) {
+    // El reembolso parcial necesita el id del pago dentro de la orden.
+    const o = await mp<OrdenMP>(`/v1/orders/${encodeURIComponent(orderId)}`, { method: "GET" }).catch(() => null);
+    const pagoId = o?.body?.transactions?.payments?.[0]?.id;
+    if (!pagoId) {
+      console.error("mercadopago: no se encontró el pago para el reembolso parcial", o?.status ?? "sin respuesta");
+      await db.from("pedido_eventos").insert({ pedido_id: pedidoId, tipo: "pago", detalle: `No se pudo reembolsar en Mercado Pago (${motivo}). Revisa el pago en Mercado Pago.`.slice(0, 300) });
+      return false;
+    }
+    body = { transactions: [{ id: pagoId, amount: montoMP(montoCentavos) }] };
+  }
+  const r = await mp<{ id?: string; status?: string; transactions?: { refunds?: { id?: string }[] } }>(`/v1/orders/${encodeURIComponent(orderId)}/refund`, {
+    method: "POST",
+    idempotencia: `reembolso-${pedidoId}`,
+    ...(body ? { body } : {}),
+  }).catch(() => null);
+  const ok = !!r && r.status >= 200 && r.status < 300;
+  if (ok) {
     await db.from("pagos").insert({ pedido_id: pedidoId, proveedor: "mercadopago", referencia: (r!.body?.transactions?.refunds?.[0]?.id ?? orderId).slice(0, 120), estado: "reembolsado", monto_centavos: montoCentavos });
+    // Solo este pedido queda reembolsado; los demás de la compra siguen con su pago.
     await db.from("pedidos").update({ mp_estado: "refunded/refunded", mp_actualizado_at: new Date().toISOString() }).eq("id", pedidoId);
   } else {
     console.error("mercadopago: no se pudo reembolsar", r?.status ?? "sin respuesta");
   }
-  await evento(pedidoId, ok ? `Reembolso completo en Mercado Pago: ${motivo}` : `No se pudo reembolsar en Mercado Pago (${motivo}). Revisa el pago en Mercado Pago.`);
+  const texto = ok ? `${parcial ? "Reembolso de este pedido" : "Reembolso completo"} en Mercado Pago: ${motivo}` : `No se pudo reembolsar en Mercado Pago (${motivo}). Revisa el pago en Mercado Pago.`;
+  await db.from("pedido_eventos").insert({ pedido_id: pedidoId, tipo: "pago", detalle: texto.slice(0, 300) });
   return ok;
 }
 

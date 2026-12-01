@@ -76,6 +76,8 @@ export function Carrito({ wines, presets, selections }: { wines: WineRef[]; pres
   const sinExistencias = ready ? validation.stockIssues : [];
   const allValid = ready && validation.kits.length === kits.length && validation.kits.every((r) => r.ok) && sinExistencias.length === 0;
   const bottles = kits.length * KIT_SIZE;
+  // Una caja por selección (cada aliado envía lo suyo); el cobro es uno solo.
+  const cajas = new Set(kits.map((k) => bySlug.get(k.items[0]?.slug)?.selection).filter(Boolean)).size;
 
   function edit(id: string) {
     if (cart.editKit(id)) router.push("/arma-tu-kit");
@@ -173,6 +175,11 @@ export function Carrito({ wines, presets, selections }: { wines: WineRef[]; pres
             <Button size="lg" block disabled>
               {ready || validation.status === "error" ? "Corrige tu carrito para continuar" : "Revisando precios y existencias…"}
             </Button>
+          )}
+          {cajas > 1 && (
+            <p className={styles.fine}>
+              Tus kits son de {cajas} selecciones: llegan en {cajas} cajas, cada una con su guía. Pagas todo junto.
+            </p>
           )}
           <p className={styles.fine}>Pago de contado. Sin cargos de envío al final.</p>
           <ButtonLink href="/arma-tu-kit" variant="secondary" block>

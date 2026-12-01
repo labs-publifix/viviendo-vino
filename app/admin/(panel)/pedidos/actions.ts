@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { audit } from "@/lib/admin/audit";
 import { siteOrigin } from "@/lib/admin/invite";
-import { enviarCorreosPedido, reenviarCorreoCliente } from "@/lib/admin/pedido-correos";
+import { enviarCorreosCompra, enviarCorreosPedido, reenviarCorreoCliente } from "@/lib/admin/pedido-correos";
 import { crearPedido, leerCambios } from "@/lib/admin/pedidos";
 import { mpConfigurado } from "@/lib/mercadopago/client";
 import { ordenAprobada, reembolsarOrden } from "@/lib/mercadopago/cobro";
@@ -34,14 +34,15 @@ export async function crearPedidoPrueba(): Promise<PedidoState> {
   if (!kits) return { error: "No hay existencias suficientes para armar un kit de prueba." };
   const r = await crearPedido({ customer: clientePrueba(), kits, estado: "pagado", prueba: true, origen: "prueba", por: user });
   if (!r.ok) return { error: r.faltantes?.length ? `No alcanzan las existencias: ${r.faltantes.map(textoFaltante).join(" ")}` : r.error };
-  await audit(user, "crear", "pedidos", r.id, null, { folio: r.folio, prueba: true });
+  const pedidoId = r.pedidos[0].id;
+  await audit(user, "crear", "pedidos", pedidoId, null, { folio: r.folio, prueba: true });
   updateTag("catalogo");
   const origen = await siteOrigin();
   after(async () => {
-    await enviarCorreosPedido(r.id, "pagado", origen);
+    await enviarCorreosCompra(r.id, "pagado", origen);
     await avisarUmbrales(r.cambios, origen);
   });
-  redirect(`/admin/pedidos/${r.id}?aviso=creado`);
+  redirect(`/admin/pedidos/${pedidoId}?aviso=creado`);
 }
 
 async function leer(id: string) {
