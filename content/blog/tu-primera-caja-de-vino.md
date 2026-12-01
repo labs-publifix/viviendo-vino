@@ -14,7 +14,7 @@ relacionados:
   - "que-vino-regalar"
 resumen:
   - "Empieza por **lo que ya te gusta** y deja una o dos botellas para probar algo nuevo."
-  - "Cada kit lleva vinos de **un solo grupo**; en La Selezione puedes mezclar blancos, rosado y tintos."
+  - "Cada kit lleva vinos de **una sola selección**, y dentro de ella mezclas blancos, rosados, tintos y espumosos."
   - "Puedes **repetir** el mismo vino: si ya tienes un favorito, llévalo dos o tres veces."
   - "Si no sabes por dónde empezar, usa un **kit prearmado** o haz el **quiz**."
 vinos:
@@ -26,9 +26,9 @@ vinos:
   - "prosecco-doc-spumante-brut-imperial"
 preguntas:
   - pregunta: "¿Puedo repetir el mismo vino dentro de la caja?"
-    respuesta: "Sí. Puedes llevar las 6 botellas iguales o mezclar como quieras dentro del grupo."
+    respuesta: "Sí. Puedes llevar las 6 botellas iguales o mezclar como quieras dentro de la selección."
   - pregunta: "¿Puedo mezclar tintos y blancos en una misma caja?"
-    respuesta: "Sí, si son del mismo grupo. La Selezione reúne blancos, un rosado y tintos, así que ahí puedes combinarlos. Cada kit lleva vinos de un solo grupo: si quieres vinos de dos grupos, arma dos kits."
+    respuesta: "Sí. Dentro de una selección combinas blancos, rosados, tintos y espumosos como quieras. Cada kit lleva vinos de una sola selección: si quieres vinos de dos selecciones, arma un kit de cada una y llévalos en el mismo carrito."
   - pregunta: "¿El envío está incluido en el precio?"
     respuesta: "Sí. Cada kit de 6 botellas incluye su envío desde el primer kit, sin compra mínima y sin cargos al final. En el carrito y en el checkout el envío aparece como incluido."
 publicado: true
@@ -45,35 +45,28 @@ Empieza por lo que ya sabes que te gusta. Piensa en el último vino que disfruta
 
 Por ejemplo: cuatro botellas de un estilo que te encanta y dos para probar algo distinto. No importa si no recuerdas el nombre del vino; con saber el estilo es suficiente.
 
-## ¿Qué es un grupo de botellas?
+## ¿Qué es una selección?
 
-En Viviendo Vino cada vino pertenece a un grupo, y **tu kit lleva vinos de un solo grupo**. La primera botella que agregas define el grupo de tu kit, y el [armador](/arma-tu-kit) te va mostrando qué más cabe.
+En Viviendo Vino los vinos están reunidos en selecciones, y **tu kit lleva vinos de una sola selección**. Dentro de ella mezclas como quieras: blancos, rosados, tintos y espumosos en la misma caja. La primera botella que agregas define la selección de tu kit, y el [armador](/arma-tu-kit) te va mostrando cuántas te faltan.
 
-Hoy hay cuatro grupos:
-
-- **La Selezione**: la más variada. Reúne blancos, un rosado y tintos, así que es ideal si quieres de todo un poco.
-- **I Grandi Rossi**: cuatro tintos de mayor cuerpo y carácter.
-- **Selezione d'Oro**: dos tintos de Bodega Rocca con medalla Double Gold.
-- **Bollicine**: una caja completa de seis espumosos que combina Prosecco y Rosé Extra Dry.
-
-Si es tu primera caja y quieres variedad, La Selezione es un gran lugar para empezar.
+Si quieres vinos de dos selecciones, arma un kit de cada una: van en el mismo carrito y los pagas juntos.
 
 ## ¿Cuántos tintos y cuántos blancos elegir?
 
-No hay una proporción correcta: depende de lo que tomas más seguido. Si no lo tienes claro, una mezcla pareja funciona bien para descubrir. Dentro de La Selezione, por ejemplo:
+No hay una proporción correcta: depende de lo que tomas más seguido. Si no lo tienes claro, una mezcla pareja funciona bien para descubrir. Por ejemplo:
 
 - **Tres frescos**: Pinot Grigio delle Venezie DOC 2024, Soave DOC 2024 y el rosado Pinot Grigio delle Venezie DOC Blush 2025.
 - **Tres tintos**: dos Merlot Veneto IGT 2024 y un Montepulciano d'Abruzzo DOC 2024.
 
-Si en tu casa casi siempre se abre tinto, invierte la proporción. Y si lo tuyo son las burbujas, el Prosecco DOC Spumante Brut Imperial viene en su propia caja, la de Bollicine.
+Si en tu casa casi siempre se abre tinto, invierte la proporción. Y si lo tuyo son las burbujas, cambia una o dos botellas por el Prosecco DOC Spumante Brut Imperial: también cabe en la misma caja.
 
 ## ¿Puedes repetir el mismo vino?
 
-Sí. No tienes que elegir seis vinos distintos: puedes **repetir** el mismo vino las veces que quieras dentro del grupo.
+Sí. No tienes que elegir seis vinos distintos: puedes **repetir** el mismo vino las veces que quieras.
 
 Dos formas que funcionan bien:
 
-1. **Variedad**: seis etiquetas distintas del mismo grupo. Perfecto para descubrir qué te gusta y anotar tus favoritos.
+1. **Variedad**: seis etiquetas distintas de la misma selección. Perfecto para descubrir qué te gusta y anotar tus favoritos.
 2. **Base y prueba**: tres o cuatro botellas de un vino que ya sabes que te gusta y el resto para probar.
 
 Un consejo para tu primera vez: cuando abras cada botella, anota en el celular qué vino era y si lo volverías a pedir. Una línea basta. Para tu segunda caja ya vas a tener una lista con tus favoritos.

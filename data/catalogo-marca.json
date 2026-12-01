@@ -18,15 +18,15 @@
       "descripcion": "Una caja completa de seis botellas que combina Prosecco y Rosé Extra Dry. Una selección de vinos espumosos italianos ideal para celebrar, compartir y brindar." }
   ],
   "categorias": [
-    { "slug": "blancos-rosado", "nombre": "Blancos y rosado", "orden": 1,
-      "intro": "Blancos frescos, con fruta, cítricos y flores, y un rosado ligero. Todos son de La Selezione: se mezclan entre sí y con cuatro tintos." },
+    { "slug": "blancos-rosado", "nombre": "Blancos y rosados", "orden": 1,
+      "intro": "Blancos frescos, con fruta, cítricos y flores, y rosados ligeros. Combínalos con cualquier otro vino de su selección." },
     { "slug": "tintos", "nombre": "Tintos", "orden": 2,
-      "intro": "Tintos de Véneto, Abruzzo, Piamonte y Puglia. En La Selezione, los de todos los días; en I Grandi Rossi, los de más cuerpo; en Selezione d’Oro, los dos de Bodega Rocca." },
+      "intro": "Tintos para todos los días y otros de más cuerpo y carácter. Combínalos con cualquier otro vino de su selección." },
     { "slug": "espumosos", "nombre": "Espumosos", "orden": 3,
-      "intro": "Un Prosecco brut y un rosé extra dry. Burbuja fina, fruta y flores. Van juntos en la caja de 6 de Bollicine." }
+      "intro": "Burbuja fina, fruta y flores, para celebrar o para la mesa. Combínalos con cualquier otro vino de su selección." }
   ],
-  "intro_portada": "Italia es una potencia mundial del vino, reconocida por su tradición milenaria, la diversidad de sus regiones y sus extraordinarias uvas autóctonas. Cada botella es una expresión de su historia, su territorio y su pasión por la buena mesa.",
-  "intro_catalogo": "Descubre Italia a través de sus vinos y disfruta de una de las expresiones más fascinantes de la cultura vinícola mundial.",
+  "intro_portada": "Vinos de distintas regiones, reunidos en selecciones. Dentro de cada una mezclas tintos, blancos, rosados y espumosos como quieras, y repites los que más te gusten.",
+  "intro_catalogo": "Todos los vinos de la tienda, por tipo. Cada uno pertenece a una selección: tu kit lleva vinos de una misma selección, mezclados como quieras.",
   "vinos": {
     "Chardonnay Vento IGT 2024": {
       "tipo": "blanco", "uva": "Chardonnay", "region": "Véneto", "denominacion": "IGT", "anada": 2024,

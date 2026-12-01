@@ -23,8 +23,8 @@ export function Registro({ simular = null }: { simular?: Simulacion }) {
       <h1 className={styles.title}>{abierta ? "Déjanos tu correo y llévate un descorchador Viviendo Vino." : "La lista de espera cerró. Nos vemos el jueves."}</h1>
       <p className={styles.lede}>
         {abierta
-          ? "Va de regalo con tu primer kit de 6 botellas de vino italiano. Solo para la lista de espera."
-          : "Kits de 6 botellas de vino italiano que tú armas, con envío incluido."}
+          ? "Va de regalo con tu primer kit de 6 botellas de vino. Solo para la lista de espera."
+          : "Kits de 6 botellas de vino que tú armas, con envío incluido."}
       </p>
       {abierta ? (
         <>

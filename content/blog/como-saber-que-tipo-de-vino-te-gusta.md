@@ -84,7 +84,7 @@ Muchas veces la gente dice que un vino "es dulce" cuando en realidad es afrutado
 
 ## Cómo probar sin gastar de más
 
-La forma más sencilla de saber qué te gusta es comparar. En una caja de 6 puedes llevar varios estilos y descubrir cuál te gusta más en unas semanas. Dentro de La Selezione puedes mezclar blancos, el rosado y tintos en el mismo kit; los espumosos tienen su propia caja.
+La forma más sencilla de saber qué te gusta es comparar. En una caja de 6 puedes llevar varios estilos y descubrir cuál te gusta más en unas semanas. Dentro de una selección puedes mezclar blancos, rosados, tintos y espumosos en el mismo kit.
 
 Te dejamos tres caminos:
 

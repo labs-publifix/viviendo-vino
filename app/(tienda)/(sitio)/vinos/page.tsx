@@ -13,8 +13,8 @@ import { formatMXN } from "@/lib/money";
 import styles from "./vinos.module.css";
 
 export const metadata: Metadata = seo({
-  titulo: "Vinos italianos: blancos, tintos y espumosos · Viviendo Vino",
-  descripcion: "Blancos, rosado, tintos y espumosos italianos para armar tu kit de 6 botellas. El envío a todo México va incluido en el precio.",
+  titulo: "Vinos de distintas regiones: blancos, tintos y espumosos · Viviendo Vino",
+  descripcion: "Blancos, rosados, tintos y espumosos de distintas regiones para armar tu kit de 6 botellas. El envío a todo México va incluido en el precio.",
   ruta: "/vinos",
 });
 
@@ -24,7 +24,7 @@ export default async function Vinos() {
 
   const listado = {
     "@type": "CollectionPage",
-    name: "Vinos italianos",
+    name: "Vinos de Viviendo Vino",
     url: `${SITE_URL}/vinos`,
     mainEntity: {
       "@type": "ItemList",

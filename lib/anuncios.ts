@@ -21,7 +21,7 @@ export const MAX_ANUNCIOS = 12;
 export const ANUNCIOS_RESPALDO: AnuncioPublico[] = [
   { texto: "Kits de 6 botellas con envío incluido", enlace: null },
   { texto: "Arma tu kit desde {desde}", enlace: null },
-  { texto: "Vino italiano de Véneto, Piamonte, Abruzzo y Puglia", enlace: null },
+  { texto: "Selecciones de vino de distintas regiones", enlace: null },
   { texto: "Repite las botellas que quieras", enlace: null },
   { texto: "Cómo funciona", enlace: "/#como-funciona" },
 ];

@@ -8,7 +8,7 @@ import { fotoOg, imagenOg, OG_SIZE, OG_TYPE } from "@/lib/og/plantilla";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "Botella de vino italiano de Viviendo Vino";
+export const alt = "Botella de vino de Viviendo Vino";
 
 const CLOSED = "__tienda-cerrada__";
 
@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const wine = storeEnabled() && slug !== CLOSED ? (await getWine(slug)).wine : null;
   if (!wine) {
-    return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Los vinos", titulo: "Vinos italianos para tu kit." });
+    return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Los vinos", titulo: "Vinos para tu kit." });
   }
   const foto = await fotoOg(`vinos/${wine.slug}.jpg`);
   return imagenOg({

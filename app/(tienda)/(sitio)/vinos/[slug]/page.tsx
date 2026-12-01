@@ -20,7 +20,7 @@ import { ENVIO_INCLUIDO, grafo, ID_NEGOCIO, migas, POLITICA_DEVOLUCION } from "@
 import { SITE_URL } from "@/lib/site";
 import styles from "./ficha.module.css";
 
-// Ficha de vino (Fundamentos §3, 03): dato, opinión y compatibilidad "Va con los vinos de La Selezione".
+// Ficha de vino (Fundamentos §3, 03): dato, opinión y con qué vinos de su selección se puede mezclar.
 
 const CLOSED = "__tienda-cerrada__";
 

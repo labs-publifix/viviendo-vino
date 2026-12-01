@@ -39,11 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<{ codigo: s
   const base = usable
     ? seo({
         titulo: `${p.titular} · Código ${p.codigo} · Viviendo Vino`,
-        descripcion: `${p.textoPublico.trim().replace(/([^.!?])$/, "$1.")} Arma tu kit de 6 botellas de vino italiano con envío incluido.`,
+        descripcion: `${p.textoPublico.trim().replace(/([^.!?])$/, "$1.")} Arma tu kit de 6 botellas de vino con envío incluido.`,
         ruta: `/promo/${p.codigo}`,
         tituloSocial: `${p.titular} · Código ${p.codigo}`,
       })
-    : seo({ titulo: "Arma tu kit de 6 botellas · Viviendo Vino", descripcion: "Elige 6 botellas de vino italiano y arma tu kit. El envío va incluido en el precio.", ruta: await rutaPromo(params) });
+    : seo({ titulo: "Arma tu kit de 6 botellas · Viviendo Vino", descripcion: "Elige 6 botellas de vino y arma tu kit. El envío va incluido en el precio.", ruta: await rutaPromo(params) });
   return { ...base, robots: { index: false, follow: true } };
 }
 
@@ -109,7 +109,7 @@ async function Contenido({ params }: { params: Promise<{ codigo: string }> }) {
       <div className={styles.texto}>{usable ? <Vigente p={p} /> : <NoDisponible codigo={p?.codigo ?? null} />}</div>
       <div className={styles.media}>
         {/* eslint-disable-next-line @next/next/no-img-element -- foto ya optimizada */}
-        <img src="/img/kits/tintos-de-diario.webp" alt="Kit de seis botellas de vino tinto italiano de Viviendo Vino" width={880} height={660} />
+        <img src="/img/kits/tintos-de-diario.webp" alt="Kit de seis botellas de vino tinto de Viviendo Vino" width={880} height={660} />
       </div>
     </section>
   );

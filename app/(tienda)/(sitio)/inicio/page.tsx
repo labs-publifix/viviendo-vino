@@ -21,10 +21,10 @@ import styles from "./inicio.module.css";
 
 // Portada de la tienda. Con STORE_OPEN=true, proxy.ts la muestra en "/".
 export const metadata: Metadata = seo({
-  titulo: "Vino italiano en línea: arma tu kit de 6 · Viviendo Vino",
-  descripcion: "Arma tu kit de 6 botellas de vino italiano: blancos, rosado, tintos y espumosos. El envío a todo México va incluido en el precio.",
+  titulo: "Vino en línea: arma tu kit de 6 botellas · Viviendo Vino",
+  descripcion: "Arma tu kit de 6 botellas con vinos de distintas regiones: blancos, rosados, tintos y espumosos. El envío a todo México va incluido en el precio.",
   ruta: "/",
-  tituloSocial: "Viviendo Vino · Arma tu kit de 6 botellas de vino italiano",
+  tituloSocial: "Viviendo Vino · Arma tu kit de 6 botellas de vino",
 });
 
 const STEPS = [
@@ -142,7 +142,7 @@ export default async function TiendaInicio() {
       <section className={styles.section} aria-labelledby="cat-title">
         <div className={styles.sectionHead}>
           <NumberedLabel n={3}>El catálogo</NumberedLabel>
-          <Heading id="cat-title">{categories.reduce((s, c) => s + c.wineCount, 0)} vinos italianos.</Heading>
+          <Heading id="cat-title">{categories.reduce((s, c) => s + c.wineCount, 0)} vinos para elegir.</Heading>
           <p className={styles.lede}>{marca.intro_portada}</p>
         </div>
         <ul className={styles.categories}>

@@ -14,7 +14,7 @@ import styles from "./quiz.module.css";
 
 export const metadata: Metadata = seo({
   titulo: "Quiz IA: descubre tu perfil de vino · Viviendo Vino",
-  descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos italianos lista para el carrito. Ocho preguntas, unos 90 segundos.",
+  descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos lista para el carrito. Ocho preguntas, unos 90 segundos.",
   ruta: "/quiz",
   tituloSocial: "¿Qué perfil de vino eres? · Viviendo Vino",
   descripcionSocial: "Ocho preguntas sobre café, limonada y ocasiones. Al final, tu caja de 6 vinos.",
@@ -29,7 +29,7 @@ export default async function QuizPage() {
     <div className={styles.page}>
       <JsonLd
         data={grafo(
-          aplicacion({ nombre: "Quiz IA de Viviendo Vino", ruta: "/quiz", descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos italianos lista para el carrito. Ocho preguntas, unos 90 segundos." }),
+          aplicacion({ nombre: "Quiz IA de Viviendo Vino", ruta: "/quiz", descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos lista para el carrito. Ocho preguntas, unos 90 segundos." }),
           migas([["Inicio", "/"], ["Quiz IA", "/quiz"]]),
         )}
       />

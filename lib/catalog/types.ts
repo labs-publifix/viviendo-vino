@@ -33,7 +33,7 @@ export type Wine = {
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {
-  "blancos-rosado": "Blancos y rosado",
+  "blancos-rosado": "Blancos y rosados",
   tintos: "Tintos",
   espumosos: "Espumosos",
 };
