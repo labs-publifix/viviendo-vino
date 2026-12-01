@@ -46,7 +46,7 @@ async function profilesFromDb(): Promise<{ profiles: ProfileRow[]; extras: Recor
 }
 
 /** `group`: la selección (id del aliado) del vino; el quiz arma cada caja dentro de una sola. */
-export type WineInfo = { slug: string; name: string; priceCents: number; compareAtCents?: number | null; imageUrl: string | null; available: boolean; group: string };
+export type WineInfo = { slug: string; name: string; priceCents: number; compareAtCents?: number | null; imageUrl: string | null; available: boolean; group: string; ficha?: string | null };
 export type GroupName = { code: string; name: string };
 
 let warned = "";
@@ -76,11 +76,16 @@ export async function getQuizCatalog(): Promise<{
   if (unavailable.length > 0) console.info("quiz: vinos sin stock (no se recomiendan):", unavailable.join(", "));
   return {
     catalog,
-    info: new Map(store.wines.map((w) => [w.slug, { slug: w.slug, name: w.name.replace(/\s*\(Double Gold\)/i, ""), priceCents: w.priceCents, compareAtCents: w.compareAtCents ?? null, imageUrl: w.imageUrl, available: w.available, group: w.selection }])),
+    info: new Map(store.wines.map((w) => [w.slug, { slug: w.slug, name: w.name.replace(/\s*\(Double Gold\)/i, ""), priceCents: w.priceCents, compareAtCents: w.compareAtCents ?? null, imageUrl: w.imageUrl, available: w.available, group: w.selection, ficha: FICHAS.has(w.slug) ? null : fichaTienda(w) }])),
     groups: store.selections.map((g) => ({ code: g.id, name: g.name })),
     presets: store.kits.map((k) => ({ slug: k.slug, name: k.name, description: k.description, totalCents: k.totalCents, savingsCents: k.savingsCents })),
     kitMin: kitMinimo(store),
   };
+}
+
+/** Datos de la tienda de un vino sin ficha en el repo (dado de alta en el panel), para que la IA no invente. */
+function fichaTienda(w: { grape: string | null; region: string | null; description: string; producer: string; type: string }): string {
+  return [w.type, w.grape && `uva ${w.grape}`, w.region && `región ${w.region}`, `productor ${w.producer}`, w.description].filter(Boolean).join(" · ").slice(0, 600);
 }
 
 /** Fichas de los vinos para el prompt (siempre del repo: son texto estable para la caché de prompts). */
@@ -95,3 +100,4 @@ export const WINE_FACTS = (catalogProfiles.vinos as (ProfileJson & { uvas: strin
   platos: JSON_EXTRAS[p.slug]?.platos ?? [],
   rol: JSON_EXTRAS[p.slug]?.rol_kit ?? "basico",
 }));
+const FICHAS = new Set(WINE_FACTS.map((f) => f.slug));

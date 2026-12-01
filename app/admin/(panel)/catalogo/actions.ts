@@ -2,6 +2,8 @@
 
 import { refresh, updateTag } from "next/cache";
 import { audit } from "@/lib/admin/audit";
+import { uvasDeTexto, validarPerfil, type PerfilLimpio } from "@/lib/admin/alta-rules";
+import grapes from "@/wine-scan/knowledge/grapes.json";
 import { slugify, validarKit, validarVino, type KitLinea, type VinoInput } from "@/lib/admin/catalogo-rules";
 import { MARGEN_MINIMO_BPS } from "@/lib/admin/pedidos-rules";
 import { PAGINAS_CATALOGO, refrescarTienda } from "@/lib/admin/refrescar-tienda";
@@ -84,7 +86,25 @@ export async function guardarVino(_prev: VinoState, form: FormData): Promise<Vin
     margenMinimoBps,
     confirmarMargen: form.get("confirmar_margen") === "on",
   });
-  if (!v.ok) return { errors: v.errors, margenBajo: v.margenBajo };
+  // Perfil de sabor (opcional): con él, el vino entra al Quiz IA y a Wine Scan.
+  const textos = (k: string) => form.getAll(k).map(String);
+  const perfil = validarPerfil(
+    {
+      cuerpo: String(form.get("perfil_cuerpo") ?? ""),
+      acidez: String(form.get("perfil_acidez") ?? ""),
+      tanino: String(form.get("perfil_tanino") ?? ""),
+      dulzor: String(form.get("perfil_dulzor") ?? ""),
+      intensidad: String(form.get("perfil_intensidad") ?? ""),
+      rol: String(form.get("perfil_rol") ?? ""),
+      aromas: textos("perfil_aromas"),
+      ocasiones: textos("perfil_ocasiones"),
+      platos: textos("perfil_platos"),
+      pais: String(form.get("perfil_pais") ?? ""),
+      argumento: String(form.get("perfil_argumento") ?? ""),
+    },
+    input.tipo,
+  );
+  if (!v.ok || !perfil.ok) return { errors: { ...(v.ok ? {} : v.errors), ...(perfil.ok ? {} : perfil.errors) }, margenBajo: v.margenBajo };
   const activo = form.get("activo") === "on";
 
   const slug = antes?.slug ?? (await slugLibre("productos", slugify(v.data.nombre_oficial)));
@@ -120,8 +140,39 @@ export async function guardarVino(_prev: VinoState, form: FormData): Promise<Vin
     nuevoId = data.id;
     await audit(user, "crear", "productos", data.id, null, { ...fila, slug, ...(v.margenBajo ? { margen_bajo_confirmado: true } : {}) });
   }
+  if (perfil.data) await guardarPerfil(slug, v.data.nombre_oficial, v.data.tipo, v.data.uva, perfil.data);
   done([`/vinos/${slug}`]);
   return { ok: true, id: nuevoId, message: id ? "Cambios guardados. Ya se ven en la tienda." : "Vino agregado. Ya se ve en la tienda." };
+}
+
+/** Guarda el perfil de sabor en wine_profiles (lo leen el Quiz IA y Wine Scan). Si falla, el vino ya quedó guardado. */
+async function guardarPerfil(slug: string, nombre: string, tipo: string, uva: string | null, p: PerfilLimpio) {
+  const db = supabaseAdmin();
+  const { data: antes } = await db.from("wine_profiles").select("lista, perfil_confianza").eq("slug", slug).maybeSingle();
+  const fila = {
+    slug,
+    nombre,
+    lista: (antes?.lista as number | undefined) ?? 1,
+    grupo: tipo,
+    cuerpo: p.cuerpo,
+    acidez: p.acidez,
+    tanino: p.tanino,
+    dulzor: p.dulzor,
+    intensidad: p.intensidad,
+    familias_aromaticas: p.familias_aromaticas,
+    ocasiones: p.ocasiones,
+    platos: p.platos,
+    rol_kit: p.rol_kit,
+    perfil_confianza: (antes?.perfil_confianza as string | undefined) ?? "media",
+    uvas: uvasDeTexto(uva, grapes.uvas),
+    pais: p.pais,
+    argumento: p.argumento,
+    activo: true,
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await db.from("wine_profiles").upsert(fila);
+  if (error) console.error("admin/catalogo: no se guardó el perfil de sabor", error.code);
+  else updateTag("wine_profiles");
 }
 
 // ---------- Kit prearmado (solo admin) ----------

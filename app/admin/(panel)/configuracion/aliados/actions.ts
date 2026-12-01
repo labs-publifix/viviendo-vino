@@ -57,7 +57,8 @@ export async function guardarAliado(_prev: AliadoState, form: FormData): Promise
       const usados = new Set((existentes ?? []).map((x) => x.slug as string));
       let slug = base;
       for (let n = 2; usados.has(slug); n++) slug = `${base}-${n}`;
-      const { data, error } = await db.from("aliados").insert({ ...empresa, slug, activo: true }).select("id").single();
+      // Nace sin verse en la tienda: se publica cuando tiene alias, vinos con precio y existencias (pausarAliado).
+      const { data, error } = await db.from("aliados").insert({ ...empresa, slug, activo: false }).select("id").single();
       if (error) throw new Error(error.code);
       const r2 = await db.from("configuracion_comercial").insert({ aliado_id: data.id, plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps });
       if (r2.error) throw new Error(r2.error.code);
@@ -73,15 +74,24 @@ export async function guardarAliado(_prev: AliadoState, form: FormData): Promise
   updateTag("catalogo");
   refrescarTienda(PAGINAS_CATALOGO);
   refresh();
-  return { ok: true, message: id ? "Cambios guardados." : `Listo, ${empresa.nombre} ya es aliado. Ahora agrega sus vinos en Catálogo e invita a su gente en Equipo.` };
+  return { ok: true, message: id ? "Cambios guardados." : `Listo, ${empresa.nombre} quedó dado de alta como “${empresa.nombre_publico}”, todavía sin verse en la tienda. Carga sus vinos en Catálogo (con precio acordado, precio al público y existencias) e invita a su gente en Equipo; después publícalo aquí.` };
 }
 
-export async function pausarAliado(id: string, activo: boolean): Promise<{ ok?: boolean; error?: string }> {
+export async function pausarAliado(id: string, activo: boolean): Promise<{ ok?: boolean; error?: string; message?: string }> {
   const user = await requireAdmin(["admin"]);
   if (!UUID.test(id)) return { error: "No se pudo guardar. Recarga la página." };
   const db = supabaseAdmin();
-  const { data: a } = await db.from("aliados").select("nombre, activo").eq("id", id).maybeSingle();
+  const { data: a } = await db.from("aliados").select("nombre, nombre_publico, activo").eq("id", id).maybeSingle();
   if (!a) return { error: "Ese aliado ya no existe." };
+  if (activo) {
+    // Publicar: solo con lo necesario para vender (alias, vinos con precio y existencias para un kit).
+    const { data: vinos } = await db.from("productos").select("existencias, precio_aliado_centavos").eq("aliado_id", id).eq("activo", true);
+    const conPrecio = (vinos ?? []).filter((v) => v.precio_aliado_centavos !== null);
+    const botellas = conPrecio.reduce((s, v) => s + Math.max(0, Number(v.existencias ?? 0)), 0);
+    if (!String(a.nombre_publico ?? "").trim()) return { error: "Antes de publicarlo, escribe su nombre en la tienda (Editar)." };
+    if (!conPrecio.length) return { error: "Antes de publicarlo, carga al menos un vino con precio acordado en Catálogo." };
+    if (botellas < 6) return { error: `Antes de publicarlo necesita existencias para al menos un kit de 6 botellas (hoy tiene ${botellas}).` };
+  }
   const { error } = await db.from("aliados").update({ activo }).eq("id", id);
   if (error) return { error: "No se pudo guardar. Intenta otra vez." };
   await audit(user, activo ? "reactivar" : "pausar", "aliados", id, { nombre: a.nombre, activo: a.activo }, { nombre: a.nombre, activo });
@@ -89,5 +99,5 @@ export async function pausarAliado(id: string, activo: boolean): Promise<{ ok?: 
   updateTag("catalogo");
   refrescarTienda(PAGINAS_CATALOGO);
   refresh();
-  return { ok: true };
+  return { ok: true, ...(activo ? { message: `Listo: “${a.nombre_publico}” ya se ve en la tienda.` } : {}) };
 }

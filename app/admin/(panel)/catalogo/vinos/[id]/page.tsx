@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BottlePlaceholder } from "@/app/_ui/BottlePlaceholder";
 import { Icon } from "@/app/_ui/Icon";
+import { perfilDeFila } from "@/lib/admin/alta-rules";
 import { getCatalogoPanel, getMovimientos } from "@/lib/admin/catalogo";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { requireAdmin } from "@/lib/admin/session";
 import { puedeAjustarInventario } from "@/lib/inventario/rules";
 import styles from "../../catalogo.module.css";
@@ -85,6 +87,7 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
         imagen: w.imagen,
         activo: w.activo,
         kits: w.kits,
+        perfil: perfilDeFila((await supabaseAdmin().from("wine_profiles").select("*").eq("slug", w.slug).maybeSingle()).data),
       }}
       categorias={categorias}
       aliados={aliados}

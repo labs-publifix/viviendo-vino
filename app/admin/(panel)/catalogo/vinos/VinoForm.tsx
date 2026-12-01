@@ -8,6 +8,7 @@ import { Checkbox, TextField } from "@/app/_ui/Field";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
 import { Price } from "@/app/_ui/Price";
+import { AROMAS, EJES_PERFIL, NIVELES_PERFIL, NOMBRE_EJE, OCASIONES, PLATOS, ROLES, type PerfilInput } from "@/lib/admin/alta-rules";
 import { centavosATexto, pesos, precioACentavos, TIPOS } from "@/lib/admin/catalogo-rules";
 import { comisionMPEstimada, MARGEN_MINIMO_BPS, margenBotella, precioMinimo } from "@/lib/admin/pedidos-rules";
 import { discountPercent } from "@/lib/money";
@@ -40,6 +41,8 @@ export type VinoDatos = {
   imagen: string | null;
   activo: boolean;
   kits: string[];
+  /** Perfil de sabor (Quiz IA y Wine Scan); vacío si aún no tiene. */
+  perfil: PerfilInput;
 };
 type Opcion = { id: string; nombre: string; aliadoId?: string; margenMinimoBps?: number | null };
 
@@ -145,6 +148,7 @@ export function VinoForm({ vino, categorias, aliados, inventario }: { vino: Vino
               {e.descripcion_aliado && <small className={styles.err}>{e.descripcion_aliado}</small>}
             </label>
           </section>
+          <PerfilSabor perfil={vino.perfil} tipo={v.tipo} errores={e} />
         </div>
 
         <aside className={styles.formSide}>
@@ -298,5 +302,60 @@ export function VinoForm({ vino, categorias, aliados, inventario }: { vino: Vino
         </Link>
       </div>
     </form>
+  );
+}
+
+/** Perfil de sabor: con él, el vino entra al Quiz IA y a las sugerencias de Wine Scan. Opcional. */
+function PerfilSabor({ perfil, tipo, errores }: { perfil: PerfilInput; tipo: string; errores: Record<string, string> }) {
+  const [p, setP] = useState(perfil);
+  const ejes = EJES_PERFIL.filter((k) => k !== "tanino" || tipo === "tinto");
+  const marcar = (campo: "aromas" | "ocasiones" | "platos", id: string, on: boolean) =>
+    setP((o) => ({ ...o, [campo]: on ? [...o[campo], id] : o[campo].filter((x) => x !== id) }));
+  const grupo = (campo: "aromas" | "ocasiones" | "platos", titulo: string, vocab: Record<string, string>) => (
+    <fieldset className={styles.checks}>
+      <legend>{titulo}</legend>
+      <div className={styles.checksGrid}>
+        {Object.entries(vocab).map(([id, label]) => (
+          <Checkbox key={id} name={`perfil_${campo}`} value={id} label={label} checked={p[campo].includes(id)} onChange={(ev) => marcar(campo, id, ev.target.checked)} />
+        ))}
+      </div>
+      {errores[`perfil_${campo}`] && <small className={styles.err}>{errores[`perfil_${campo}`]}</small>}
+    </fieldset>
+  );
+  return (
+    <section className={styles.card} aria-labelledby="perfil-sabor">
+      <h3 id="perfil-sabor">Perfil de sabor</h3>
+      <p className={styles.small}>
+        Opcional. Con él, este vino aparece en las recomendaciones del Quiz IA y de Wine Scan. Usa la ficha técnica del productor; si no estás seguro de un dato, mejor
+        déjalo pendiente.
+      </p>
+      <div className={styles.twoCols}>
+        {ejes.map((k) => (
+          <Select
+            key={k}
+            name={`perfil_${k}`}
+            label={NOMBRE_EJE[k]}
+            value={p[k]}
+            onChange={(x) => setP((o) => ({ ...o, [k]: x }))}
+            placeholder="Elige"
+            error={errores[`perfil_${k}`]}
+            options={NIVELES_PERFIL[k].map((t, i) => ({ value: String(i), label: t })).filter((o) => o.label)}
+          />
+        ))}
+        <Select name="perfil_rol" label="Papel en un kit" value={p.rol} onChange={(x) => setP((o) => ({ ...o, rol: x }))} placeholder="Elige" error={errores.perfil_rol} options={Object.entries(ROLES).map(([value, label]) => ({ value, label }))} />
+      </div>
+      {grupo("aromas", "Aromas", AROMAS)}
+      {grupo("ocasiones", "Ocasiones", OCASIONES)}
+      {grupo("platos", "Va bien con", PLATOS)}
+      <TextField name="perfil_pais" label="País" optional value={p.pais} onChange={(ev) => setP((o) => ({ ...o, pais: ev.target.value }))} error={errores.perfil_pais} hint="Wine Scan lo usa para comparar con el vino escaneado." />
+      <label className={styles.textarea}>
+        <span>
+          Frase para Wine Scan <em>(opcional)</em>
+        </span>
+        <textarea name="perfil_argumento" rows={2} maxLength={400} value={p.argumento} onChange={(ev) => setP((o) => ({ ...o, argumento: ev.target.value }))} />
+        <small className={styles.small}>Por qué lo sugerimos, en una frase. Si la dejas vacía se usa la descripción del vino.</small>
+        {errores.perfil_argumento && <small className={styles.err}>{errores.perfil_argumento}</small>}
+      </label>
+    </section>
   );
 }

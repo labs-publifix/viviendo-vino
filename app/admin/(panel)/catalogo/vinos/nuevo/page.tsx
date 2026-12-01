@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PERFIL_VACIO } from "@/lib/admin/alta-rules";
 import { getCatalogoPanel } from "@/lib/admin/catalogo";
 import { requireAdmin } from "@/lib/admin/session";
 import { VinoForm } from "../VinoForm";
@@ -10,7 +11,7 @@ export default async function Page() {
   const { categorias, aliados } = await getCatalogoPanel(user);
   return (
     <VinoForm
-      vino={{ aliadoId: aliados[0]?.id ?? "", nombre_oficial: "", productor: "", categoria_slug: "", tipo: "", uva: "", region: "", denominacion: "", anada: "", volumen_ml: "750", grado_alcohol: "", precioCentavos: null, precioAntesCentavos: null, precioAliadoCentavos: null, premio: "", descripcion: "", descripcion_aliado: "", imagen: null, activo: true, kits: [] }}
+      vino={{ aliadoId: aliados[0]?.id ?? "", nombre_oficial: "", productor: "", categoria_slug: "", tipo: "", uva: "", region: "", denominacion: "", anada: "", volumen_ml: "750", grado_alcohol: "", precioCentavos: null, precioAntesCentavos: null, precioAliadoCentavos: null, premio: "", descripcion: "", descripcion_aliado: "", imagen: null, activo: true, kits: [], perfil: PERFIL_VACIO }}
       categorias={categorias}
       aliados={aliados}
     />

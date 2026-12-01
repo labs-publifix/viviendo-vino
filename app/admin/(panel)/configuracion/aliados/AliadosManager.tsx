@@ -2,6 +2,8 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/app/_ui/Button";
+import { Icon } from "@/app/_ui/Icon";
+import type { PasoAlta } from "@/lib/admin/alta-rules";
 import { TextArea, TextField } from "@/app/_ui/Field";
 import { Notice } from "@/app/_ui/Notice";
 import { guardarAliado, pausarAliado, type AliadoState } from "./actions";
@@ -27,8 +29,11 @@ export type AliadoRow = {
   contacto_email: string;
   clabe: string;
   notas: string;
+  /** Lo que tiene y lo que le falta para venderse (los requeridos impiden publicarlo). */
+  pasos: PasoAlta[];
+  listo: boolean;
 };
-type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas">;
+type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas" | "pasos" | "listo">;
 const VACIO: Campos = { nombre: "", nombre_publico: "", descripcion_publica: "", ciudad: "", estado: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
 
 export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
@@ -41,7 +46,7 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
   return (
     <div className={styles.stack}>
       <div className={styles.listHead}>
-        <p className={styles.hint}>Cada aliado es una empresa que vende en la tienda. Sus vinos se cargan en Catálogo y su gente se invita en Equipo.</p>
+        <p className={styles.hint}>Cada aliado es una empresa que vende en la tienda como una selección. Un aliado nuevo no se ve hasta que lo publicas: primero carga sus vinos en Catálogo e invita a su gente en Equipo.</p>
         {!nuevo && (
           <Button type="button" onClick={() => (setNuevo(true), setEditando(null), setAviso(null))}>
             Agregar aliado
@@ -73,7 +78,7 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
                 <p className={styles.memberMeta}>
                   <span className={styles.badge} data-estado={a.activo ? "activo" : "sin-acceso"}>
                     <span className={styles.dot} aria-hidden="true" />
-                    {a.activo ? "Activo" : "En pausa"}
+                    {a.activo ? "En la tienda" : "No se ve en la tienda"}
                   </span>
                   <span>Margen mínimo {a.margen_minimo} %</span>
                   <span>
@@ -113,13 +118,20 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
                         Pausar<span className="vv-sr-only"> {a.nombre}</span>
                       </button>
                     ) : (
-                      <button type="button" className={styles.textBtn} disabled={pending} onClick={() => start(async () => setAviso(await pausarAliado(a.id, true)))}>
-                        Reactivar<span className="vv-sr-only"> {a.nombre}</span>
+                      <button
+                        type="button"
+                        className={styles.textBtn}
+                        disabled={pending || !a.listo}
+                        title={a.listo ? undefined : "Le falta lo necesario para vender (ver la lista)."}
+                        onClick={() => start(async () => setAviso(await pausarAliado(a.id, true)))}
+                      >
+                        Publicar en la tienda<span className="vv-sr-only"> {a.nombre}</span>
                       </button>
                     )}
                   </>
                 )}
               </div>
+              {(!a.activo || a.pasos.some((p) => !p.ok)) && <Pasos aliado={a} />}
             </li>
           ),
         )}
@@ -201,5 +213,43 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
         </Button>
       </div>
     </form>
+  );
+}
+
+/** Lista de alta: lo necesario para publicar (si falta, no se puede) y lo recomendado. */
+function Pasos({ aliado }: { aliado: AliadoRow }) {
+  const faltan = aliado.pasos.filter((p) => !p.ok);
+  const contenido = (
+    <ul className={styles.pasos}>
+      {aliado.pasos.map((p) => (
+        <li key={p.texto} data-ok={p.ok} data-requerido={p.requerido}>
+          <span className={styles.pasoIcono} aria-hidden="true">
+            {p.ok ? <Icon name="check" size={14} /> : null}
+          </span>
+          <span>
+            {p.texto}
+            <span className="vv-sr-only">{p.ok ? ": listo" : ": falta"}</span>
+            {!p.ok && <span className={styles.pasoNota}>{p.requerido ? " · necesario para publicar" : " · recomendado"}</span>}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+  if (aliado.activo) {
+    // Ya vende: solo lo recomendado que falta, plegado.
+    return (
+      <details className={styles.alta}>
+        <summary>
+          Recomendado para {aliado.nombre_publico || aliado.nombre}: {faltan.length} {faltan.length === 1 ? "pendiente" : "pendientes"}
+        </summary>
+        {contenido}
+      </details>
+    );
+  }
+  return (
+    <div className={styles.alta}>
+      <p className={styles.altaTitulo}>{aliado.listo ? "Listo para publicarse en la tienda." : "Para publicarlo en la tienda:"}</p>
+      {contenido}
+    </div>
   );
 }

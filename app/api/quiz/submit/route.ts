@@ -72,7 +72,7 @@ export async function POST(request: Request) {
           regalo,
           respuestas: { ...respuestas },
           nota,
-          vinos: result.kit.lineas.map((l) => ({ slug: l.slug, nombre: store.info.get(l.slug)?.name ?? l.slug, cantidad: l.cantidad, rol: l.rol })),
+          vinos: result.kit.lineas.map((l) => ({ slug: l.slug, nombre: store.info.get(l.slug)?.name ?? l.slug, cantidad: l.cantidad, rol: l.rol, ficha: store.info.get(l.slug)?.ficha ?? null })),
         },
         result.kit,
         deadline,

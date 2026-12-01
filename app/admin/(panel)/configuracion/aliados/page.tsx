@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { listoParaPublicar, pasosAlta } from "@/lib/admin/alta-rules";
 import { bpsATexto } from "@/lib/admin/catalogo-rules";
 import { MARGEN_MINIMO_BPS } from "@/lib/admin/pedidos-rules";
 import { requireAdmin } from "@/lib/admin/session";
@@ -9,20 +10,37 @@ export const metadata: Metadata = { title: "Aliados · Configuración" };
 
 async function getAliados(): Promise<AliadoRow[]> {
   const db = supabaseAdmin();
-  const [aliados, conf, datos, productos, personas] = await Promise.all([
+  const [aliados, conf, datos, productos, personas, perfiles] = await Promise.all([
     db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo, created_at").order("created_at"),
     db.from("configuracion_comercial").select("aliado_id, plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps"),
     db.from("aliados_datos").select("aliado_id, razon_social, rfc, contacto_nombre, contacto_telefono, contacto_email, clabe, notas"),
-    db.from("productos").select("aliado_id, activo"),
+    db.from("productos").select("aliado_id, activo, slug, existencias, imagen_url"),
     db.from("admin_usuarios").select("aliado_id, activo").eq("rol", "aliado"),
+    db.from("wine_profiles").select("slug").eq("activo", true),
   ]);
+  const conPerfil = new Set((perfiles.data ?? []).map((x) => x.slug as string));
   if (aliados.error) throw new Error("No se pudieron leer los aliados.");
   const c = new Map((conf.data ?? []).map((x) => [x.aliado_id, x]));
   const d = new Map((datos.data ?? []).map((x) => [x.aliado_id, x]));
   return (aliados.data ?? []).map((a) => {
     const cc = c.get(a.id);
     const dd = d.get(a.id);
+    const vinos = (productos.data ?? []).filter((p) => p.aliado_id === a.id && p.activo);
+    const estado = {
+      alias: Boolean(a.nombre_publico?.trim()),
+      presentacion: Boolean(a.descripcion_publica?.trim()),
+      plazo: Boolean(cc?.plazo_entrega_texto?.trim()),
+      clabe: Boolean(dd?.clabe),
+      personas: (personas.data ?? []).filter((p) => p.aliado_id === a.id && p.activo).length,
+      vinos: vinos.length,
+      botellas: vinos.reduce((s, p) => s + Math.max(0, Number(p.existencias ?? 0)), 0),
+      conFoto: vinos.filter((p) => p.imagen_url).length,
+      conPerfil: vinos.filter((p) => conPerfil.has(p.slug as string)).length,
+      kitSize: 6,
+    };
     return {
+      pasos: pasosAlta(estado),
+      listo: listoParaPublicar(estado),
       id: a.id,
       nombre: a.nombre,
       nombre_publico: a.nombre_publico ?? "",
