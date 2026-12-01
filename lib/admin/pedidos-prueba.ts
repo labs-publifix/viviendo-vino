@@ -5,7 +5,7 @@ import { KIT_SIZE } from "@/lib/kit/rules";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // Pedidos de prueba (solo fuera de producción): un cliente inventado y uno o dos kits armados al azar con vinos
-// disponibles de un mismo grupo. Los correos al "cliente" llegan a una de las bandejas del equipo, para revisarlos.
+// disponibles de un mismo aliado. Los correos al "cliente" llegan a una de las bandejas del equipo, para revisarlos.
 
 const NOMBRES = ["Ana López", "Carlos Méndez", "Lucía Herrera", "Diego Ramírez", "Sofía Castillo", "Mateo Aguilar", "Valeria Ruiz", "Andrés Torres"];
 const LUGARES: { calle: string; colonia: string; cp: string; ciudad: string; estado: CheckoutInput["state"] }[] = [
@@ -43,15 +43,15 @@ export function clientePrueba(): CheckoutInput {
 }
 
 /**
- * Uno o dos kits de 6 botellas de un mismo grupo del mismo aliado, sin pasar de las existencias de cada vino.
- * null si ningún grupo tiene 6 botellas para armar.
+ * Uno o dos kits de 6 botellas de un mismo aliado (se mezclan libremente), sin pasar de las existencias de cada vino.
+ * null si ningún aliado tiene 6 botellas para armar.
  */
 export async function kitsPrueba(): Promise<CartInput["kits"] | null> {
-  const { data, error } = await supabaseAdmin().from("productos").select("slug, grupo_id, existencias").eq("activo", true).gt("existencias", 0);
+  const { data, error } = await supabaseAdmin().from("productos").select("slug, aliado_id, existencias").eq("activo", true).gt("existencias", 0);
   if (error || !data?.length) return null;
   const quedan = new Map(data.map((p) => [p.slug as string, Number(p.existencias)]));
   const grupos = new Map<string, string[]>();
-  for (const p of data) grupos.set(p.grupo_id, [...(grupos.get(p.grupo_id) ?? []), p.slug]);
+  for (const p of data) grupos.set(p.aliado_id, [...(grupos.get(p.aliado_id) ?? []), p.slug]);
   const conKit = [...grupos.keys()].filter((g) => grupos.get(g)!.reduce((n, s) => n + quedan.get(s)!, 0) >= KIT_SIZE);
   if (!conKit.length) return null;
   const grupo = azar(conKit);

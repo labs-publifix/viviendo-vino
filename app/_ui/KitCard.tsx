@@ -1,4 +1,3 @@
-import { GROUP_LABELS, type BottleGroup } from "@/lib/catalog/types";
 import { Button, ButtonLink } from "./Button";
 import { Icon } from "./Icon";
 import { Price } from "./Price";
@@ -12,7 +11,7 @@ export type KitLine = { name: string; quantity: number; priceCents: number };
 
 export function KitCard({
   name,
-  group,
+  selectionName,
   lines,
   totalCents,
   savingsCents,
@@ -25,7 +24,8 @@ export function KitCard({
   onDuplicate,
 }: {
   name: string;
-  group: BottleGroup | null;
+  /** Alias de la selección (aliado). Solo se muestra cuando la tienda tiene más de una. */
+  selectionName?: string | null;
   lines: KitLine[];
   /** null mientras el servidor calcula el precio. */
   totalCents: number | null;
@@ -51,7 +51,7 @@ export function KitCard({
       <header className={styles.head}>
         <div>
           <MonoTag>
-            <Icon name="box" size={14} /> Kit de 6{group ? ` · ${GROUP_LABELS[group]}` : ""}
+            <Icon name="box" size={14} /> Kit de 6{selectionName ? ` · ${selectionName}` : ""}
           </MonoTag>
           <h3 className={styles.title}>{name}</h3>
         </div>

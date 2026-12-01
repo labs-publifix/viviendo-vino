@@ -25,13 +25,12 @@ export default async function CatalogoLayout({ children }: { children: ReactNode
   }
   return (
     <>
-      <PageHead title="Catálogo" text="Los vinos, kits prearmados y grupos de cada aliado. Lo que guardes aquí se ve en la tienda al momento." />
+      <PageHead title="Catálogo" text="Los vinos y kits prearmados de cada aliado. Lo que guardes aquí se ve en la tienda al momento." />
       <Tabs
         label="Secciones del Catálogo"
         items={[
           { href: "/admin/catalogo/vinos", label: "Vinos" },
           { href: "/admin/catalogo/kits", label: "Kits prearmados" },
-          { href: "/admin/catalogo/grupos", label: "Grupos" },
         ]}
       />
       {children}

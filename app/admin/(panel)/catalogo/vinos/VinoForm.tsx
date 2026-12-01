@@ -23,7 +23,6 @@ export type VinoDatos = {
   nombre_oficial: string;
   productor: string;
   categoria_slug: string;
-  grupo_id: string;
   tipo: string;
   uva: string;
   region: string;
@@ -49,7 +48,7 @@ const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado",
 const FOTO_W = 880;
 const FOTO_H = 1184;
 
-export function VinoForm({ vino, categorias, grupos, aliados, inventario }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; grupos: Opcion[]; aliados: Opcion[]; inventario?: ReactNode }) {
+export function VinoForm({ vino, categorias, aliados, inventario }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode }) {
   const router = useRouter();
   const nuevo = !vino.id;
   const [v, setV] = useState({
@@ -75,7 +74,6 @@ export function VinoForm({ vino, categorias, grupos, aliados, inventario }: { vi
 
   const e = state.errors ?? {};
   const set = (k: string) => (ev: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setV((o) => ({ ...o, [k]: ev.target.value }));
-  const gruposAliado = grupos.filter((g) => g.aliadoId === v.aliadoId);
   const precioNuevo = precioACentavos(v.precio);
   const precioAntes = v.precio_antes.trim() ? precioACentavos(v.precio_antes) : null;
   const descuento = precioNuevo ? discountPercent(precioAntes, precioNuevo) : null;
@@ -106,12 +104,9 @@ export function VinoForm({ vino, categorias, grupos, aliados, inventario }: { vi
           <section className={styles.card}>
             <h3>Datos del vino</h3>
             {nuevo && aliados.length > 1 && (
-              <Select name="aliado_id" label="Aliado" value={v.aliadoId} onChange={(x) => setV((o) => ({ ...o, aliadoId: x, grupo_id: "" }))} error={e.aliado_id} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
+              <Select name="aliado_id" label="Aliado" value={v.aliadoId} onChange={(x) => setV((o) => ({ ...o, aliadoId: x }))} error={e.aliado_id} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
             )}
             {nuevo && aliados.length <= 1 && <input type="hidden" name="aliado_id" value={v.aliadoId} />}
-            {gruposAliado.length === 0 && (
-              <Notice kind="aviso">Este aliado todavía no tiene grupos de botellas. Pide que los demos de alta para poder cargar sus vinos.</Notice>
-            )}
             <TextField name="nombre_oficial" label="Nombre (como en la etiqueta)" value={v.nombre_oficial} onChange={set("nombre_oficial")} required error={e.nombre_oficial} />
             <div className={styles.twoCols}>
               <TextField name="productor" label="Productor" value={v.productor} onChange={set("productor")} required error={e.productor} />
@@ -124,16 +119,6 @@ export function VinoForm({ vino, categorias, grupos, aliados, inventario }: { vi
                 placeholder="Elige"
                 error={e.categoria_slug}
                 options={categorias.map((c) => ({ value: c.slug, label: c.nombre }))}
-              />
-              <Select
-                name="grupo_id"
-                label="Grupo"
-                value={v.grupo_id}
-                onChange={(x) => setV((o) => ({ ...o, grupo_id: x }))}
-                placeholder="Elige"
-                error={e.grupo_id}
-                hint={vino.kits.length ? `Está en ${vino.kits.join(", ")}; para cambiarlo de grupo, quítalo antes del kit.` : "Solo se mezclan en un kit los vinos del mismo grupo."}
-                options={gruposAliado.map((g) => ({ value: g.id, label: g.nombre }))}
               />
               <TextField name="uva" label="Uva" optional value={v.uva} onChange={set("uva")} error={e.uva} />
               <TextField name="region" label="Región" optional value={v.region} onChange={set("region")} error={e.region} />

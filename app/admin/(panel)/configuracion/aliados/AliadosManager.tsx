@@ -2,7 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/app/_ui/Button";
-import { TextField } from "@/app/_ui/Field";
+import { TextArea, TextField } from "@/app/_ui/Field";
 import { Notice } from "@/app/_ui/Notice";
 import { guardarAliado, pausarAliado, type AliadoState } from "./actions";
 import styles from "../config.module.css";
@@ -10,6 +10,8 @@ import styles from "../config.module.css";
 export type AliadoRow = {
   id: string;
   nombre: string;
+  nombre_publico: string;
+  descripcion_publica: string;
   ciudad: string;
   estado: string;
   margen_minimo: string;
@@ -27,7 +29,7 @@ export type AliadoRow = {
   notas: string;
 };
 type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas">;
-const VACIO: Campos = { nombre: "", ciudad: "", estado: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
+const VACIO: Campos = { nombre: "", nombre_publico: "", descripcion_publica: "", ciudad: "", estado: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
 
 export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
   const [nuevo, setNuevo] = useState(false);
@@ -65,7 +67,9 @@ export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
               </span>
               <div className={styles.memberBody}>
                 <p className={styles.memberName}>{a.nombre}</p>
-                <p className={styles.memberMail}>{[a.ciudad, a.estado].filter(Boolean).join(", ") || "Sin ubicación"}</p>
+                <p className={styles.memberMail}>
+                  {a.nombre_publico ? `En la tienda: ${a.nombre_publico}` : "Sin nombre para la tienda"} · {[a.ciudad, a.estado].filter(Boolean).join(", ") || "Sin ubicación"}
+                </p>
                 <p className={styles.memberMeta}>
                   <span className={styles.badge} data-estado={a.activo ? "activo" : "sin-acceso"}>
                     <span className={styles.dot} aria-hidden="true" />
@@ -134,6 +138,7 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
   }, {});
   const e = state.errors ?? {};
   const f = (k: keyof Campos) => ({ name: k, value: v[k], onChange: (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV((o) => ({ ...o, [k]: ev.target.value })), error: e[k] });
+  const tienda = v.nombre_publico.trim() || "Selección Viviendo Vino";
 
   return (
     <form action={action} className={styles.form} noValidate>
@@ -148,6 +153,13 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
           <TextField label="Ciudad" optional autoComplete="address-level2" {...f("ciudad")} />
           <TextField label="Estado" optional autoComplete="address-level1" {...f("estado")} />
         </div>
+      </fieldset>
+
+      <fieldset className={styles.group}>
+        <legend>En la tienda</legend>
+        <p className={styles.hint}>El cliente nunca ve el nombre de la empresa: ve este nombre, como una selección. Un kit lleva solo vinos de una selección.</p>
+        <TextField label="Nombre en la tienda" required maxLength={80} hint="Por ejemplo: “In Vino Veritas · La Selezione”." {...f("nombre_publico")} />
+        <TextArea label="Presentación" optional rows={3} maxLength={600} hint={`Una o dos frases sobre la selección. Se ve en la portada junto a “${tienda}”.`} {...f("descripcion_publica")} />
       </fieldset>
 
       <fieldset className={styles.group}>

@@ -16,21 +16,19 @@ import { Select } from "../../_ui/Select";
 const FOTO_W = 880;
 const FOTO_H = 660;
 
-type Vino = { id: string; nombre: string; grupoId: string; aliadoId: string; precioCentavos: number; activo: boolean; disponible: boolean };
-type Grupo = { id: string; nombre: string; aliadoId: string };
+type Vino = { id: string; nombre: string; aliadoId: string; precioCentavos: number; activo: boolean; disponible: boolean };
 
-export function KitsManager({ kits, vinos, grupos, aliados }: { kits: KitPanel[]; vinos: Vino[]; grupos: Grupo[]; aliados: { id: string; nombre: string }[] }) {
+export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos: Vino[]; aliados: { id: string; nombre: string }[] }) {
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const porId = useMemo(() => new Map(vinos.map((v) => [v.id, v])), [vinos]);
-  const grupoDe = (k: KitPanel) => grupos.find((g) => g.id === porId.get(k.items[0]?.productoId ?? "")?.grupoId);
 
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <p className={styles.hint}>Kits de {KIT_BOTELLAS} botellas del mismo grupo, listos para agregar al carrito. El precio es la suma de sus botellas.</p>
+        <p className={styles.hint}>Kits de {KIT_BOTELLAS} botellas de un mismo aliado (se mezclan tintos, blancos, rosados y espumosos), listos para agregar al carrito. El precio es la suma de sus botellas.</p>
         {editando !== "nuevo" && (
           <Button type="button" onClick={() => (setEditando("nuevo"), setAviso(null), setConfirmando(null))}>
             Agregar kit
@@ -40,7 +38,7 @@ export function KitsManager({ kits, vinos, grupos, aliados }: { kits: KitPanel[]
       {aviso && <Notice kind={aviso.ok ? "ok" : "error"}>{aviso.texto}</Notice>}
       {editando === "nuevo" && (
         <div className={`${styles.card} ${styles.cardStrong}`}>
-          <KitForm vinos={vinos} grupos={grupos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
+          <KitForm vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
         </div>
       )}
       <ul className={styles.kits}>
@@ -51,7 +49,7 @@ export function KitsManager({ kits, vinos, grupos, aliados }: { kits: KitPanel[]
           return (
             <li key={k.id} className={`${styles.card} ${editando === k.id ? styles.cardStrong : ""}`}>
               {editando === k.id ? (
-                <KitForm kit={k} vinos={vinos} grupos={grupos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
+                <KitForm kit={k} vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
               ) : (
                 <div className={styles.kit}>
                   <div className={styles.kitHead}>
@@ -66,7 +64,8 @@ export function KitsManager({ kits, vinos, grupos, aliados }: { kits: KitPanel[]
                     <div className={styles.kitTitle}>
                       <h3>{k.nombre}</h3>
                       <p className={styles.meta}>
-                        {grupoDe(k)?.nombre ?? "Sin grupo"} · {pesos(total)}
+                        {aliados.length > 1 ? `${aliados.find((a) => a.id === k.aliadoId)?.nombre ?? ""} · ` : ""}
+                        {pesos(total)}
                       </p>
                     </div>
                     <span className={styles.status} data-tono={oculto ? "muted" : agotado ? "aviso" : "ok"}>
@@ -123,10 +122,8 @@ export function KitsManager({ kits, vinos, grupos, aliados }: { kits: KitPanel[]
   );
 }
 
-function KitForm({ kit, vinos, grupos, aliados, onDone, onCancel }: { kit?: KitPanel; vinos: Vino[]; grupos: Grupo[]; aliados: { id: string; nombre: string }[]; onDone: (m: string) => void; onCancel: () => void }) {
-  const porId = new Map(vinos.map((v) => [v.id, v]));
-  const [aliadoId, setAliadoId] = useState(kit?.aliadoId ?? (aliados.find((a) => grupos.some((g) => g.aliadoId === a.id)) ?? aliados[0])?.id ?? "");
-  const [grupoId, setGrupoId] = useState(porId.get(kit?.items[0]?.productoId ?? "")?.grupoId ?? "");
+function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vinos: Vino[]; aliados: { id: string; nombre: string }[]; onDone: (m: string) => void; onCancel: () => void }) {
+  const [aliadoId, setAliadoId] = useState(kit?.aliadoId ?? (aliados.find((a) => vinos.some((v) => v.aliadoId === a.id)) ?? aliados[0])?.id ?? "");
   const [nombre, setNombre] = useState(kit?.nombre ?? "");
   const [descripcion, setDescripcion] = useState(kit?.descripcion ?? "");
   const [activo, setActivo] = useState(kit?.activo ?? true);
@@ -143,10 +140,11 @@ function KitForm({ kit, vinos, grupos, aliados, onDone, onCancel }: { kit?: KitP
     return r;
   }, {});
   const e = state.errors ?? {};
-  const delGrupo = vinos.filter((v) => v.grupoId === grupoId && v.aliadoId === aliadoId && v.activo);
-  const total = delGrupo.reduce((s, v) => s + (cant[v.id] ?? 0), 0);
-  const precio = delGrupo.reduce((s, v) => s + (cant[v.id] ?? 0) * v.precioCentavos, 0);
-  const items = delGrupo.filter((v) => (cant[v.id] ?? 0) > 0).map((v) => ({ productoId: v.id, cantidad: cant[v.id] }));
+  // Un kit lleva vinos de un solo aliado, mezclados como se quiera.
+  const delAliado = vinos.filter((v) => v.aliadoId === aliadoId && v.activo);
+  const total = delAliado.reduce((s, v) => s + (cant[v.id] ?? 0), 0);
+  const precio = delAliado.reduce((s, v) => s + (cant[v.id] ?? 0) * v.precioCentavos, 0);
+  const items = delAliado.filter((v) => (cant[v.id] ?? 0) > 0).map((v) => ({ productoId: v.id, cantidad: cant[v.id] }));
   const mover = (id: string, d: number) => setCant((c) => ({ ...c, [id]: Math.max(0, Math.min(KIT_BOTELLAS, (c[id] ?? 0) + d)) }));
 
   return (
@@ -156,30 +154,20 @@ function KitForm({ kit, vinos, grupos, aliados, onDone, onCancel }: { kit?: KitP
       {kit && <input type="hidden" name="id" value={kit.id} />}
       <input type="hidden" name="items" value={JSON.stringify(items)} />
       {!kit && aliados.length > 1 && (
-        <Select name="aliado_id" label="Aliado" value={aliadoId} onChange={(v) => (setAliadoId(v), setGrupoId(""), setCant({}))} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
+        <Select name="aliado_id" label="Aliado" value={aliadoId} onChange={(v) => (setAliadoId(v), setCant({}))} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
       )}
       {!kit && aliados.length <= 1 && <input type="hidden" name="aliado_id" value={aliadoId} />}
-      <div className={styles.twoCols}>
-        <TextField name="nombre" label="Nombre del kit" value={nombre} onChange={(ev) => setNombre(ev.target.value)} required error={e.nombre} />
-        <Select
-          label="Grupo"
-          value={grupoId}
-          onChange={(v) => (setGrupoId(v), setCant({}))}
-          placeholder="Elige el grupo"
-          hint="Un kit lleva vinos de un solo grupo."
-          options={grupos.filter((g) => g.aliadoId === aliadoId).map((g) => ({ value: g.id, label: g.nombre }))}
-        />
-      </div>
+      <TextField name="nombre" label="Nombre del kit" value={nombre} onChange={(ev) => setNombre(ev.target.value)} required error={e.nombre} />
       <TextField name="descripcion" label="Descripción" optional value={descripcion} onChange={(ev) => setDescripcion(ev.target.value)} error={e.descripcion} />
 
-      {grupoId && (
+      {aliadoId && (
         <fieldset className={styles.picker}>
           <legend>
             Botellas <span className={total === KIT_BOTELLAS ? styles.okCount : styles.count}>{total} de {KIT_BOTELLAS}</span>
             <span className={styles.pickerTotal}>{pesos(precio)}</span>
           </legend>
           <ul>
-            {delGrupo.map((v) => (
+            {delAliado.map((v) => (
               <li key={v.id}>
                 <span className={styles.pickName}>
                   {v.nombre}

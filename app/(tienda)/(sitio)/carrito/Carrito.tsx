@@ -12,7 +12,6 @@ import { Notice } from "@/app/_ui/Notice";
 import { Price } from "@/app/_ui/Price";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { cart, useCart, type CartKit } from "@/lib/cart/store";
-import type { BottleGroup } from "@/lib/catalog/types";
 import { kitSavingsCents } from "@/lib/money";
 import { Savings } from "@/app/_ui/Savings";
 import { KIT_SIZE, MAX_KITS, stockMessage } from "@/lib/kit/rules";
@@ -22,10 +21,10 @@ import styles from "./carrito.module.css";
 // Carrito: los kits viven en el navegador; nombres, precios, totales y existencias los revisa el servidor con la
 // base (/api/carrito/validar) cada vez que el carrito cambia o se vuelve a abrir.
 
-type WineRef = { slug: string; name: string; group: BottleGroup; priceCents: number; compareAtCents: number | null };
+type WineRef = { slug: string; name: string; selection: string; priceCents: number; compareAtCents: number | null };
 
 
-export function Carrito({ wines, presets }: { wines: WineRef[]; presets: { slug: string; name: string }[] }) {
+export function Carrito({ wines, presets, selections }: { wines: WineRef[]; presets: { slug: string; name: string }[]; selections: { id: string; name: string }[] }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { kits } = useCart();
@@ -63,7 +62,7 @@ export function Carrito({ wines, presets }: { wines: WineRef[]; presets: { slug:
         <div className={styles.empty}>
           <Icon name="cart" size={32} />
           <p className={styles.emptyTitle}>Tu carrito está vacío.</p>
-          <p className={styles.emptyText}>Arma un kit de {KIT_SIZE} botellas del mismo grupo o empieza con uno prearmado.</p>
+          <p className={styles.emptyText}>Arma un kit de {KIT_SIZE} botellas o empieza con uno prearmado.</p>
           <ButtonLink href="/arma-tu-kit" size="lg">
             Arma tu kit
           </ButtonLink>
@@ -96,7 +95,7 @@ export function Carrito({ wines, presets }: { wines: WineRef[]; presets: { slug:
       {sinExistencias.length > 0 && (
         <div className={styles.notice}>
           <Notice kind="aviso" title="Algunas botellas ya no alcanzan.">
-            {sinExistencias.map((i) => `${stockMessage(i.name, i.left)} Tienes ${i.requested} en tu carrito.`).join(" ")} Usa “Editar” en tus kits para cambiarlas por otras de su grupo.
+            {sinExistencias.map((i) => `${stockMessage(i.name, i.left)} Tienes ${i.requested} en tu carrito.`).join(" ")} Usa “Editar” en tus kits para cambiarlas por otras.
           </Notice>
         </div>
       )}
@@ -105,7 +104,8 @@ export function Carrito({ wines, presets }: { wines: WineRef[]; presets: { slug:
         <ul className={styles.kits} aria-label="Kits en tu carrito">
           {kits.map((k, i) => {
             const r = resultFor(k);
-            const group = (r?.ok ? r.group : bySlug.get(k.items[0]?.slug)?.group) as BottleGroup | undefined;
+            const selection = r?.ok ? r.selection : bySlug.get(k.items[0]?.slug)?.selection;
+            const selectionName = selections.length > 1 ? selections.find((g) => g.id === selection)?.name : null;
             const preset = k.preset?.startsWith("quiz:") ? "Tu caja del quiz" : k.preset ? presets.find((p) => p.slug === k.preset)?.name : undefined;
             const name = preset ?? `Kit ${i + 1}`;
             const lines = r?.ok
@@ -115,7 +115,7 @@ export function Carrito({ wines, presets }: { wines: WineRef[]; presets: { slug:
               <li key={k.id} className={styles.kitItem}>
                 <KitCard
                   name={name}
-                  group={group ?? null}
+                  selectionName={selectionName}
                   lines={lines}
                   totalCents={r?.ok ? r.totalCents : null}
                   savingsCents={r?.ok ? ahorroDe(k) : 0}

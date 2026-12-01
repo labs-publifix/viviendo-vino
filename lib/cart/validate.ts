@@ -26,7 +26,7 @@ export const cartSchema = z.object({
 });
 export type CartInput = z.infer<typeof cartSchema>;
 
-export type ValidatedKit = { id?: string; groupName?: string } & KitValidation;
+export type ValidatedKit = { id?: string; selectionName?: string } & KitValidation;
 export type CartValidation = { ok: boolean; kits: ValidatedKit[]; totalCents: number; stockIssues: StockIssue[] };
 
 /**
@@ -42,11 +42,11 @@ export async function validateCart(input: CartInput, propias?: ReadonlyMap<strin
       return [w.slug, { ...w, stock, available: stock === null ? w.available : stock > 0 }];
     }),
   );
-  const groupNames = new Map(catalog.groups.map((g) => [g.code as string, g.name]));
+  const selectionNames = new Map(catalog.selections.map((g) => [g.id, g.name]));
 
   const kits: ValidatedKit[] = input.kits.map((k) => {
     const result = validateKit(k.items, wines);
-    return { id: k.id, ...result, ...(result.ok ? { groupName: groupNames.get(result.group) } : {}) };
+    return { id: k.id, ...result, ...(result.ok ? { selectionName: selectionNames.get(result.selection) } : {}) };
   });
   const issues = stockIssues(input.kits.map((k) => k.items), wines);
   const ok = kits.every((k) => k.ok) && issues.length === 0;

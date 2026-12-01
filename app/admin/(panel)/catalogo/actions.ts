@@ -60,7 +60,7 @@ async function subirFoto(file: File, slug: string): Promise<string | { error: st
 
 // ---------- Vino (solo admin) ----------
 
-const CAMPOS_VINO = ["nombre_oficial", "productor", "categoria_slug", "grupo_id", "tipo", "uva", "region", "denominacion", "anada", "volumen_ml", "grado_alcohol", "precio", "precio_antes", "precio_aliado", "premio", "descripcion", "descripcion_aliado"] as const;
+const CAMPOS_VINO = ["nombre_oficial", "productor", "categoria_slug", "tipo", "uva", "region", "denominacion", "anada", "volumen_ml", "grado_alcohol", "precio", "precio_antes", "precio_aliado", "premio", "descripcion", "descripcion_aliado"] as const;
 
 export async function guardarVino(_prev: VinoState, form: FormData): Promise<VinoState> {
   const user = await requireAdmin(["admin"]);
@@ -73,27 +73,19 @@ export async function guardarVino(_prev: VinoState, form: FormData): Promise<Vin
   const aliadoId = antes?.aliado_id ?? String(form.get("aliado_id") ?? "");
   if (!UUID.test(aliadoId)) return { errors: { aliado_id: "Elige el aliado." } };
 
-  const [cats, grupos, conf] = await Promise.all([
+  const [cats, conf] = await Promise.all([
     db.from("categorias").select("slug"),
-    db.from("grupos_botella").select("id").eq("aliado_id", aliadoId),
     db.from("configuracion_comercial").select("margen_minimo_bps").eq("aliado_id", aliadoId).maybeSingle(),
   ]);
   const input = Object.fromEntries(CAMPOS_VINO.map((k) => [k, String(form.get(k) ?? "")])) as VinoInput;
   const margenMinimoBps = (conf.data?.margen_minimo_bps as number | undefined) ?? MARGEN_MINIMO_BPS;
   const v = validarVino(input, {
     categorias: (cats.data ?? []).map((c) => c.slug),
-    grupos: (grupos.data ?? []).map((g) => g.id),
     margenMinimoBps,
     confirmarMargen: form.get("confirmar_margen") === "on",
   });
   if (!v.ok) return { errors: v.errors, margenBajo: v.margenBajo };
   const activo = form.get("activo") === "on";
-
-  // Un vino que está en un kit prearmado no cambia de grupo (el kit quedaría mezclado).
-  if (antes && antes.grupo_id !== v.data.grupo_id) {
-    const { data: enKits } = await db.from("kits_prearmados_items").select("kit_id").eq("producto_id", id);
-    if (enKits?.length) return { errors: { grupo_id: "Este vino está en un kit prearmado. Quítalo del kit antes de cambiarlo de grupo." } };
-  }
 
   const slug = antes?.slug ?? (await slugLibre("productos", slugify(v.data.nombre_oficial)));
   let imagen_url: string | undefined;
@@ -158,10 +150,10 @@ export async function guardarKit(_prev: KitState, form: FormData): Promise<KitSt
   const aliadoId = antes?.aliado_id ?? String(form.get("aliado_id") ?? "");
   if (!UUID.test(aliadoId)) return { errors: { aliado_id: "Elige el aliado." } };
 
-  const { data: vinos } = await db.from("productos").select("id, grupo_id, activo, aliado_id, nombre_oficial").eq("aliado_id", aliadoId);
+  const { data: vinos } = await db.from("productos").select("id, activo, aliado_id, nombre_oficial").eq("aliado_id", aliadoId);
   const problema = validarKit(
     lineas,
-    (vinos ?? []).map((x) => ({ id: x.id, grupoId: x.grupo_id, activo: x.activo, aliadoId: x.aliado_id })),
+    (vinos ?? []).map((x) => ({ id: x.id, activo: x.activo, aliadoId: x.aliado_id })),
     aliadoId,
   );
   if (problema) return { errors: { items: problema } };
@@ -194,12 +186,12 @@ export async function guardarKit(_prev: KitState, form: FormData): Promise<KitSt
     if (error) return { error: SAVE_ERROR };
     kitId = data.id;
   }
-  // Las botellas se reemplazan en una sola transacción (la base vuelve a validar 6 del mismo grupo).
+  // Las botellas se reemplazan en una sola transacción (la base vuelve a validar 6 botellas del aliado del kit).
   const { error: e2 } = await db.rpc("admin_guardar_kit_items", { p_kit: kitId, p_items: limpias.map((l) => ({ producto_id: l.productoId, cantidad: l.cantidad })) });
   if (e2) {
     console.error("admin/catalogo: no se guardaron las botellas del kit", e2.code);
     if (!id) await db.from("kits_prearmados").delete().eq("id", kitId);
-    return { error: "No se pudieron guardar las botellas del kit. Revisa que sean 6 del mismo grupo." };
+    return { error: "No se pudieron guardar las botellas del kit. Revisa que sean 6 botellas de este aliado." };
   }
   await audit(
     user,

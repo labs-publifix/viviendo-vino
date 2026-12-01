@@ -16,8 +16,6 @@ type Vino = {
   nombre: string;
   productor: string;
   anada: string;
-  grupoId: string;
-  grupo: string;
   aliadoId: string;
   aliado: string;
   /** null para el rol Aliado: no ve el precio público. */
@@ -31,15 +29,17 @@ type Vino = {
   tipo: string;
 };
 type Filtro = "" | "con" | "pocas" | "agotados" | "ocultos";
+const TIPOS = ["tinto", "blanco", "rosado", "espumoso"] as const;
+const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado", tinto: "Tinto", espumoso: "Espumoso" };
 
 /**
  * Lista de vinos. `editable`: admin (precios, textos, fotos). `inventario`: puede mover existencias (admin y el
  * aliado con sus vinos); atención solo las consulta.
  */
-export function VinosList({ vinos, grupos, aliados, editable, inventario, filtroInicial = "" }: { vinos: Vino[]; grupos: { id: string; nombre: string }[]; aliados: { id: string; nombre: string }[]; editable: boolean; inventario: boolean; filtroInicial?: string }) {
+export function VinosList({ vinos, aliados, editable, inventario, filtroInicial = "" }: { vinos: Vino[]; aliados: { id: string; nombre: string }[]; editable: boolean; inventario: boolean; filtroInicial?: string }) {
   const [query, setQuery] = useState("");
   const [filtro, setFiltro] = useState<Filtro>((["con", "pocas", "agotados", "ocultos"] as string[]).includes(filtroInicial) ? (filtroInicial as Filtro) : "");
-  const [grupo, setGrupo] = useState("");
+  const [tipo, setTipo] = useState("");
   const [aliado, setAliado] = useState("");
   // Existencias que cambiaron en esta pantalla (para que los filtros y cuentas sigan al momento).
   const [vivas, setVivas] = useState<Record<string, number>>({});
@@ -58,12 +58,12 @@ export function VinosList({ vinos, grupos, aliados, editable, inventario, filtro
       vinos.filter(
         (v) =>
           (!q || `${v.nombre} ${v.productor}`.toLowerCase().includes(q)) &&
-          (!grupo || v.grupoId === grupo) &&
+          (!tipo || v.tipo === tipo) &&
           (!aliado || v.aliadoId === aliado) &&
           cumple(v, filtro),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cumple depende de vivas
-    [vinos, q, grupo, aliado, filtro, vivas],
+    [vinos, q, tipo, aliado, filtro, vivas],
   );
   const cuenta = (f: Filtro) => vinos.filter((v) => cumple(v, f)).length;
 
@@ -76,8 +76,8 @@ export function VinosList({ vinos, grupos, aliados, editable, inventario, filtro
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar por nombre o productor" autoComplete="off" />
         </label>
         <div className={styles.selects}>
-          {grupos.length > 1 && (
-            <Select variant="filter" label="Filtrar por grupo" hideLabel value={grupo} onChange={setGrupo} options={[{ value: "", label: "Todos los grupos" }, ...grupos.map((g) => ({ value: g.id, label: g.nombre }))]} />
+          {new Set(vinos.map((v) => v.tipo)).size > 1 && (
+            <Select variant="filter" label="Filtrar por tipo" hideLabel value={tipo} onChange={setTipo} options={[{ value: "", label: "Todos los tipos" }, ...TIPOS.filter((t) => vinos.some((v) => v.tipo === t)).map((t) => ({ value: t, label: TIPO_LABEL[t] }))]} />
           )}
           {editable && aliados.length > 1 && (
             <Select variant="filter" label="Filtrar por aliado" hideLabel value={aliado} onChange={setAliado} options={[{ value: "", label: "Todos los aliados" }, ...aliados.map((a) => ({ value: a.id, label: a.nombre }))]} />
@@ -135,7 +135,7 @@ export function VinosList({ vinos, grupos, aliados, editable, inventario, filtro
                   {v.nombre}
                 </Link>
                 <p className={styles.meta}>
-                  {v.productor} · {v.grupo}
+                  {v.productor} · {TIPO_LABEL[v.tipo] ?? v.tipo}
                   {editable && aliados.length > 1 ? ` · ${v.aliado}` : ""}
                   {!v.activo && <span className={styles.hidden}> · Oculto en la tienda</span>}
                 </p>

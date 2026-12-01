@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Aliados · Configuración" };
 async function getAliados(): Promise<AliadoRow[]> {
   const db = supabaseAdmin();
   const [aliados, conf, datos, productos, personas] = await Promise.all([
-    db.from("aliados").select("id, nombre, ciudad, estado, activo, created_at").order("created_at"),
+    db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo, created_at").order("created_at"),
     db.from("configuracion_comercial").select("aliado_id, plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps"),
     db.from("aliados_datos").select("aliado_id, razon_social, rfc, contacto_nombre, contacto_telefono, contacto_email, clabe, notas"),
     db.from("productos").select("aliado_id, activo"),
@@ -25,6 +25,8 @@ async function getAliados(): Promise<AliadoRow[]> {
     return {
       id: a.id,
       nombre: a.nombre,
+      nombre_publico: a.nombre_publico ?? "",
+      descripcion_publica: a.descripcion_publica ?? "",
       ciudad: a.ciudad ?? "",
       estado: a.estado ?? "",
       margen_minimo: bpsATexto(cc?.margen_minimo_bps ?? MARGEN_MINIMO_BPS),

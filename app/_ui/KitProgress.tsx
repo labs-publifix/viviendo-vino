@@ -1,4 +1,3 @@
-import { GROUP_LABELS, type BottleGroup } from "@/lib/catalog/types";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import { Price } from "./Price";
@@ -14,7 +13,7 @@ export function KitProgress({
   count,
   totalCents,
   savingsCents,
-  group,
+  selectionName,
   error,
   loading,
   variant = "panel",
@@ -26,7 +25,8 @@ export function KitProgress({
   totalCents: number;
   /** "Ahorras $X" junto al total si alguna botella tiene precio antes. */
   savingsCents?: number;
-  group: BottleGroup | null;
+  /** Alias de la selección del kit (solo cuando la tienda tiene más de una). */
+  selectionName?: string | null;
   error?: string | null;
   loading?: boolean;
   variant?: "panel" | "bar";
@@ -45,7 +45,7 @@ export function KitProgress({
           <span className={styles.big}>{count}</span> de {KIT_SIZE}
         </p>
         <span className={styles.headEnd}>
-          {group && <span className={styles.group}>{GROUP_LABELS[group]}</span>}
+          {selectionName && <span className={styles.group}>{selectionName}</span>}
           {count > 0 && variant === "bar" && onClear && (
             <button type="button" className={styles.clearSmall} onClick={onClear}>
               Vaciar

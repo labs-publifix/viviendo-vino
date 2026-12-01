@@ -6,7 +6,7 @@ import type { CartKit } from "./store";
 // Pide al servidor que revise el carrito (reglas del kit, precios de la base y existencias del momento) cada vez que
 // cambia y cada vez que se abre: así, al volver a un carrito guardado, se confirma que las botellas siguen ahí.
 
-export type ValidatedKit = { id?: string; groupName?: string } & KitValidation;
+export type ValidatedKit = { id?: string; selectionName?: string } & KitValidation;
 export type CartValidation = {
   status: "idle" | "loading" | "done" | "error";
   kits: ValidatedKit[];

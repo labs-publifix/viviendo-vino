@@ -45,11 +45,11 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
       { q: "¿Puedo comprar una sola botella?", a: <p>No. Vendemos únicamente kits de 6 botellas.</p> },
       {
         q: "¿Cómo armo mi kit?",
-        a: <p>Eliges 6 botellas de un mismo grupo. Los grupos se forman según la forma de la botella, para que todas encajen perfecto en la caja y tu vino viaje protegido. La tienda te guía para que solo combines botellas compatibles.</p>,
+        a: <p>Eliges 6 botellas de una misma selección y las combinas como quieras: tintos, blancos, rosados y espumosos. Puedes repetir las que más te gusten. El armador te dice cuántas te faltan.</p>,
       },
       {
-        q: "¿Por qué no puedo mezclar botellas de grupos distintos?",
-        a: <p>Porque las botellas de formas diferentes no encajan igual en la caja y aumentaría el riesgo de que se rompan durante el envío.</p>,
+        q: "¿Puedo mezclar vinos de distintas selecciones en un kit?",
+        a: <p>No. Cada selección la prepara y la envía un aliado distinto, así que un kit lleva vinos de una sola selección. Si quieres vinos de dos selecciones, arma un kit de cada una.</p>,
       },
       {
         q: "¿Qué es el quiz de IA?",

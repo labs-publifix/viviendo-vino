@@ -6,7 +6,7 @@ import { leerFaltantes, type Faltante } from "@/lib/inventario/rules";
 import { validateKit, type KitWine } from "@/lib/kit/rules";
 import type { TipoCorreo } from "@/lib/email/tipos";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { nombreGrupo } from "./catalogo";
+import { SELECCION_SIN_ALIAS } from "@/lib/catalog/selection";
 import { comisionMPEstimada, esVenta, puedeVerPedido, repartoBroker, resumenFinanzas, veCorreoCliente, veMargen, veParteAliado, veTotalCobrado, type EstadoPedido } from "./pedidos-rules";
 import type { AdminUser } from "./session";
 import { pedidosConDescorchador } from "@/lib/lista/regalo";
@@ -81,23 +81,31 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
   // Precios del momento, directo de la base.
   const slugs = [...new Set(input.kits.flatMap((k) => k.items.map((i) => i.slug)))];
   const productos = check(
-    await db.from("productos").select("id, slug, nombre_oficial, precio_centavos, precio_aliado_centavos, disponible, activo, aliado_id, grupo_id").in("slug", slugs),
+    await db.from("productos").select("id, slug, nombre_oficial, precio_centavos, precio_aliado_centavos, disponible, activo, aliado_id").in("slug", slugs),
     "los vinos",
   );
-  const grupos = check(await db.from("grupos_botella").select("id, codigo, nombre").in("id", [...new Set(productos.map((p) => p.grupo_id))]), "los grupos");
-  const grupoNombre = new Map(grupos.map((g) => [g.id as string, nombreGrupo(g.codigo, g.nombre)]));
   const porSlug = new Map(productos.map((p) => [p.slug as string, p]));
   const wines = new Map<string, KitWine>(
     // Las existencias las revisa la base al crear el pedido (con los vinos bloqueados); aquí solo lo activo.
-    productos.map((p) => [p.slug, { slug: p.slug, name: p.nombre_oficial, group: p.grupo_id, priceCents: p.precio_centavos, available: p.activo }]),
+    productos.map((p) => [p.slug, { slug: p.slug, name: p.nombre_oficial, selection: p.aliado_id, priceCents: p.precio_centavos, available: p.activo }]),
   );
+
+  // Por ahora cada pedido es de un solo aliado (cada aliado prepara y envía lo suyo).
+  const aliados = new Set(slugs.map((s) => porSlug.get(s)?.aliado_id as string | undefined).filter(Boolean));
+  if (aliados.size > 1) return { ok: false, error: "Por ahora un pedido solo puede llevar vinos de un aliado." };
+  const aliadoId = [...aliados][0];
+  // Cada kit guarda el alias de su selección (lo que vio el cliente), nunca el nombre real del aliado.
+  const aliadoRes = await db.from("aliados").select("activo, nombre_publico").eq("id", aliadoId ?? "").maybeSingle();
+  const { data: aliado, error: aliadoError } = aliadoRes.error?.code === "42703" ? await db.from("aliados").select("activo").eq("id", aliadoId ?? "").maybeSingle() : aliadoRes;
+  fallo(aliadoError, "el aliado");
+  const seleccion = ((aliado as { nombre_publico?: string | null } | null)?.nombre_publico ?? "").trim() || SELECCION_SIN_ALIAS;
 
   const kits = [];
   for (const k of input.kits) {
     const v = validateKit(k.items, wines);
     if (!v.ok) return { ok: false, error: v.message };
     kits.push({
-      grupo: grupoNombre.get(v.group) ?? "Kit",
+      grupo: seleccion,
       total_centavos: v.totalCents,
       items: v.lines.map((l) => ({
         producto_id: porSlug.get(l.slug)!.id,
@@ -109,13 +117,7 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
       })),
     });
   }
-  // Por ahora cada pedido es de un solo aliado (cada aliado prepara y envía lo suyo).
-  const aliados = new Set(slugs.map((s) => porSlug.get(s)!.aliado_id as string));
-  if (aliados.size !== 1) return { ok: false, error: "Por ahora un pedido solo puede llevar vinos de un aliado." };
-  const aliadoId = [...aliados][0];
-  const { data: aliado, error: aliadoError } = await db.from("aliados").select("activo").eq("id", aliadoId).maybeSingle();
-  fallo(aliadoError, "el aliado");
-  if (!aliado?.activo) return { ok: false, error: "Ese aliado está en pausa." };
+  if (!aliadoId || !aliado?.activo) return { ok: false, error: "Ese aliado está en pausa." };
 
   // Modelo broker: sin precio acordado no se puede saber cuánto le toca al aliado, así que no se vende.
   const lineas = kits.flatMap((k) => k.items);

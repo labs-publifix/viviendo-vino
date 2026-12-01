@@ -96,7 +96,7 @@ Extensión: la de la ficha (columna "Longitud objetivo").
 - [ ] Cada slug de `vinos` existe en el catálogo y está disponible.
 - [ ] **Nada inventado sobre los vinos del catálogo**: solo nombres del catálogo y datos que estén en su ficha o etiqueta (`supabase/seed/catalogo.sql`, campo `descripcion`). Si falta un dato, se omite.
 - [ ] Cero precios escritos a mano; cero promesas de envío, factura o devolución que no estén en `/envios`, `/terminos` o `/preguntas-frecuentes`; cero fechas de entrega.
-- [ ] Ningún kit mezcla grupos: en La Selezione se combinan blancos, rosado y tintos; Bollicine es una caja completa de espumosos.
+- [ ] Ningún kit mezcla selecciones (aliados). Dentro de una selección se combinan libremente tintos, blancos, rosados y espumosos (regla vigente desde el 1 dic 2026; ya no hay grupos de botella).
 - [ ] No hay anécdotas, viajes ni opiniones atribuidas a Rafa.
 - [ ] `npm test` revisa solo el largo del title tag y la meta, la cifra, los enlaces a otros artículos y las preguntas.
 - [ ] El color no repite el del artículo anterior; las guías usan `acento`.

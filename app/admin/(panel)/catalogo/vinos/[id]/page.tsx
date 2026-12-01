@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Vino · Catálogo" };
 export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/[id]">) {
   const user = await requireAdmin(["admin", "aliado", "atencion"]);
   const { id } = await params;
-  const { vinos, grupos, categorias, aliados } = await getCatalogoPanel(user);
+  const { vinos, categorias, aliados } = await getCatalogoPanel(user);
   const w = vinos.find((x) => x.id === id);
   if (!w) notFound();
   const movimientos = await getMovimientos(w.id);
@@ -41,7 +41,7 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
           </Link>
           <h2 className={styles.formTitle}>{w.nombre}</h2>
           <p className={styles.hint}>
-            {w.productor} · {w.grupo}
+            {w.productor}
           </p>
         </div>
         <div className={styles.fichaGrid}>
@@ -69,7 +69,6 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
         nombre_oficial: w.nombre,
         productor: w.productor,
         categoria_slug: w.categoriaSlug,
-        grupo_id: w.grupoId,
         tipo: w.tipo,
         uva: w.uva,
         region: w.region,
@@ -88,7 +87,6 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
         kits: w.kits,
       }}
       categorias={categorias}
-      grupos={grupos.map((g) => ({ id: g.id, nombre: g.nombre, aliadoId: g.aliadoId }))}
       aliados={aliados}
       inventario={inventario}
     />

@@ -98,7 +98,8 @@ export function buildResult(
     });
     return {
       grupo: k.grupo,
-      grupoNombre: groups.find((g) => g.code === k.grupo)?.name ?? "",
+      // Alias de la selección: solo cuando la tienda tiene más de una.
+      grupoNombre: groups.length > 1 ? (groups.find((g) => g.code === k.grupo)?.name ?? "") : "",
       familia: k.familia,
       // Precio actual de la tienda (el del momento del quiz puede haber cambiado).
       totalCentavos: lineas.reduce((sum, l) => sum + l.cantidad * l.precioCentavos, 0),

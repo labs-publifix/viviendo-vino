@@ -14,14 +14,14 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 export type AliadoState = { ok?: boolean; message?: string; error?: string; errors?: Record<string, string> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const CAMPOS = ["nombre", "ciudad", "estado", "margen_minimo", "plazo_dias", "plazo_texto", "razon_social", "rfc", "contacto_nombre", "contacto_telefono", "contacto_email", "clabe", "notas"] as const;
+const CAMPOS = ["nombre", "nombre_publico", "descripcion_publica", "ciudad", "estado", "margen_minimo", "plazo_dias", "plazo_texto", "razon_social", "rfc", "contacto_nombre", "contacto_telefono", "contacto_email", "clabe", "notas"] as const;
 /** En la auditoría la CLABE se guarda enmascarada. */
 const enmascarar = (o: Record<string, unknown>) => ({ ...o, clabe: typeof o.clabe === "string" && o.clabe ? `•••• ${o.clabe.slice(-4)}` : o.clabe ?? null });
 
 async function leer(id: string) {
   const db = supabaseAdmin();
   const [a, c, d] = await Promise.all([
-    db.from("aliados").select("id, slug, nombre, ciudad, estado, activo").eq("id", id).maybeSingle(),
+    db.from("aliados").select("id, slug, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo").eq("id", id).maybeSingle(),
     db.from("configuracion_comercial").select("plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps").eq("aliado_id", id).maybeSingle(),
     db.from("aliados_datos").select("razon_social, rfc, contacto_nombre, contacto_telefono, contacto_email, clabe, notas").eq("aliado_id", id).maybeSingle(),
   ]);
@@ -69,7 +69,9 @@ export async function guardarAliado(_prev: AliadoState, form: FormData): Promise
     console.error("admin/aliados: no se guardó", (e as Error).message);
     return { error: "No se pudo guardar. Intenta otra vez." };
   }
+  // El alias y la presentación se ven en la portada, el armador y las fichas.
   updateTag("catalogo");
+  refrescarTienda(PAGINAS_CATALOGO);
   refresh();
   return { ok: true, message: id ? "Cambios guardados." : `Listo, ${empresa.nombre} ya es aliado. Ahora agrega sus vinos en Catálogo e invita a su gente en Equipo.` };
 }

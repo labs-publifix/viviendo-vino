@@ -746,5 +746,5 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 
 - **Hoy:** redactar y publicar en dev las piezas 04, 05 y 06; auditar 01, 02 y 03; generar el PDF real de la guía 01 y quitar la etiqueta EJEMPLO del PDF de la guía 02.
 - **Equipo técnico:** ~~confirmar el slug real del kit "tintos de diario" y las anclas reales de `/vinos`~~ verificado: el kit es `tintos-de-diario` y las anclas de `/vinos` son `#blancos-rosado`, `#tintos` y `#espumosos`. Pendiente: confirmar la leyenda de consumo responsable aplicable (hoy: "Evita el exceso · Venta solo a mayores de 18 años").
-- **Ojo con los grupos:** un kit lleva vinos de un solo grupo. La Selezione mezcla blancos, rosado y tintos; Bollicine (Prosecco y Rosé Extra Dry) es una caja completa aparte. Ningún artículo debe sugerir una caja que mezcle espumosos con vinos de La Selezione.
+- **Regla del kit (desde el 1 dic 2026):** un kit lleva vinos de una sola selección (un aliado) y dentro de ella se mezclan libremente tintos, blancos, rosados y espumosos. Ya no hay grupos de botella: los artículos que hablen de "grupos" se actualizan.
 - **Antes del 19 de noviembre:** probar el cron de publicación con una pieza de prueba, tener redactadas por adelantado las piezas 07 a 10 y verificar que producción no herede el `noindex` de dev.

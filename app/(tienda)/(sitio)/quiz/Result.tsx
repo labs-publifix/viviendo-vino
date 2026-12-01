@@ -84,7 +84,7 @@ export function Result({
           )}
 
           {!kit.disponible && (
-            <Notice kind="aviso">Una de estas botellas se agotó desde que se armó la caja. En el armador puedes cambiarla por otra de su grupo.</Notice>
+            <Notice kind="aviso">Una de estas botellas se agotó desde que se armó la caja. En el armador puedes cambiarla por otra.</Notice>
           )}
           <div className={styles.actions}>
             <ButtonLink href={kit.armadorUrl} size="lg" block onClick={() => track("carrito", { quiz_id: quizId })}>

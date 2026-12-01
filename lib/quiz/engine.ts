@@ -1,6 +1,6 @@
 // Motor del Quiz IA: el código decide. Convierte las respuestas en un perfil numérico, asigna uno de los 6
 // perfiles y arma el kit de 6 con la regla 3-2-1. La compatibilidad del kit es la del armador
-// (lib/kit/rules.ts: 6 botellas de un mismo grupo), importada, no copiada. Lógica pura y determinista: las
+// (lib/kit/rules.ts: 6 botellas de una misma selección, es decir, de un aliado; en el quiz, `grupo` es esa selección), importada, no copiada. Lógica pura y determinista: las
 // mismas respuestas dan siempre el mismo kit. Se usa igual en el servidor y en las pruebas (tests/quiz.test.mjs).
 
 import { KIT_SIZE, validateKit, type KitWine } from "../kit/rules.ts";
@@ -103,7 +103,7 @@ const BONO_RANGO = 0.06;
 const CASTIGO_POCA_VARIEDAD = 0.03;
 /** Distancia máxima de puntaje para que el segundo vino comparta "tu zona" con el mejor. */
 const BRECHA_ZONA = 0.06;
-/** En grupos de 2 vinos (Bollicine, Rocca): 3 y 3 si están así de cerca; si no, 4 y 2. */
+/** Con solo 2 vinos posibles (p. ej. los dos espumosos): 3 y 3 si están así de cerca; si no, 4 y 2. */
 const BRECHA_PAR = 0.05;
 const MAX_POR_VINO = 3;
 /** Debajo de esta afinidad del mejor vino, el resultado avisa que nada encaja del todo. */
@@ -216,7 +216,7 @@ function kitForGroup(ranked: Rankeado[], retos: number, tope: number | null): Bo
   if (n === 1) {
     poner(b, ranked[0].w.slug, "zona", KIT_SIZE);
   } else if (n === 2) {
-    // Grupos de 2 vinos (Bollicine, Rocca): la regla 3-2-1 se adapta a 3 y 3, o 4 y 2 según la cercanía.
+    // Con solo 2 vinos posibles (p. ej. los dos espumosos): la regla 3-2-1 se adapta a 3 y 3, o 4 y 2 según la cercanía.
     const [a, c] = ranked;
     const par = a.score - c.score < BRECHA_PAR;
     poner(b, a.w.slug, "zona", par ? 3 : 4);
@@ -258,7 +258,7 @@ function kitForGroup(ranked: Rankeado[], retos: number, tope: number | null): Bo
   }
 
   if (tope === null) return b;
-  // Presupuesto: cambia botellas caras por otras más baratas del mismo grupo, perdiendo el menor puntaje posible.
+  // Presupuesto: cambia botellas caras por otras más baratas de la misma selección, perdiendo el menor puntaje posible.
   const price = new Map(ranked.map((x) => [x.w.slug, x.w.priceCents]));
   const score = new Map(ranked.map((x) => [x.w.slug, x.score]));
   for (let paso = 0; paso < 60 && total(b, price) > tope; paso++) {
@@ -300,11 +300,11 @@ function toKit(b: Botellas, ranked: Rankeado[], familia: Familia, grupo: string)
 
 type Opciones = { retos: number; tope: number | null; minimo: number; ctx: Contexto };
 
-/** Mejor kit válido de una familia: prueba cada grupo del armador y se queda con el de mejor puntaje. */
+/** Mejor kit válido de una familia: prueba cada selección (aliado) del armador y se queda con el de mejor puntaje. */
 function bestKitForFamily(familia: Familia, catalog: QuizCatalog, op: Opciones): { kit: Kit | null; minimoCentavos: number } {
   const vinos = catalog.wines.filter((w) => w.familia === familia && w.available);
   const grupos = [...new Set(vinos.map((w) => w.grupo))].sort();
-  const kitWines = new Map<string, KitWine>(catalog.wines.map((w) => [w.slug, { slug: w.slug, name: w.nombre, group: w.grupo, priceCents: w.priceCents, available: w.available }]));
+  const kitWines = new Map<string, KitWine>(catalog.wines.map((w) => [w.slug, { slug: w.slug, name: w.nombre, selection: w.grupo, priceCents: w.priceCents, available: w.available }]));
   let mejor: { kit: Kit; valor: number } | null = null;
   let minimoCentavos = Infinity;
   for (const grupo of grupos) {

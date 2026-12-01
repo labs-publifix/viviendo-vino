@@ -1,6 +1,5 @@
 import "server-only";
 import { KIT_IMAGES } from "@/lib/catalog/media";
-import { GROUP_LABELS, type BottleGroup } from "@/lib/catalog/types";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { MARGEN_MINIMO_BPS } from "./pedidos-rules";
 import type { AdminUser } from "./session";
@@ -17,8 +16,6 @@ export type VinoPanel = {
   productor: string;
   categoria: string;
   categoriaSlug: string;
-  grupoId: string;
-  grupo: string;
   tipo: string;
   uva: string;
   region: string;
@@ -45,7 +42,6 @@ export type VinoPanel = {
   activo: boolean;
   kits: string[];
 };
-export type GrupoPanel = { id: string; aliadoId: string; codigo: string; nombre: string; descripcion: string; soloCaja: boolean; orden: number };
 export type KitPanel = {
   id: string;
   aliadoId: string;
@@ -59,8 +55,6 @@ export type KitPanel = {
   items: { productoId: string; cantidad: number }[];
 };
 
-/** Nombre del grupo como lo ve la tienda (los cuatro de hoy usan su nombre editorial fijo). */
-export const nombreGrupo = (codigo: string, nombre: string) => GROUP_LABELS[codigo as BottleGroup] ?? nombre;
 
 function check<T>(r: { data: T[] | null; error: { code?: string } | null }, what: string): T[] {
   if (r.error) {
@@ -75,24 +69,21 @@ export async function getCatalogoPanel(user: AdminUser) {
   const soloSuyos = user.rol === "aliado";
   // Atención consulta el inventario: ve el precio público, no el acordado con el aliado.
   const veAcordado = user.rol !== "atencion";
-  if (soloSuyos && !user.aliadoId) return { vinos: [], grupos: [], categorias: [], kits: [], aliados: [] };
+  if (soloSuyos && !user.aliadoId) return { vinos: [], categorias: [], kits: [], aliados: [] };
 
   let qp = db
     .from("productos")
-    .select("id, aliado_id, slug, nombre_oficial, productor, categoria_slug, grupo_id, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, existencias, activo, orden")
+    .select("id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, existencias, activo, orden")
     .order("orden");
-  let qg = db.from("grupos_botella").select("id, aliado_id, codigo, nombre, descripcion, solo_caja_completa, orden").order("orden");
   let qk = db.from("kits_prearmados").select("id, aliado_id, slug, nombre, descripcion, activo, orden, imagen_url").order("orden");
   let qa = db.from("aliados").select("id, nombre, activo").order("nombre");
   if (soloSuyos) {
     qp = qp.eq("aliado_id", user.aliadoId!);
-    qg = qg.eq("aliado_id", user.aliadoId!);
     qk = qk.eq("aliado_id", user.aliadoId!);
     qa = qa.eq("id", user.aliadoId!);
   }
-  const [p, g, c, k, i, a, cc, ap] = await Promise.all([
+  const [p, c, k, i, a, cc, ap] = await Promise.all([
     qp,
-    qg,
     db.from("categorias").select("slug, nombre, orden").order("orden"),
     qk,
     db.from("kits_prearmados_items").select("kit_id, producto_id, cantidad"),
@@ -104,14 +95,12 @@ export async function getCatalogoPanel(user: AdminUser) {
   const apartadas = new Map(((ap.data ?? []) as { producto_id: string; apartadas: number }[]).map((x) => [x.producto_id, Number(x.apartadas)]));
   const margenDe = new Map((cc.data ?? []).map((x) => [x.aliado_id as string, x.margen_minimo_bps as number]));
   const productos = check(p, "los vinos");
-  const grupos = check(g, "los grupos");
   const categorias = check(c, "las categorías");
   const kitsRows = check(k, "los kits");
   const items = check(i, "las botellas de los kits");
   const aliados = check(a, "los aliados");
 
   const aliadoNombre = new Map(aliados.map((x) => [x.id as string, x.nombre as string]));
-  const grupoPorId = new Map(grupos.map((x) => [x.id as string, x]));
   const catNombre = new Map(categorias.map((x) => [x.slug as string, x.nombre as string]));
   const kitNombre = new Map(kitsRows.map((x) => [x.id as string, x.nombre as string]));
   const kitsDe = new Map<string, string[]>();
@@ -119,7 +108,6 @@ export async function getCatalogoPanel(user: AdminUser) {
   const txt = (v: unknown) => (v === null || v === undefined ? "" : String(v));
 
   const vinos: VinoPanel[] = productos.map((x) => {
-    const gr = grupoPorId.get(x.grupo_id);
     return {
       id: x.id,
       aliadoId: x.aliado_id,
@@ -129,8 +117,6 @@ export async function getCatalogoPanel(user: AdminUser) {
       productor: x.productor,
       categoria: catNombre.get(x.categoria_slug) ?? x.categoria_slug,
       categoriaSlug: x.categoria_slug,
-      grupoId: x.grupo_id,
-      grupo: gr ? nombreGrupo(gr.codigo, gr.nombre) : "",
       tipo: x.tipo,
       uva: txt(x.uva),
       region: txt(x.region),
@@ -155,7 +141,6 @@ export async function getCatalogoPanel(user: AdminUser) {
   });
   return {
     vinos,
-    grupos: grupos.map((x) => ({ id: x.id, aliadoId: x.aliado_id, codigo: x.codigo, nombre: nombreGrupo(x.codigo, x.nombre), descripcion: txt(x.descripcion), soloCaja: x.solo_caja_completa, orden: x.orden })) as GrupoPanel[],
     categorias: categorias.map((x) => ({ slug: x.slug as string, nombre: x.nombre as string })),
     kits: kitsRows.map((x) => ({
       id: x.id,

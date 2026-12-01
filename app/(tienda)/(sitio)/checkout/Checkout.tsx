@@ -655,7 +655,8 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
                     <>
                       <div className={styles.kitHead}>
                         <span>
-                          Kit {i + 1} · {k.groupName}
+                          Kit {i + 1}
+                          {k.selectionName ? ` · ${k.selectionName}` : ""}
                         </span>
                         <Price cents={k.totalCents} size="sm" unit="" />
                       </div>

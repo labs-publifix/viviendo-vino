@@ -2,18 +2,21 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
 import { kitSavingsCents } from "@/lib/money";
-import { BOTTLE_GROUPS, CATEGORIES, type BottleGroup, type Category, type Wine } from "./types";
+import { SELECCION_SIN_ALIAS } from "./selection";
+import { CATEGORIES, type Category, type Wine } from "./types";
 
 // Lectura pública del catálogo desde Supabase con la llave publicable (RLS: solo lo activo).
 // Se cachea por minutos: un cambio de precio o stock en la base se ve sin publicar código (C-01).
 // Las tablas se leen por separado y se unen aquí, pidiendo solo columnas públicas.
 
-export type GroupInfo = {
+/**
+ * Una selección es un aliado presentado con su alias (aliados.nombre_publico): el nombre real nunca sale de la base
+ * hacia la tienda. Un kit lleva vinos de una sola selección, mezclados como se quiera.
+ */
+export type SelectionInfo = {
   id: string;
-  code: BottleGroup;
   name: string;
   description: string;
-  fullCaseOnly: boolean;
   wineCount: number;
   kitMinCents: number;
   kitMaxCents: number;
@@ -23,7 +26,7 @@ export type PresetKit = {
   slug: string;
   name: string;
   description: string;
-  group: BottleGroup;
+  selection: string;
   items: { slug: string; name: string; quantity: number; priceCents: number; compareAtCents: number | null }[];
   totalCents: number;
   /** Ahorro por las botellas con precio antes (0 si ninguna tiene). */
@@ -31,11 +34,11 @@ export type PresetKit = {
   /** Foto subida desde el panel; null = la de siempre (KIT_IMAGES). */
   imageUrl: string | null;
 };
-export type Catalog = { wines: Wine[]; groups: GroupInfo[]; categories: CategoryInfo[]; kits: PresetKit[]; kitSize: number };
+export type Catalog = { wines: Wine[]; selections: SelectionInfo[]; categories: CategoryInfo[]; kits: PresetKit[]; kitSize: number };
 
 const KIT_SIZE = 6;
 const PRODUCT_COLUMNS =
-  "id, slug, nombre_oficial, productor, categoria_slug, grupo_id, tipo, uva, region, denominacion, anada, volumen_ml, precio_centavos, premio, descripcion, imagen_url, disponible, orden";
+  "id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, precio_centavos, premio, descripcion, imagen_url, disponible, orden";
 // Columna nueva (migración 20261030000000_precio_antes.sql). Si la base aún no la tiene, se lee sin ella y la
 // tienda se ve como antes (sin precio tachado).
 const PRODUCT_COLUMNS_CON_PRECIO_ANTES = `${PRODUCT_COLUMNS}, precio_antes_centavos`;
@@ -53,8 +56,8 @@ function must<T>(res: { data: T | null; error: { message: string } | null }, wha
 }
 
 /** Precio del kit de 6 más barato que se puede armar hoy (null si el catálogo está vacío). */
-export function kitMinimo(catalog: Pick<Catalog, "groups">): number | null {
-  const precios = catalog.groups.map((g) => g.kitMinCents).filter((c) => c > 0);
+export function kitMinimo(catalog: Pick<Catalog, "selections">): number | null {
+  const precios = catalog.selections.map((g) => g.kitMinCents).filter((c) => c > 0);
   return precios.length ? Math.min(...precios) : null;
 }
 
@@ -77,13 +80,18 @@ export async function getCatalog(): Promise<Catalog> {
   cacheTag("catalogo");
 
   const db = client();
-  const [productos, grupos, categorias, kits, items, disponibles] = await Promise.all([
+  const [productos, aliados, categorias, kits, items, disponibles] = await Promise.all([
     db
       .from("productos")
       .select(PRODUCT_COLUMNS_CON_PRECIO_ANTES)
       .order("orden")
       .then((r) => (r.error?.code === "42703" ? db.from("productos").select(PRODUCT_COLUMNS).order("orden") : r)),
-    db.from("grupos_botella").select("id, codigo, nombre, descripcion, solo_caja_completa, orden").order("orden"),
+    // Alias y presentación (migración 20261201000000_kit_por_aliado.sql). Sin esa migración, solo el id.
+    db
+      .from("aliados")
+      .select("id, nombre_publico, descripcion_publica, orden")
+      .order("orden")
+      .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("aliados").select("id") : r)),
     db.from("categorias").select("slug, nombre, intro, orden").order("orden"),
     db
       .from("kits_prearmados")
@@ -94,19 +102,20 @@ export async function getCatalog(): Promise<Catalog> {
     getDisponibles(db),
   ]);
 
-  const groupRows = must(grupos, "grupos");
-  const groupById = new Map(groupRows.map((g) => [g.id as string, g.codigo as BottleGroup]));
+  // RLS: solo aliados activos. Un vino de un aliado en pausa no se muestra.
+  const aliadoRows = must(aliados, "aliados") as { id: string; nombre_publico?: string | null; descripcion_publica?: string | null }[];
+  const aliadoIds = new Set(aliadoRows.map((a) => a.id));
 
   const productRows = must(productos, "productos");
   const wines: Wine[] = productRows
-    .filter((p) => groupById.has(p.grupo_id as string))
+    .filter((p) => aliadoIds.has(p.aliado_id as string))
     .map((p) => ({
       id: p.id as string,
       slug: p.slug as string,
       name: p.nombre_oficial as string,
       producer: p.productor as string,
       category: p.categoria_slug as Category,
-      group: groupById.get(p.grupo_id as string)!,
+      selection: p.aliado_id as string,
       type: p.tipo as Wine["type"],
       grape: (p.uva as string | null) ?? null,
       region: (p.region as string | null) ?? null,
@@ -123,21 +132,19 @@ export async function getCatalog(): Promise<Catalog> {
       stock: disponibles ? (disponibles.get(p.id as string) ?? 0) : null,
     }));
 
-  const groups: GroupInfo[] = groupRows
-    .filter((g) => (BOTTLE_GROUPS as readonly string[]).includes(g.codigo as string))
-    .map((g) => {
-      const prices = wines.filter((w) => w.group === g.codigo).map((w) => w.priceCents);
+  const selections: SelectionInfo[] = aliadoRows
+    .map((a) => {
+      const prices = wines.filter((w) => w.selection === a.id).map((w) => w.priceCents);
       return {
-        id: g.id as string,
-        code: g.codigo as BottleGroup,
-        name: g.nombre as string,
-        description: (g.descripcion as string | null) ?? "",
-        fullCaseOnly: g.solo_caja_completa as boolean,
+        id: a.id,
+        name: a.nombre_publico?.trim() || SELECCION_SIN_ALIAS,
+        description: a.descripcion_publica?.trim() ?? "",
         wineCount: prices.length,
         kitMinCents: prices.length ? Math.min(...prices) * KIT_SIZE : 0,
         kitMaxCents: prices.length ? Math.max(...prices) * KIT_SIZE : 0,
       };
-    });
+    })
+    .filter((s) => s.wineCount > 0);
 
   const categories: CategoryInfo[] = must(categorias, "categorías")
     .filter((c) => (CATEGORIES as readonly string[]).includes(c.slug as string))
@@ -153,6 +160,7 @@ export async function getCatalog(): Promise<Catalog> {
     });
 
   const wineById = new Map(wines.map((w) => [w.id, w]));
+  const wineBySlug = new Map(wines.map((w) => [w.slug, w]));
   const itemRows = must(items, "kits");
   const presetKits: PresetKit[] = must(kits, "kits")
     .map((k) => {
@@ -164,17 +172,17 @@ export async function getCatalog(): Promise<Catalog> {
         slug: k.slug as string,
         name: k.nombre as string,
         description: (k.descripcion as string | null) ?? "",
-        group: lines[0]?.wine.group,
+        selection: lines[0]?.wine.selection,
         items: lines.map((l) => ({ slug: l.wine.slug, name: l.wine.name, quantity: l.quantity, priceCents: l.wine.priceCents, compareAtCents: l.wine.compareAtCents ?? null })),
         totalCents: lines.reduce((s, l) => s + l.quantity * l.wine.priceCents, 0),
         savingsCents: kitSavingsCents(lines.map((l) => ({ quantity: l.quantity, priceCents: l.wine.priceCents, compareAtCents: l.wine.compareAtCents }))),
         imageUrl: ((k as { imagen_url?: string | null }).imagen_url as string | null | undefined) ?? null,
       };
     })
-    // Un kit con alguna etiqueta inactiva deja de sumar 6 y no se muestra.
-    .filter((k): k is PresetKit => Boolean(k.group) && k.items.reduce((s, i) => s + i.quantity, 0) === KIT_SIZE);
+    // Un kit con alguna etiqueta inactiva deja de sumar 6 y no se muestra; tampoco uno que mezcle aliados.
+    .filter((k): k is PresetKit => Boolean(k.selection) && k.items.every((i) => wineBySlug.get(i.slug)?.selection === k.selection) && k.items.reduce((s, i) => s + i.quantity, 0) === KIT_SIZE);
 
-  return { wines, groups, categories, kits: presetKits, kitSize: KIT_SIZE };
+  return { wines, selections, categories, kits: presetKits, kitSize: KIT_SIZE };
 }
 
 export async function getWine(slug: string) {

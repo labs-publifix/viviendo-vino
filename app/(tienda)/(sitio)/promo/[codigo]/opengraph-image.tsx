@@ -20,7 +20,7 @@ export default async function Image({ params }: { params: Promise<{ codigo: stri
   const { codigo } = await params;
   const p = storeEnabled() ? await promoPorCodigo(codigo) : null;
   if (!p || (p.estado !== "vigente" && p.estado !== "programado")) {
-    return imagenOg({ variante: "foto", foto: await fotoOg("arma-tu-kit.jpg"), etiqueta: "Arma tu kit", titulo: "Seis botellas, una regla.", texto: "Elige 6 vinos del mismo grupo. El envío va incluido en el precio." });
+    return imagenOg({ variante: "foto", foto: await fotoOg("arma-tu-kit.jpg"), etiqueta: "Arma tu kit", titulo: "Seis botellas, una regla.", texto: "Elige 6 vinos y combínalos como quieras. El envío va incluido en el precio." });
   }
   return imagenOg({
     variante: "promo",

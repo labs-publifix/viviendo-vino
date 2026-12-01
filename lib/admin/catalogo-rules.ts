@@ -69,9 +69,12 @@ type Resultado<T> = { ok: true; data: T } | { ok: false; errors: Errores };
 
 // ---------- Aliado ----------
 
-export type AliadoInput = Record<"nombre" | "ciudad" | "estado" | "margen_minimo" | "plazo_dias" | "plazo_texto" | "razon_social" | "rfc" | "contacto_nombre" | "contacto_telefono" | "contacto_email" | "clabe" | "notas", string>;
+export type AliadoInput = Record<"nombre" | "nombre_publico" | "descripcion_publica" | "ciudad" | "estado" | "margen_minimo" | "plazo_dias" | "plazo_texto" | "razon_social" | "rfc" | "contacto_nombre" | "contacto_telefono" | "contacto_email" | "clabe" | "notas", string>;
 export type AliadoLimpio = {
   nombre: string;
+  /** Alias con el que el aliado se presenta en la tienda como "selección". El nombre real nunca se publica. */
+  nombre_publico: string;
+  descripcion_publica: string | null;
   ciudad: string | null;
   estado: string | null;
   /** Margen mínimo de Viviendo Vino sobre el precio final (va en configuracion_comercial). */
@@ -85,6 +88,10 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
   const e: Errores = {};
   const nombre = limpiar(i.nombre);
   if (nombre.length < 2 || nombre.length > 120) e.nombre = "Escribe el nombre de la empresa.";
+  const alias = limpiar(i.nombre_publico);
+  if (alias.length < 2 || alias.length > 80) e.nombre_publico = "Escribe el nombre con el que se verá en la tienda (de 2 a 80 caracteres).";
+  const presentacion = String(i.descripcion_publica ?? "").trim();
+  if (presentacion.length > 600) e.descripcion_publica = "Usa máximo 600 caracteres.";
   const margen = comisionABps(i.margen_minimo);
   if (margen === null || margen > 9000) e.margen_minimo = "Escribe el margen mínimo en %, por ejemplo 15.";
   const dias = limpiar(i.plazo_dias);
@@ -108,6 +115,8 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
     ok: true,
     data: {
       nombre,
+      nombre_publico: alias,
+      descripcion_publica: o(presentacion),
       ciudad: o(limpiar(i.ciudad).slice(0, 80)),
       estado: o(limpiar(i.estado).slice(0, 80)),
       margen_minimo_bps: margen!,
@@ -129,14 +138,13 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
 // ---------- Vino ----------
 
 export type VinoInput = Record<
-  "nombre_oficial" | "productor" | "categoria_slug" | "grupo_id" | "tipo" | "uva" | "region" | "denominacion" | "anada" | "volumen_ml" | "grado_alcohol" | "precio" | "precio_antes" | "premio" | "descripcion" | "descripcion_aliado" | "precio_aliado",
+  "nombre_oficial" | "productor" | "categoria_slug" | "tipo" | "uva" | "region" | "denominacion" | "anada" | "volumen_ml" | "grado_alcohol" | "precio" | "precio_antes" | "premio" | "descripcion" | "descripcion_aliado" | "precio_aliado",
   string
 >;
 export type VinoLimpio = {
   nombre_oficial: string;
   productor: string;
   categoria_slug: string;
-  grupo_id: string;
   tipo: Tipo;
   uva: string | null;
   region: string | null;
@@ -160,7 +168,7 @@ export type VinoLimpio = {
  */
 export function validarVino(
   i: VinoInput,
-  opciones: { categorias: string[]; grupos: string[]; margenMinimoBps: number; confirmarMargen?: boolean },
+  opciones: { categorias: string[]; margenMinimoBps: number; confirmarMargen?: boolean },
 ): Resultado<VinoLimpio> & { margenBajo?: boolean } {
   const e: Errores = {};
   const nombre = limpiar(i.nombre_oficial);
@@ -168,7 +176,6 @@ export function validarVino(
   const productor = limpiar(i.productor);
   if (productor.length < 2 || productor.length > 80) e.productor = "Escribe el productor.";
   if (!opciones.categorias.includes(i.categoria_slug)) e.categoria_slug = "Elige la categoría.";
-  if (!opciones.grupos.includes(i.grupo_id)) e.grupo_id = "Elige el grupo.";
   if (!(TIPOS as readonly string[]).includes(i.tipo)) e.tipo = "Elige el tipo.";
   const anadaTxt = limpiar(i.anada);
   const anada = anadaTxt ? Number(anadaTxt) : null;
@@ -206,7 +213,6 @@ export function validarVino(
       nombre_oficial: nombre,
       productor,
       categoria_slug: i.categoria_slug,
-      grupo_id: i.grupo_id,
       tipo: i.tipo as Tipo,
       uva: o(limpiar(i.uva).slice(0, 80)),
       region: o(limpiar(i.region).slice(0, 80)),
@@ -227,9 +233,9 @@ export function validarVino(
 // ---------- Kit prearmado ----------
 
 export type KitLinea = { productoId: string; cantidad: number };
-type VinoKit = { id: string; grupoId: string; activo: boolean; aliadoId: string };
+type VinoKit = { id: string; activo: boolean; aliadoId: string };
 
-/** Un kit prearmado: exactamente 6 botellas, del mismo grupo, activas y del aliado del kit. */
+/** Un kit prearmado: exactamente 6 botellas, activas y todas del aliado del kit (se mezclan libremente). */
 export function validarKit(lineas: KitLinea[], vinos: VinoKit[], aliadoId: string): string | null {
   const porId = new Map(vinos.map((v) => [v.id, v]));
   const limpias = lineas.filter((l) => l.cantidad > 0);
@@ -243,6 +249,5 @@ export function validarKit(lineas: KitLinea[], vinos: VinoKit[], aliadoId: strin
   }
   const total = limpias.reduce((s, l) => s + l.cantidad, 0);
   if (total !== KIT_BOTELLAS) return `El kit lleva ${KIT_BOTELLAS} botellas y ahora suma ${total}.`;
-  if (new Set(limpias.map((l) => porId.get(l.productoId)!.grupoId)).size > 1) return "Todas las botellas del kit tienen que ser del mismo grupo.";
   return null;
 }

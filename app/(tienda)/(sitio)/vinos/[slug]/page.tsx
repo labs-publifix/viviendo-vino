@@ -11,7 +11,7 @@ import { MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { WineCard } from "@/app/_ui/WineCard";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog, getWine } from "@/lib/catalog/repo";
-import { CATEGORY_LABELS, GROUP_LABELS, TYPE_LABELS } from "@/lib/catalog/types";
+import { CATEGORY_LABELS, TYPE_LABELS } from "@/lib/catalog/types";
 import { KIT_IMAGES } from "@/lib/catalog/media";
 import { formatMXN } from "@/lib/money";
 import { recortar, seo, urlAbsoluta } from "@/lib/seo";
@@ -62,8 +62,11 @@ export default function Page({ params }: { params: Promise<{ slug: string }> }) 
 
 async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
   const { catalog, wine } = await load(params);
-  const group = catalog.groups.find((g) => g.code === wine.group);
-  const sameGroup = catalog.wines.filter((w) => w.group === wine.group && w.slug !== wine.slug);
+  const multi = catalog.selections.length > 1;
+  const selection = catalog.selections.find((g) => g.id === wine.selection);
+  // Los que caben en su kit: de su misma selección. Primero los de su mismo tipo; se muestran 4.
+  const sameSelection = catalog.wines.filter((w) => w.selection === wine.selection && w.slug !== wine.slug);
+  const related = [...sameSelection.filter((w) => w.category === wine.category), ...sameSelection.filter((w) => w.category !== wine.category)].slice(0, 4);
   const kits = catalog.kits.filter((k) => k.items.some((i) => i.slug === wine.slug));
   const kitPrice = wine.priceCents * catalog.kitSize;
 
@@ -98,7 +101,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
         priceCurrency: "MXN",
         availability: wine.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         itemCondition: "https://schema.org/NewCondition",
-        // Se vende en kits de 6 botellas del mismo grupo (el precio es por botella, igual que en la ficha).
+        // Se vende en kits de 6 botellas de una misma selección (el precio es por botella, igual que en la ficha).
         eligibleQuantity: { "@type": "QuantitativeValue", minValue: 1, unitText: "botella" },
         seller: { "@id": ID_NEGOCIO },
         shippingDetails: ENVIO_INCLUIDO,
@@ -156,17 +159,22 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
               <span className={styles.per}>por botella</span>
             </div>
             <p className={styles.compat}>
-              Va con los vinos de <strong>{group?.name ?? GROUP_LABELS[wine.group]}</strong>.{" "}
-              {group?.fullCaseOnly
-                ? `Se vende en caja de ${catalog.kitSize}: ${formatMXN(kitPrice)} con envío incluido.`
-                : `Seis de este vino: ${formatMXN(kitPrice)}, o mézclalo con ${sameGroup.length} ${sameGroup.length === 1 ? "etiqueta más" : "etiquetas más"} de su grupo.`}
+              {multi && selection && (
+                <>
+                  Es de <strong>{selection.name}</strong>.{" "}
+                </>
+              )}
+              Seis de este vino: {formatMXN(kitPrice)}
+              {sameSelection.length > 0
+                ? `, o mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"}${multi ? " de su selección" : ""}.`
+                : "."}
             </p>
             {wine.available ? (
               <ButtonLink href={`/arma-tu-kit?vino=${wine.slug}`} size="lg" block>
                 Agregar a mi kit
               </ButtonLink>
             ) : (
-              <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino de su grupo.</p>
+              <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino para tu kit.</p>
             )}
             <ul className={styles.perks}>
               <li>
@@ -189,14 +197,14 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
         </div>
       </article>
 
-      {sameGroup.length > 0 && (
-        <section className={styles.related} aria-labelledby="mismo-grupo">
-          <NumberedLabel>{group?.name ?? GROUP_LABELS[wine.group]}</NumberedLabel>
-          <h2 id="mismo-grupo" className={styles.relatedTitle}>
+      {related.length > 0 && (
+        <section className={styles.related} aria-labelledby="mismo-kit">
+          <NumberedLabel>{multi && selection ? selection.name : "Para tu kit"}</NumberedLabel>
+          <h2 id="mismo-kit" className={styles.relatedTitle}>
             Caben en el mismo kit.
           </h2>
           <ul className={styles.grid}>
-            {sameGroup.map((w) => (
+            {related.map((w) => (
               <li key={w.slug}>
                 <WineCard
                   wine={w}
@@ -221,7 +229,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
               <KitCard
                 key={k.slug}
                 name={k.name}
-                group={k.group}
+                selectionName={multi ? catalog.selections.find((g) => g.id === k.selection)?.name : null}
                 lines={k.items}
                 totalCents={k.totalCents}
                 savingsCents={k.savingsCents}

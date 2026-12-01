@@ -10,16 +10,15 @@ import { QuantityStepper } from "@/app/_ui/QuantityStepper";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { WineCard, type WineCardState } from "@/app/_ui/WineCard";
 import { cart, useCart } from "@/lib/cart/store";
-import type { GroupInfo, PresetKit } from "@/lib/catalog/repo";
-import type { BottleGroup, Wine } from "@/lib/catalog/types";
+import type { PresetKit, SelectionInfo } from "@/lib/catalog/repo";
+import { CATEGORIES, CATEGORY_LABELS, type Category, type Wine } from "@/lib/catalog/types";
 import {
   KIT_SIZE,
   addBottle,
   bottleCount,
   bottlesBySlug,
   canAdd,
-  fullCaseOptions,
-  kitGroup,
+  kitSelection,
   kitTotalCents,
   quantityOf,
   removeBottle,
@@ -30,17 +29,21 @@ import {
 import { formatMXN, kitSavingsCents } from "@/lib/money";
 import styles from "./armador.module.css";
 
-// Armador de kits (Fundamentos C-03 a C-07): la primera botella fija el grupo, los demás vinos se atenúan
-// con "No cabe en este kit", repetición libre y avance "n de 6". Nunca deja pedir más botellas de las que hay
+// Armador de kits (Fundamentos C-03 a C-07; kit por aliado desde el 1 dic 2026): la primera botella fija la selección
+// (el aliado) y los vinos de otras selecciones se atenúan con "No cabe en este kit". Dentro de la selección todo se
+// mezcla (tintos, blancos, rosados y espumosos), con repetición libre y avance "n de 6". Nunca deja pedir más botellas de las que hay
 // (contando los demás kits del carrito). El servidor revalida al agregar al carrito.
 
 type Message = { kind: "info" | "ok" | "aviso" | "error"; text: string } | null;
-type Filter = BottleGroup | "todos";
+type CategoryFilter = Category | "todos";
 
-export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: GroupInfo[]; presets: PresetKit[] }) {
+export function Armador({ wines, selections, presets }: { wines: Wine[]; selections: SelectionInfo[]; presets: PresetKit[] }) {
   const router = useRouter();
   const { draft, kits } = useCart();
-  const [filter, setFilter] = useState<Filter>("todos");
+  // Con una sola selección no hay nada que elegir: no se muestran sus filtros ni su nombre en cada tarjeta.
+  const multi = selections.length > 1;
+  const [selFilter, setSelFilter] = useState<string>("todas");
+  const [catFilter, setCatFilter] = useState<CategoryFilter>("todos");
   const [message, setMessage] = useState<Message>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -48,7 +51,7 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
   const bySlug = useMemo(() => new Map(wines.map((w) => [w.slug, w])), [wines]);
   const items = draft.items;
   const count = bottleCount(items);
-  const group = kitGroup(items, bySlug) as BottleGroup | null;
+  const selection = kitSelection(items, bySlug);
   const total = kitTotalCents(items, bySlug);
   const savings = kitSavingsCents(items.flatMap((i) => { const w = bySlug.get(i.slug); return w ? [{ quantity: i.quantity, priceCents: w.priceCents, compareAtCents: w.compareAtCents }] : []; }));
   const editing = draft.editing && kits.some((k) => k.id === draft.editing) ? draft.editing : null;
@@ -57,7 +60,7 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
   // Cabe(n) estas botellas con lo que ya hay en el carrito.
   const alcanza = (next: KitItem[]) => next.every((i) => { const w = bySlug.get(i.slug); return typeof w?.stock !== "number" || i.quantity + (elsewhere.get(i.slug) ?? 0) <= w.stock; });
 
-  // Enlaces desde el catálogo, la ficha, la portada y el quiz: ?vino=, ?kit=, ?grupo=, ?editar=, ?vinos=. Se aplican una vez
+  // Enlaces desde el catálogo, la ficha, la portada y el quiz: ?vino=, ?kit=, ?seleccion=, ?editar=, ?vinos=. Se aplican una vez
   // y se limpian de la dirección para que recargar no repita la acción.
   // Lee la dirección y el carrito guardado (sistemas externos al render), por eso actualiza estado aquí.
   /* eslint-disable react-hooks/set-state-in-effect */
@@ -72,7 +75,7 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
     const editar = params.get("editar");
     const kit = params.get("kit");
     const vino = params.get("vino");
-    const grupo = params.get("grupo");
+    const seleccion = params.get("seleccion");
 
     if (editar) {
       if (cart.editKit(editar)) setMessage({ kind: "info", text: "Estás editando un kit de tu carrito." });
@@ -83,23 +86,23 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
       const preset = presets.find((p) => p.slug === kit);
       if (!preset) return setMessage({ kind: "aviso", text: "Ese kit ya no está disponible. Arma el tuyo." });
       const available = preset.items.every((i) => bySlug.get(i.slug)?.available);
-      if (!available) return setMessage({ kind: "aviso", text: `Una botella de “${preset.name}” está agotada. Arma el tuyo con su grupo.` });
+      if (!available) return setMessage({ kind: "aviso", text: `Una botella de “${preset.name}” está agotada. Arma el tuyo.` });
       const items = preset.items.map((i) => ({ slug: i.slug, quantity: i.quantity }));
       const corto = items.find((i) => !alcanza([i]));
       if (corto) {
         const w = bySlug.get(corto.slug)!;
-        return setMessage({ kind: "aviso", text: `${stockMessage(w.name, Math.max(0, (w.stock ?? 0) - (elsewhere.get(w.slug) ?? 0)))} “${preset.name}” lleva ${corto.quantity}: arma el tuyo con su grupo.` });
+        return setMessage({ kind: "aviso", text: `${stockMessage(w.name, Math.max(0, (w.stock ?? 0) - (elsewhere.get(w.slug) ?? 0)))} “${preset.name}” lleva ${corto.quantity}: arma el tuyo.` });
       }
       if (params.get("agregar") === "1") {
         // "Agregar este kit": va directo al carrito después de que el servidor lo revise.
-        setFilter(preset.group);
+        setSelFilter(preset.selection);
         setMessage({ kind: "info", text: `Agregando “${preset.name}” a tu carrito…` });
         void addPresetToCart(preset.name, preset.slug, items);
         return;
       }
       const editingNow = cart.getState().draft.editing;
       cart.setDraft({ items: preset.items.map((i) => ({ slug: i.slug, quantity: i.quantity })), preset: preset.slug, ...(editingNow ? { editing: editingNow } : {}) });
-      setFilter(preset.group);
+      setSelFilter(preset.selection);
       return setMessage({ kind: "ok", text: `Cargamos “${preset.name}”. Cambia las botellas que quieras.` });
     }
     const vinos = params.get("vinos");
@@ -110,7 +113,7 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
         .split(",")
         .map((part) => part.split(":"))
         .map(([slug, n]) => ({ slug, quantity: Number(n) }));
-      const check = validateKit(items, new Map(wines.map((w) => [w.slug, { slug: w.slug, name: w.name, group: w.group, priceCents: w.priceCents, available: w.available }])));
+      const check = validateKit(items, new Map(wines.map((w) => [w.slug, { slug: w.slug, name: w.name, selection: w.selection, priceCents: w.priceCents, available: w.available }])));
       if (!check.ok) {
         return setMessage({ kind: "aviso", text: `No pudimos cargar tu caja del quiz: ${check.message}` });
       }
@@ -121,28 +124,28 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
         ...(quiz && /^[0-9a-f-]{36}$/i.test(quiz) ? { preset: `quiz:${quiz.toLowerCase()}` } : {}),
         ...(editingNow ? { editing: editingNow } : {}),
       });
-      setFilter(check.group as BottleGroup);
+      setSelFilter(check.selection);
       return setMessage({ kind: "ok", text: "Cargamos tu caja del quiz. Cambia las botellas que quieras." });
     }
     if (vino) {
       const wine = bySlug.get(vino);
       if (!wine) return;
-      setFilter(wine.group);
+      setSelFilter(wine.selection);
       const current = cart.getState().draft;
       const check = canAdd(current.items, vino, bySlug, elsewhere);
       if (check.ok) {
         cart.setDraft({ ...current, items: addBottle(current.items, vino, bySlug) });
         return setMessage({ kind: "ok", text: `Agregamos ${wine.name} a tu kit.` });
       }
-      if (check.reason === "other-group") {
-        return setError(`${wine.name} es de ${groupName(wine.group)} y tu kit es de ${groupName(kitGroup(current.items, bySlug))}. Vacía el kit para empezar con otro grupo.`);
+      if (check.reason === "other-selection") {
+        return setError(`${wine.name} es de ${selectionName(wine.selection)} y tu kit es de ${selectionName(kitSelection(current.items, bySlug))}. Vacía el kit para empezar con otra selección.`);
       }
       if (check.reason === "full") return setMessage({ kind: "aviso", text: "Tu kit ya tiene 6 botellas. Quita una para agregar otra." });
       if (check.reason === "sold-out") return setMessage({ kind: "aviso", text: `${wine.name} está agotado por ahora.` });
       if (check.reason === "no-stock") return setMessage({ kind: "aviso", text: `${stockMessage(wine.name, check.left)}${elsewhere.get(vino) ? " Contamos las de tus otros kits." : " Ya están en tu kit."}` });
       return;
     }
-    if (grupo && groups.some((g) => g.code === grupo)) setFilter(grupo as BottleGroup);
+    if (seleccion && selections.some((g) => g.id === seleccion)) setSelFilter(seleccion);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al llegar a la página
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -158,7 +161,7 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
       const kit = data?.kits?.[0];
       if (!res.ok || !kit) throw new Error(data?.error ?? "No pudimos agregar el kit. Intenta de nuevo.");
       if (!kit.ok) {
-        setMessage({ kind: "aviso", text: `${kit.message} Arma el tuyo con su grupo.` });
+        setMessage({ kind: "aviso", text: `${kit.message} Arma el tuyo.` });
         return;
       }
       const saved = cart.addKit(presetItems, slug);
@@ -172,8 +175,8 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
     }
   }
 
-  function groupName(code: string | null) {
-    return groups.find((g) => g.code === code)?.name ?? "otro grupo";
+  function selectionName(id: string | null) {
+    return selections.find((g) => g.id === id)?.name ?? "otra selección";
   }
 
   function update(next: KitItem[], preset?: string) {
@@ -239,18 +242,38 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
   function cardState(w: Wine): WineCardState {
     if (quantityOf(items, w.slug) > 0) return "in-kit";
     if (!w.available) return "sold-out";
-    if (group && w.group !== group) return "incompatible";
+    if (selection && w.selection !== selection) return "incompatible";
     return "default";
   }
 
-  const visibleGroups = groups.filter((g) => g.wineCount > 0 && (filter === "todos" || g.code === filter));
+  // Secciones: con varias selecciones, una por selección; con una, una por tipo de vino (como el catálogo).
+  const categories = CATEGORIES.filter((c) => wines.some((w) => w.category === c));
+  const byCategory = (list: Wine[]) => (catFilter === "todos" ? list : list.filter((w) => w.category === catFilter));
+  type Seccion = { key: string; title: string; tag: string; text: string; list: Wine[]; other: boolean };
+  const secciones: Seccion[] = multi
+    ? selections
+        .filter((g) => selFilter === "todas" || g.id === selFilter)
+        .map((g) => ({
+          key: g.id,
+          title: g.name,
+          tag: `Kit de ${formatMXN(g.kitMinCents)}${g.kitMaxCents !== g.kitMinCents ? ` a ${formatMXN(g.kitMaxCents)}` : ""}`,
+          text: g.description,
+          list: byCategory(wines.filter((w) => w.selection === g.id)),
+          other: Boolean(selection && selection !== g.id),
+        }))
+    : categories
+        .filter((c) => catFilter === "todos" || c === catFilter)
+        .map((c) => {
+          const list = wines.filter((w) => w.category === c);
+          return { key: c, title: CATEGORY_LABELS[c], tag: `${list.length} ${list.length === 1 ? "vino" : "vinos"}`, text: "", list, other: false };
+        });
   const lines = items.map((i) => ({ ...i, wine: bySlug.get(i.slug) })).filter((l): l is KitItem & { wine: Wine } => Boolean(l.wine));
 
   const progressProps = {
     count,
     totalCents: total,
     savingsCents: savings,
-    group,
+    selectionName: multi && selection ? selectionName(selection) : null,
     error,
     loading: saving,
     completeLabel: editing ? "Guardar cambios" : "Agregar kit al carrito",
@@ -266,7 +289,9 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
           {editing ? "Edita tu kit." : "Arma tu kit."}
         </Heading>
         <p className={styles.lede}>
-          Elige {KIT_SIZE} botellas del mismo grupo. Repite las que quieras. El envío ya va en el precio.
+          {multi
+            ? `Elige ${KIT_SIZE} botellas de una misma selección: tintos, blancos, rosados y espumosos, mezclados como quieras. Repite las que quieras. El envío ya va en el precio.`
+            : `Elige ${KIT_SIZE} botellas: tintos, blancos, rosados y espumosos, mezclados como quieras. Repite las que quieras. El envío ya va en el precio.`}
         </p>
         {editing && (
           <p className={styles.editing}>
@@ -286,46 +311,47 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
             </div>
           )}
 
-          <div className={styles.filters} role="group" aria-label="Mostrar vinos del grupo">
-            <Chip pressed={filter === "todos"} onClick={() => setFilter("todos")}>
-              Todos
-            </Chip>
-            {groups
-              .filter((g) => g.wineCount > 0)
-              .map((g) => (
-                <Chip key={g.code} pressed={filter === g.code} onClick={() => setFilter(g.code)}>
+          {multi && (
+            <div className={styles.filters} role="group" aria-label="Mostrar vinos de la selección">
+              <Chip pressed={selFilter === "todas"} onClick={() => setSelFilter("todas")}>
+                Todas las selecciones
+              </Chip>
+              {selections.map((g) => (
+                <Chip key={g.id} pressed={selFilter === g.id} onClick={() => setSelFilter(g.id)}>
                   {g.name}
                 </Chip>
               ))}
-          </div>
+            </div>
+          )}
 
-          {visibleGroups.map((g) => {
-            const list = wines.filter((w) => w.group === g.code);
-            const otherGroup = Boolean(group && group !== g.code);
-            return (
-              <section key={g.code} className={styles.group} aria-labelledby={`grupo-${g.code}`}>
-                <div className={styles.groupHead}>
-                  <h2 id={`grupo-${g.code}`}>{g.name}</h2>
-                  <MonoTag>
-                    Kit de {formatMXN(g.kitMinCents)}
-                    {g.kitMaxCents !== g.kitMinCents && ` a ${formatMXN(g.kitMaxCents)}`}
-                  </MonoTag>
-                  <p>{otherGroup ? `No cabe en tu kit de ${groupName(group)}. Vacía el kit para cambiar de grupo.` : g.description}</p>
-                </div>
+          {categories.length > 1 && (
+            <div className={styles.filters} role="group" aria-label="Mostrar vinos por tipo">
+              <Chip pressed={catFilter === "todos"} onClick={() => setCatFilter("todos")}>
+                Todos
+              </Chip>
+              {categories.map((c) => (
+                <Chip key={c} pressed={catFilter === c} onClick={() => setCatFilter(c)}>
+                  {CATEGORY_LABELS[c]}
+                </Chip>
+              ))}
+            </div>
+          )}
 
-                {g.fullCaseOnly && (
-                  <FullCase
-                    group={g}
-                    wines={list}
-                    disabled={otherGroup}
-                    current={items}
-                    fits={alcanza}
-                    onPick={(next) => update(next)}
-                  />
+          {secciones.map((g) => (
+            <section key={g.key} className={styles.group} aria-labelledby={`seccion-${g.key}`}>
+              <div className={styles.groupHead}>
+                <h2 id={`seccion-${g.key}`}>{g.title}</h2>
+                <MonoTag>{g.tag}</MonoTag>
+                {(g.other || g.text) && (
+                  <p>{g.other ? `No cabe en tu kit de ${selectionName(selection)}. Vacía el kit para cambiar de selección.` : g.text}</p>
                 )}
+              </div>
 
+              {g.list.length === 0 ? (
+                <p className={styles.empty}>No hay vinos de este tipo en esta selección.</p>
+              ) : (
                 <ul className={styles.grid}>
-                  {list.map((w) => (
+                  {g.list.map((w) => (
                     <li key={w.slug}>
                       <WineCard
                         wine={w}
@@ -340,9 +366,9 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
                     </li>
                   ))}
                 </ul>
-              </section>
-            );
-          })}
+              )}
+            </section>
+          ))}
         </div>
 
         <aside className={styles.aside} aria-label="Tu kit">
@@ -378,47 +404,6 @@ export function Armador({ wines, groups, presets }: { wines: Wine[]; groups: Gro
 
       <div className={styles.bar}>
         <KitProgress {...progressProps} variant="bar" />
-      </div>
-    </div>
-  );
-}
-
-/** Grupo de caja completa (Bollicine): combinaciones listas de 6. */
-function FullCase({
-  group,
-  wines,
-  disabled,
-  current,
-  fits,
-  onPick,
-}: {
-  group: GroupInfo;
-  wines: Wine[];
-  disabled: boolean;
-  current: KitItem[];
-  fits: (items: KitItem[]) => boolean;
-  onPick: (items: KitItem[]) => void;
-}) {
-  const available = wines.filter((w) => w.available);
-  // Solo las combinaciones que alcanzan con las botellas que hay.
-  const options = fullCaseOptions(available.map((w) => w.slug)).filter(fits);
-  const shortName = (slug: string) => available.find((w) => w.slug === slug)?.name.split(" ").slice(0, 2).join(" ") ?? slug;
-  const same = (a: KitItem[]) =>
-    a.length === current.length && a.every((i) => current.some((c) => c.slug === i.slug && c.quantity === i.quantity));
-  if (options.length === 0) return null;
-
-  return (
-    <div className={styles.fullCase}>
-      <p className={styles.fullCaseTitle}>Caja completa de {KIT_SIZE}</p>
-      <div className={styles.fullCaseOptions} role="group" aria-label={`Cajas completas de ${group.name}`}>
-        {options.map((opt) => {
-          const label = opt.map((i) => `${i.quantity} ${shortName(i.slug)}`).join(" + ");
-          return (
-            <Chip key={label} pressed={same(opt)} disabled={disabled} onClick={() => onPick(opt)}>
-              {label}
-            </Chip>
-          );
-        })}
       </div>
     </div>
   );

@@ -12,8 +12,8 @@ import { KitCard } from "@/app/_ui/KitCard";
 import { Price } from "@/app/_ui/Price";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { storeEnabled } from "@/lib/catalog/enabled";
-import { getCatalog } from "@/lib/catalog/repo";
-import { GROUP_IMAGES, KIT_IMAGES } from "@/lib/catalog/media";
+import { getCatalog, kitMinimo } from "@/lib/catalog/repo";
+import { KIT_IMAGES } from "@/lib/catalog/media";
 import { formatMXN } from "@/lib/money";
 import { SOCIAL } from "@/lib/social";
 import { Descubre } from "./Descubre";
@@ -30,11 +30,11 @@ export const metadata: Metadata = seo({
 const STEPS = [
   {
     title: "Elige tus vinos",
-    text: "Cada vino pertenece a un grupo de botellas. La primera que agregas define el grupo de tu kit.",
+    text: "Cada vino es parte de una selección. La primera botella que agregas define la selección de tu kit.",
   },
   {
     title: "Llena tus 6 lugares",
-    text: "Mezcla etiquetas del mismo grupo y repite las que quieras. El armador te dice cuántas te faltan.",
+    text: "Mezcla tintos, blancos, rosados y espumosos de la misma selección, y repite los que quieras. El armador te dice cuántas te faltan.",
   },
   {
     title: "Recíbelo en casa",
@@ -44,8 +44,9 @@ const STEPS = [
 
 export default async function TiendaInicio() {
   if (!storeEnabled()) notFound();
-  const { groups, categories, kits } = await getCatalog();
-  const fromCents = Math.min(...groups.map((g) => g.kitMinCents).filter((c) => c > 0));
+  const catalog = await getCatalog();
+  const { selections, categories, kits } = catalog;
+  const fromCents = kitMinimo(catalog) ?? 0;
 
   return (
     <>
@@ -85,7 +86,7 @@ export default async function TiendaInicio() {
         <div className={styles.sectionHead}>
           <NumberedLabel n={1}>Cómo funciona</NumberedLabel>
           <Heading id="como-title">Seis botellas, una regla.</Heading>
-          <p className={styles.lede}>Tu kit lleva vinos de un solo grupo de botellas. Dentro del grupo, mezclas como quieras.</p>
+          <p className={styles.lede}>Tu kit lleva vinos de una sola selección. Dentro de ella, mezclas como quieras.</p>
         </div>
         <ol className={styles.steps}>
           {STEPS.map((s, i) => (
@@ -100,34 +101,24 @@ export default async function TiendaInicio() {
         </ol>
       </section>
 
-      <section className={styles.section} aria-labelledby="grupos-title">
+      <section className={styles.section} aria-labelledby="selecciones-title">
         <div className={styles.sectionHead}>
-          <NumberedLabel n={2}>Grupos de botellas</NumberedLabel>
-          <Heading id="grupos-title">Elige por dónde empezar.</Heading>
+          <NumberedLabel n={2}>{selections.length === 1 ? "La selección" : "Selecciones"}</NumberedLabel>
+          <Heading id="selecciones-title">{selections.length === 1 ? "Nuestra selección." : "Elige por dónde empezar."}</Heading>
         </div>
         <ul className={styles.groups}>
-          {groups.map((g) => (
-            <li key={g.code} className={styles.group}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- fotos ya optimizadas (scripts/build-home-images.mjs) */}
-              <img
-                src={GROUP_IMAGES[g.code].src}
-                alt={GROUP_IMAGES[g.code].alt}
-                width={1000}
-                height={625}
-                loading="lazy"
-                decoding="async"
-                className={styles.groupPhoto}
-              />
+          {selections.map((g) => (
+            <li key={g.id} className={styles.group}>
               <div className={styles.groupHead}>
                 <h3>{g.name}</h3>
                 <MonoTag>
                   {g.wineCount} {g.wineCount === 1 ? "etiqueta" : "etiquetas"}
                 </MonoTag>
               </div>
-              <p className={styles.groupDesc}>{g.description}</p>
+              {g.description && <p className={styles.groupDesc}>{g.description}</p>}
               <div className={styles.groupFoot}>
                 <div>
-                  <MonoTag>{g.fullCaseOnly ? "Caja completa de 6" : "Kit de 6"}</MonoTag>
+                  <MonoTag>Kit de 6</MonoTag>
                   <p className={styles.range}>
                     {g.kitMinCents === g.kitMaxCents ? (
                       <Price cents={g.kitMinCents} size="md" />
@@ -139,7 +130,7 @@ export default async function TiendaInicio() {
                     )}
                   </p>
                 </div>
-                <Link href={`/arma-tu-kit?grupo=${g.code}`} className={styles.groupLink}>
+                <Link href={selections.length > 1 ? `/arma-tu-kit?seleccion=${g.id}` : "/arma-tu-kit"} className={styles.groupLink}>
                   Armar con {g.name} <Icon name="arrow" size={16} />
                 </Link>
               </div>
@@ -186,7 +177,6 @@ export default async function TiendaInicio() {
               <KitCard
                 key={k.slug}
                 name={k.name}
-                group={k.group}
                 lines={k.items}
                 totalCents={k.totalCents}
                 savingsCents={k.savingsCents}

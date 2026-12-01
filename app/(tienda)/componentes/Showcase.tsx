@@ -187,26 +187,26 @@ export function Showcase() {
 
         <Section n={7} label="Progreso del kit" title="3 de 6, siempre a la vista.">
           <div className={styles.kits}>
-            <KitProgress count={0} totalCents={0} group={null} />
+            <KitProgress count={0} totalCents={0} />
             <KitProgress
               count={3}
               totalCents={92500}
-              group="azul"
-              error="El Amarone es de I Grandi Rossi y no cabe en este kit. Vacía el kit para cambiar de grupo."
+              selectionName="Selección de ejemplo"
+              error="Ese vino es de otra selección y no cabe en este kit. Vacía el kit para empezar con otra selección."
             />
-            <KitProgress count={6} totalCents={BLANCOS.totalCents} group="azul" />
+            <KitProgress count={6} totalCents={BLANCOS.totalCents} selectionName="Selección de ejemplo" />
           </div>
           <div className={styles.phone}>
             <MonoTag>Móvil · barra fija inferior</MonoTag>
-            <KitProgress count={5} totalCents={155000} group="azul" variant="bar" />
+            <KitProgress count={5} totalCents={155000} variant="bar" />
           </div>
         </Section>
 
         <Section n={8} label="Tarjeta de kit" title="Kits prearmados y renglón del carrito.">
           <div className={styles.kits}>
-            <KitCard name="Blancos frescos" group="azul" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} />
-            <KitCard name="Burbujas" group="amarillo" lines={BURBUJAS.lines} totalCents={BURBUJAS.totalCents} />
-            <KitCard name="Para la parrillada" group="azul" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} variant="cart" />
+            <KitCard name="Blancos frescos" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} />
+            <KitCard name="Burbujas" selectionName="Selección de ejemplo" lines={BURBUJAS.lines} totalCents={BURBUJAS.totalCents} />
+            <KitCard name="Para la parrillada" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} variant="cart" />
           </div>
         </Section>
 
@@ -224,7 +224,7 @@ export function Showcase() {
             <Notice title="Pagos disponibles pronto">Puedes revisar tu pedido; el cobro se activa el día de la apertura.</Notice>
             <Notice kind="ok" title="Kit agregado al carrito">6 botellas de La Selezione. Envío incluido.</Notice>
             <Notice kind="aviso" title="Cambió un precio">El Merlot ahora cuesta $310. Tu total se actualizó.</Notice>
-            <Notice kind="error" title="No pudimos validar tu kit">Revisa que tenga 6 botellas del mismo grupo.</Notice>
+            <Notice kind="error" title="No pudimos validar tu kit">Revisa que tenga 6 botellas de la misma selección.</Notice>
           </div>
         </Section>
       </main>

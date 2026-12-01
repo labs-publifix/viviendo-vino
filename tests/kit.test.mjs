@@ -6,32 +6,47 @@ import {
   KIT_SIZE,
   addBottle,
   canAdd,
-  fullCaseOptions,
-  kitGroup,
+  kitSelection,
   removeBottle,
   validateKit,
 } from "../lib/kit/rules.ts";
 
-// Catálogo real (mismos precios que el seed), en el formato que usan las reglas.
+// Catálogo real (mismos precios que el seed), en el formato que usan las reglas. Todo es de un aliado (su selección);
+// se agrega un vino de un segundo aliado para probar que no se mezclan. grupo_color ya no es regla: solo sirve aquí
+// para elegir vinos que antes no se podían juntar.
 const slugify = (t) =>
   t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const fuente = JSON.parse(readFileSync(new URL("../data/catalogo-inicial.json", import.meta.url), "utf8"));
 const wines = new Map(
   fuente.vinos.map((v) => {
     const slug = slugify(v.nombre_oficial_excel);
-    return [slug, { slug, name: v.nombre_oficial_excel, group: v.grupo_color, priceCents: v.precio_mxn * 100, available: true }];
+    return [slug, { slug, name: v.nombre_oficial_excel, selection: "aliado-1", priceCents: v.precio_mxn * 100, available: true, color: v.grupo_color }];
   }),
 );
-const of = (group) => [...wines.values()].filter((w) => w.group === group).map((w) => w.slug);
+wines.set("vino-de-otro-aliado", { slug: "vino-de-otro-aliado", name: "Vino de otro aliado", selection: "aliado-2", priceCents: 50000, available: true });
+const of = (color) => [...wines.values()].filter((w) => w.color === color).map((w) => w.slug);
 const [azul1, azul2] = of("azul");
 const [rojo1] = of("rojo");
+const [amarillo1] = of("amarillo");
+const otro = "vino-de-otro-aliado";
 
-test("la primera botella fija el grupo y las de otro grupo no caben", () => {
+test("la primera botella fija la selección (el aliado) y los vinos de otro aliado no caben", () => {
   let kit = addBottle([], azul1, wines);
-  assert.equal(kitGroup(kit, wines), "azul");
-  assert.deepEqual(canAdd(kit, rojo1, wines), { ok: false, reason: "other-group" });
+  assert.equal(kitSelection(kit, wines), "aliado-1");
+  assert.deepEqual(canAdd(kit, otro, wines), { ok: false, reason: "other-selection" });
+  kit = addBottle(kit, otro, wines);
+  assert.deepEqual(kit, [{ slug: azul1, quantity: 1 }], "agregar uno de otro aliado no cambia el kit");
+});
+
+test("dentro de un aliado se mezcla todo: los antiguos grupos ya no separan", () => {
+  let kit = addBottle([], azul1, wines);
+  assert.deepEqual(canAdd(kit, rojo1, wines), { ok: true });
   kit = addBottle(kit, rojo1, wines);
-  assert.deepEqual(kit, [{ slug: azul1, quantity: 1 }], "agregar uno de otro grupo no cambia el kit");
+  kit = addBottle(kit, amarillo1, wines);
+  assert.equal(kit.length, 3);
+  const r = validateKit([{ slug: azul1, quantity: 2 }, { slug: rojo1, quantity: 2 }, { slug: amarillo1, quantity: 2 }], wines);
+  assert.equal(r.ok, true);
+  assert.equal(r.selection, "aliado-1");
 });
 
 test("repetición libre y tope de 6", () => {
@@ -53,10 +68,10 @@ test("un vino agotado no se puede agregar", () => {
   assert.equal(r.error, "sold-out");
 });
 
-test("el servidor rechaza grupos mezclados", () => {
-  const r = validateKit([{ slug: azul1, quantity: 3 }, { slug: rojo1, quantity: 3 }], wines);
+test("el servidor rechaza un kit con vinos de dos aliados", () => {
+  const r = validateKit([{ slug: azul1, quantity: 3 }, { slug: otro, quantity: 3 }], wines);
   assert.equal(r.ok, false);
-  assert.equal(r.error, "mixed-groups");
+  assert.equal(r.error, "mixed-selections");
 });
 
 test("el servidor exige exactamente 6 botellas", () => {
@@ -89,11 +104,4 @@ test("rangos reales: kit azul más barato $1,800 y rojo más caro $8,610", () =>
   const caro = of("rojo").sort((a, b) => precio(b) - precio(a))[0];
   assert.equal(validateKit([{ slug: barato, quantity: 6 }], wines).totalCents, 180000);
   assert.equal(validateKit([{ slug: caro, quantity: 6 }], wines).totalCents, 861000);
-});
-
-test("caja completa del grupo amarillo: 6 de cada uno y 3 y 3", () => {
-  const amarillo = of("amarillo");
-  const opciones = fullCaseOptions(amarillo);
-  assert.equal(opciones.length, 3);
-  for (const o of opciones) assert.equal(validateKit(o, wines).ok, true);
 });

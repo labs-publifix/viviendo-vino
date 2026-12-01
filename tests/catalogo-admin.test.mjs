@@ -33,7 +33,7 @@ test("slugify y CLABE", () => {
   assert.equal(clabeValida("12345"), false);
 });
 
-const aliadoBase = { nombre: "In Vino Veritas", ciudad: "Córdoba", estado: "Veracruz", margen_minimo: "15", plazo_dias: "2", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
+const aliadoBase = { nombre: "In Vino Veritas", nombre_publico: "In Vino Veritas · La Selezione", descripcion_publica: "", ciudad: "Córdoba", estado: "Veracruz", margen_minimo: "15", plazo_dias: "2", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
 
 test("validarAliado", () => {
   const ok = validarAliado(aliadoBase);
@@ -41,33 +41,35 @@ test("validarAliado", () => {
   assert.equal(ok.data.margen_minimo_bps, 1500);
   assert.equal(ok.data.plazo_preparacion_dias, 2);
   assert.equal(ok.data.privados.rfc, null);
-  const bad = validarAliado({ ...aliadoBase, nombre: "", margen_minimo: "x", rfc: "ABC", clabe: "002010077777777772", contacto_email: "no" });
-  assert.deepEqual(Object.keys(bad.errors).sort(), ["clabe", "contacto_email", "margen_minimo", "nombre", "rfc"]);
+  const bad = validarAliado({ ...aliadoBase, nombre: "", nombre_publico: "x", margen_minimo: "x", rfc: "ABC", clabe: "002010077777777772", contacto_email: "no" });
+  assert.deepEqual(Object.keys(bad.errors).sort(), ["clabe", "contacto_email", "margen_minimo", "nombre", "nombre_publico", "rfc"]);
   assert.equal(validarAliado({ ...aliadoBase, rfc: "ivv-010203-ab1" }).data.privados.rfc, "IVV010203AB1");
 });
 
-const vinoBase = { nombre_oficial: "Soave DOC 2024", productor: "Levorato", categoria_slug: "blancos-rosado", grupo_id: "g1", tipo: "blanco", uva: "Garganega", region: "Véneto", denominacion: "DOC", anada: "2024", volumen_ml: "750", grado_alcohol: "12", precio: "450", precio_antes: "", precio_aliado: "300", premio: "", descripcion: "Blanco del Véneto, fresco y floral, para la mesa de todos los días.", descripcion_aliado: "" };
-const opciones = { categorias: ["blancos-rosado", "tintos"], grupos: ["g1"], margenMinimoBps: 1500 };
+const vinoBase = { nombre_oficial: "Soave DOC 2024", productor: "Levorato", categoria_slug: "blancos-rosado", tipo: "blanco", uva: "Garganega", region: "Véneto", denominacion: "DOC", anada: "2024", volumen_ml: "750", grado_alcohol: "12", precio: "450", precio_antes: "", precio_aliado: "300", premio: "", descripcion: "Blanco del Véneto, fresco y floral, para la mesa de todos los días.", descripcion_aliado: "" };
+const opciones = { categorias: ["blancos-rosado", "tintos"], margenMinimoBps: 1500 };
 
 test("validarVino", () => {
   const ok = validarVino(vinoBase, opciones);
   assert.equal(ok.ok, true);
   assert.equal(ok.data.precio_centavos, 45000);
   assert.equal(ok.data.premio, null);
-  const bad = validarVino({ ...vinoBase, precio: "0", grupo_id: "otro", tipo: "naranja", anada: "24", descripcion: "corta" }, opciones);
-  assert.deepEqual(Object.keys(bad.errors).sort(), ["anada", "descripcion", "grupo_id", "precio", "tipo"]);
+  const bad = validarVino({ ...vinoBase, precio: "0", categoria_slug: "otra", tipo: "naranja", anada: "24", descripcion: "corta" }, opciones);
+  assert.deepEqual(Object.keys(bad.errors).sort(), ["anada", "categoria_slug", "descripcion", "precio", "tipo"]);
 });
 
-test("validarKit: 6 botellas, mismo grupo, activas y del aliado", () => {
+test("validarKit: 6 botellas, activas y del aliado del kit (se mezclan libremente)", () => {
   const vinos = [
-    { id: "a", grupoId: "azul", activo: true, aliadoId: "x" },
-    { id: "b", grupoId: "azul", activo: true, aliadoId: "x" },
-    { id: "c", grupoId: "rojo", activo: true, aliadoId: "x" },
-    { id: "d", grupoId: "azul", activo: false, aliadoId: "x" },
+    { id: "a", activo: true, aliadoId: "x" },
+    { id: "b", activo: true, aliadoId: "x" },
+    { id: "c", activo: true, aliadoId: "x" },
+    { id: "d", activo: false, aliadoId: "x" },
+    { id: "e", activo: true, aliadoId: "y" },
   ];
   assert.equal(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "b", cantidad: 3 }], vinos, "x"), null);
   assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "b", cantidad: 2 }], vinos, "x"), /suma 5/);
-  assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "c", cantidad: 3 }], vinos, "x"), /mismo grupo/);
+  assert.equal(validarKit([{ productoId: "a", cantidad: 2 }, { productoId: "b", cantidad: 2 }, { productoId: "c", cantidad: 2 }], vinos, "x"), null);
+  assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "e", cantidad: 3 }], vinos, "x"), /ya no existe/, "un vino de otro aliado no entra");
   assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "d", cantidad: 3 }], vinos, "x"), /visibles/);
   assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "a", cantidad: 3 }], vinos, "x"), /una sola vez/);
   assert.match(validarKit([{ productoId: "a", cantidad: 6 }], vinos, "otro"), /ya no existe/);

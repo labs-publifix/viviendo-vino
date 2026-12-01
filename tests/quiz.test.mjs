@@ -7,7 +7,7 @@ import { assignProfile, buildKit, userProfile } from "../lib/quiz/engine.ts";
 import { base, catalogo, config, perfiles, preguntas, products, profiles, textos, vinosQuiz } from "./quiz-fixture.mjs";
 
 const cat = catalogo();
-const kitWines = (c) => new Map(c.wines.map((w) => [w.slug, { slug: w.slug, name: w.nombre, group: w.grupo, priceCents: w.priceCents, available: w.available }]));
+const kitWines = (c) => new Map(c.wines.map((w) => [w.slug, { slug: w.slug, name: w.nombre, selection: w.grupo, priceCents: w.priceCents, available: w.available }]));
 const run = (over = {}, constraints = {}, c = cat) => buildKit({ ...base, ...over }, constraints, c, config);
 const bottles = (kit) => kit.lineas.reduce((s, l) => s + l.cantidad, 0);
 const tope = (id) => preguntas.preguntas.find((p) => p.id === "presupuesto").opciones.find((o) => o.id === id).max_centavos;
@@ -79,7 +79,7 @@ test("Fresco y directo: el Sauvignon Blanc encabeza su zona y el Traminer es el 
 
 test("Burbujas siempre: la regla 3-2-1 se adapta a los dos espumosos", () => {
   const r = run(CASOS_PERFIL["burbujas-siempre"]);
-  assert.equal(r.kit.grupo, "amarillo");
+  assert.equal(r.kit.familia, "espumoso");
   assert.deepEqual(r.kit.lineas.map((l) => l.cantidad).sort(), [2, 4]);
   assert.equal(r.kit.lineas[0].slug, "prosecco-doc-spumante-brut-imperial", "el Brut seco para quien prefiere lo ácido");
   const dulce = run({ ...CASOS_PERFIL["burbujas-siempre"], limonada: "dulce", cafe: "azucar", aromas: ["frutas_rojas", "flores"] });
@@ -102,7 +102,8 @@ test("la regla 3-2-1 cambia con el reto: 0 con 'lo que sé', 1 con 'variedad', 2
 test("hasta $2,100: el kit entra en el tope", () => {
   const r = run({ ...CASOS_PERFIL["intenso-caracter"], presupuesto: "hasta-2100" });
   assertKitValido(r.kit, cat, 210000);
-  assert.equal(r.kit.grupo, "azul", "los Grandi Rossi no caben");
+  assert.equal(r.kit.familia, "tinto");
+  assert.ok(!r.kit.lineas.some((l) => l.slug.startsWith("amarone") || l.slug.startsWith("valpolicella")), "los tintos de más cuerpo no caben en $2,100");
 });
 
 test("de $2,100 a $2,800: dentro del tope", () => {
@@ -113,9 +114,9 @@ test("de $2,100 a $2,800: dentro del tope", () => {
 test("de $2,800 a $4,000: prefiere un kit dentro del rango", () => {
   const r = run({ ...CASOS_PERFIL["intenso-caracter"], presupuesto: "2800-4000" });
   assertKitValido(r.kit, cat, 400000);
-  assert.equal(r.kit.grupo, "rojo");
+  assert.equal(r.kit.familia, "tinto");
   assert.ok(r.kit.totalCentavos >= 280000);
-  assert.ok(!r.kit.lineas.some((l) => l.slug.startsWith("amarone")), "el Amarone no cabe en $4,000 con 5 botellas más");
+  // Kit por aliado: el Amarone ya puede entrar si se combina con tintos más económicos de la misma selección.
 });
 
 test("sin tope: el Amarone puede entrar", () => {
@@ -157,7 +158,7 @@ test("varios colores: el kit del perfil y el otro color como segundo kit", () =>
 test("kit prearmado: si encaja casi igual, se ofrece como atajo", () => {
   assert.equal(run(CASOS_PERFIL["fresco-directo"]).prearmado, "blancos-frescos");
   assert.equal(run(CASOS_PERFIL["suave-redondo"]).prearmado, "tintos-de-diario");
-  assert.equal(run(CASOS_PERFIL["intenso-caracter"]).prearmado, null, "su kit es de I Grandi Rossi y el atajo es de otro grupo");
+  assert.equal(run(CASOS_PERFIL["intenso-caracter"]).prearmado, null, "ningún kit prearmado encaja tan bien como su kit de tintos de más cuerpo");
 });
 
 // --- Sin coincidencia ---
@@ -208,7 +209,7 @@ test("vino repetido: se repite el mejor sin pasar de 3 botellas en grupos grande
 });
 
 test("presupuesto que solo permite un vino: 6 del mismo es válido si es el único que encaja", () => {
-  const soloRocca = { ...cat, wines: cat.wines.filter((w) => w.grupo === "verde" || w.familia !== "tinto") };
+  const soloRocca = { ...cat, wines: cat.wines.filter((w) => w.slug.endsWith("double-gold") || w.familia !== "tinto") };
   const r = run({ ...CASOS_PERFIL["suave-redondo"], presupuesto: "hasta-2100" }, {}, soloRocca);
   assert.deepEqual(r.kit.lineas.map((l) => [l.slug, l.cantidad]), [["sangiovese-puglia-igt-2024-double-gold", 6]]);
   assert.equal(r.kit.totalCentavos, 210000);
@@ -252,7 +253,7 @@ test("perfil numérico: cada respuesta mueve su eje", () => {
 
 // --- Revisión masiva: invariantes en muchas combinaciones ---
 
-test("invariantes en miles de combinaciones: 6 botellas, un grupo, tope, stock y estabilidad", () => {
+test("invariantes en miles de combinaciones: 6 botellas, una selección, tope, stock y estabilidad", () => {
   const ops = Object.fromEntries(preguntas.preguntas.map((p) => [p.id, p.opciones.map((o) => o.id)]));
   const colores = [["tinto"], ["blanco"], ["burbujas"], ["todo"], ["tinto", "blanco"], ["blanco", "burbujas"], ["tinto", "burbujas"]];
   const aromas = [[], ["frutas_rojas"], ["flores", "fruta_hueso"], ["especias_chocolate", "citricos_hierbas"]];

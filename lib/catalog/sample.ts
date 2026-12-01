@@ -1,7 +1,7 @@
 import catalog from "@/data/catalogo-inicial.json";
 import marca from "@/data/catalogo-marca.json";
 import { pesosToCents } from "@/lib/money";
-import type { BottleGroup, Category, Wine, WineType } from "./types";
+import type { Category, Wine, WineType } from "./types";
 
 // Catálogo de muestra para la página de componentes, armado de los mismos JSON que generan el seed.
 // La tienda lee de Supabase (lib/catalog/repo.ts); esto solo evita que /componentes dependa de la base.
@@ -35,7 +35,7 @@ export const SAMPLE_WINES: Wine[] = catalog.vinos.map((v) => {
     name: v.nombre_oficial_excel,
     producer: v.productor,
     category: v.categoria as Category,
-    group: v.grupo_color as BottleGroup,
+    selection: "muestra",
     type: m.tipo,
     grape: m.uva ?? null,
     region: m.region ?? null,

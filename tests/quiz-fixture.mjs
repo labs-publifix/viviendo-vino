@@ -1,5 +1,5 @@
 // Catálogo real para las pruebas del quiz: perfiles de catalog-profiles.json, datos de quiz/config/vinos.json y
-// productos con los mismos slugs, grupos y precios que el seed de Supabase (data/catalogo-inicial.json).
+// productos con los mismos slugs y precios que el seed de Supabase (data/catalogo-inicial.json).
 import { readFileSync } from "node:fs";
 import { mergeCatalog } from "../lib/quiz/merge.ts";
 
@@ -18,7 +18,7 @@ const fuente = json("../data/catalogo-inicial.json").vinos;
 export const products = fuente.map((v) => ({
   slug: slugify(v.nombre_oficial_excel),
   name: v.nombre_oficial_excel,
-  group: v.grupo_color,
+  group: "aliado-1", // todo el catálogo inicial es de un aliado (una selección)
   priceCents: v.precio_mxn * 100,
   available: true,
 }));
