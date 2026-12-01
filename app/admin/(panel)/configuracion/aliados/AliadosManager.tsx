@@ -158,7 +158,7 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
       <fieldset className={styles.group}>
         <legend>En la tienda</legend>
         <p className={styles.hint}>El cliente nunca ve el nombre de la empresa: ve este nombre, como una selección. Un kit lleva solo vinos de una selección.</p>
-        <TextField label="Nombre en la tienda" required maxLength={80} hint="Por ejemplo: “In Vino Veritas · La Selezione”." {...f("nombre_publico")} />
+        <TextField label="Nombre en la tienda" required maxLength={80} hint="Por ejemplo: “La Selezione”. Sin el nombre de la empresa." {...f("nombre_publico")} />
         <TextArea label="Presentación" optional rows={3} maxLength={600} hint={`Una o dos frases sobre la selección. Se ve en la portada junto a “${tienda}”.`} {...f("descripcion_publica")} />
       </fieldset>
 

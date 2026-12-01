@@ -89,7 +89,10 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
   const nombre = limpiar(i.nombre);
   if (nombre.length < 2 || nombre.length > 120) e.nombre = "Escribe el nombre de la empresa.";
   const alias = limpiar(i.nombre_publico);
+  const sinAcentos = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   if (alias.length < 2 || alias.length > 80) e.nombre_publico = "Escribe el nombre con el que se verá en la tienda (de 2 a 80 caracteres).";
+  // El nombre real de la empresa nunca se publica: el alias no puede contenerlo.
+  else if (nombre.length >= 2 && sinAcentos(alias).includes(sinAcentos(nombre))) e.nombre_publico = "El nombre en la tienda no puede incluir el nombre de la empresa.";
   const presentacion = String(i.descripcion_publica ?? "").trim();
   if (presentacion.length > 600) e.descripcion_publica = "Usa máximo 600 caracteres.";
   const margen = comisionABps(i.margen_minimo);

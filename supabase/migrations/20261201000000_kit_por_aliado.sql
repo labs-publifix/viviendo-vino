@@ -14,9 +14,10 @@ alter table public.aliados drop constraint if exists aliados_descripcion_publica
 alter table public.aliados add constraint aliados_descripcion_publica_check
   check (descripcion_publica is null or char_length(descripcion_publica) <= 600);
 
--- Alias del aliado actual (el ejemplo que dio Rafa). Se cambia desde el panel: Configuración › Aliados.
-update public.aliados set nombre_publico = 'In Vino Veritas · La Selezione'
-where slug = 'aliado-cordoba' and nombre_publico is null;
+-- Alias del aliado actual (decisión de Rafa, 1 dic 2026): "La Selezione", sin el nombre real de la empresa.
+-- Se cambia desde el panel: Configuración › Aliados.
+update public.aliados set nombre_publico = 'La Selezione'
+where slug = 'aliado-cordoba' and (nombre_publico is null or nombre_publico = 'In Vino Veritas · La Selezione');
 
 -- 2. La tienda (llave publicable) deja de poder leer el nombre real del aliado: solo su alias y presentación.
 revoke select on public.aliados from anon, authenticated;
