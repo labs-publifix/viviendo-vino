@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Checklist de pruebas · Viviendo Vino</title>
+<style>
+:root { --negro:#0a0206; --hueso:#f3ece4; --vino:#9a2030; --carmin:#cf2c4b; --ciruela:#641f53; --orquidea:#d2a5c8; --ambar:#d98a4b; --gris:#5c5454; --gris-claro:#8a8080; --linea:#e8dfd5; --papel:#fbf8f4; }
+@font-face { font-family: Inter; font-weight: 400; src: url(file:///home/user/viviendo-vino/node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 600; src: url(file:///home/user/viviendo-vino/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 800; src: url(file:///home/user/viviendo-vino/node_modules/@fontsource/inter/files/inter-latin-800-normal.woff2); }
+@font-face { font-family: Inter; font-weight: 900; src: url(file:///home/user/viviendo-vino/node_modules/@fontsource/inter/files/inter-latin-900-normal.woff2); }
+@font-face { font-family: Mono; font-weight: 500; src: url(file:///home/user/viviendo-vino/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff2); }
+@page { size: Letter; margin: 0; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: Inter, sans-serif; color: var(--negro); background: #fff; }
+.page { width: 8.5in; height: 11in; overflow: hidden; display: flex; flex-direction: column; }
+header { background: radial-gradient(ellipse 60% 120% at 100% 0%, rgb(154 32 48 / .55), transparent 70%), var(--negro); color: var(--hueso); padding: .3in .45in .24in; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; }
+header img { width: 1.35in; display: block; margin-bottom: 10px; }
+header h1 { margin: 0; font-size: 19pt; font-weight: 900; letter-spacing: -.02em; line-height: 1.05; }
+header h1 em { font-style: normal; color: var(--carmin); }
+header p { margin: 5px 0 0; font-size: 8pt; color: rgb(243 236 228 / .78); max-width: 4.6in; line-height: 1.4; }
+.meta { font-family: Mono; font-size: 6.6pt; letter-spacing: .1em; text-transform: uppercase; color: rgb(243 236 228 / .6); text-align: right; line-height: 1.7; white-space: nowrap; }
+.meta b { color: var(--hueso); font-weight: 500; }
+main { flex: 1; padding: .18in .45in 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; align-content: start; }
+section { min-width: 0; }
+.col-full { grid-column: 1 / -1; }
+.eti { font-family: Mono; font-size: 6.6pt; letter-spacing: .14em; text-transform: uppercase; color: var(--vino); margin: 0 0 2px; }
+h2 { margin: 0 0 5px; font-size: 11pt; font-weight: 900; letter-spacing: -.01em; display: flex; align-items: baseline; gap: 7px; }
+h2 small { font-family: Mono; font-size: 6.4pt; font-weight: 500; letter-spacing: .08em; color: var(--gris-claro); text-transform: uppercase; }
+ul.check { list-style: none; margin: 0; padding: 0; }
+ul.check li { display: grid; grid-template-columns: 10px 1fr; gap: 6px; font-size: 7.25pt; line-height: 1.32; color: var(--gris); padding: 2.4px 0; border-bottom: 1px solid var(--linea); break-inside: avoid; }
+ul.check li::before { content: ""; width: 9px; height: 9px; border: 1.2px solid var(--vino); border-radius: 2px; margin-top: 1px; }
+ul.check li b { color: var(--negro); font-weight: 600; }
+.tag { display: inline-block; font-family: Mono; font-size: 5.6pt; letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 0 5px; margin-left: 3px; vertical-align: 1px; }
+.t-nuevo { background: var(--vino); color: #fff; }
+.t-mp { background: #f4d9de; color: var(--vino); }
+.t-pend { background: var(--ambar); color: var(--negro); }
+.textos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.caja { background: var(--papel); border: 1px solid var(--linea); border-radius: 10px; padding: 7px 10px 6px; }
+.antes { margin: 0 0 6px; font-size: 7.1pt; color: var(--gris); line-height: 1.38; }
+.antes b { color: var(--negro); }
+.leyenda { display: flex; gap: 12px; align-items: center; font-size: 6.6pt; color: var(--gris); margin: 0 0 6px; }
+footer { padding: 6px .45in .2in; display: flex; justify-content: space-between; font-family: Mono; font-size: 6.2pt; letter-spacing: .1em; text-transform: uppercase; color: var(--gris-claro); }
+footer span:first-child { border-top: 3px solid var(--vino); padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <img src="file:///home/user/viviendo-vino/public/brand/logo-fondo-oscuro.svg" alt="Viviendo Vino">
+      <h1>Checklist de pruebas · <em>kit por aliado</em></h1>
+      <p>Todo lo que se actualizó el 1 de diciembre: kits por selección (aliado), carrito con varios aliados, alta y bajas de aliados desde el panel y la nueva narrativa. Pruébalo en <b>dev</b> y marca cada casilla. Nada pasa a producción sin el “sí, publica”.</p>
+    </div>
+    <div class="meta">Revisión · <b>1 dic 2026</b><br>Entorno · <b>dev</b><br>Para · <b>Rafa y equipo</b></div>
+  </header>
+
+  <main>
+    <p class="leyenda col-full"><span><span class="tag t-nuevo">Nuevo</span> función nueva</span><span><span class="tag t-mp">Mercado Pago</span> requiere un pago con tarjeta real o de prueba de MP</span><span><span class="tag t-pend">2º aliado</span> requiere un segundo aliado publicado (puede ser de prueba)</span></p>
+
+    <section>
+      <p class="eti">Perspectiva del cliente · tienda</p>
+      <h2>Comprar <small>13 pruebas</small></h2>
+      <ul class="check">
+        <li><span><b>Portada:</b> la sección 02 dice “Nuestra selección” con <b>La Selezione</b> y su rango de precio. Ya no aparecen los 4 grupos.</span></li>
+        <li><span><b>Mezcla libre:</b> en el armador, un kit con tinto + blanco + espumoso (p. ej. 2 Amarone, 2 Prosecco, 2 Soave) se agrega al carrito. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Filtros del armador</b> por tipo: Todos, Blancos y rosados, Tintos, Espumosos.</span></li>
+        <li><span><b>Ficha de un vino:</b> “Caben en el mismo kit” muestra 4 vinos y “Agregar a mi kit” funciona.</span></li>
+        <li><span><b>Kit prearmado:</b> “Agregar este kit” lo manda al carrito y “Personalizar” lo abre en el armador.</span></li>
+        <li><span><b>Quiz IA:</b> completar, cargar la caja al armador y llevarla al carrito.</span></li>
+        <li><span><b>Carrito con 2 o más kits:</b> editar, duplicar y quitar; el total cuadra.</span></li>
+        <li><span><b>Checkout:</b> datos, código de descuento y pago; ver folio y el correo de confirmación. <span class="tag t-mp">Mercado Pago</span></span></li>
+        <li><span><b>Dos selecciones:</b> un kit de cada una → carrito y checkout avisan “llega en 2 cajas”; un solo cobro, dos folios y <b>un</b> correo con el resumen. <span class="tag t-pend">2º aliado</span></span></li>
+        <li><span><b>No mezclar aliados:</b> con un kit empezado, un vino de otra selección aparece atenuado: “No cabe en este kit”. <span class="tag t-pend">2º aliado</span></span></li>
+        <li><span><b>Preguntas frecuentes:</b> “¿Cómo armo mi kit?” y “¿Puedo mezclar vinos de distintas selecciones?”.</span></li>
+        <li><span><b>Compartir</b> la portada, /vinos y /arma-tu-kit en WhatsApp: la tarjeta ya no dice “vino italiano”.</span></li>
+        <li><span><b>En el celular:</b> armador (barra inferior), carrito y checkout cómodos de usar.</span></li>
+      </ul>
+    </section>
+
+    <section>
+      <p class="eti">Perspectiva del administrador · panel</p>
+      <h2>Operar <small>16 pruebas</small></h2>
+      <ul class="check">
+        <li><span><b>Aliados:</b> “Editar” → <b>Nombre en la tienda</b> y <b>Presentación</b>; el cambio se ve en la portada.</span></li>
+        <li><span>Un nombre en la tienda que incluya el nombre real de la empresa se <b>rechaza</b>.</span></li>
+        <li><span><b>Agregar aliado</b> de prueba: nace “No se ve en la tienda” y muestra la lista de pendientes. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Agregar vino</b> a ese aliado (ya sin grupo): precio acordado, precio público, foto y <b>perfil de sabor</b>. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span>Con 6 o más botellas en existencias, <b>“Publicar en la tienda”</b> se habilita; la selección aparece en la portada y el armador.</span></li>
+        <li><span><b>Kits prearmados:</b> crear uno de 6 con tipos mezclados de un solo aliado.</span></li>
+        <li><span><b>Compra de 2 aliados:</b> se crean dos pedidos con “Se pagó junto con…”; cada aliado ve solo el suyo y recibe solo su aviso. <span class="tag t-pend">2º aliado</span></span></li>
+        <li><span><b>Equipo:</b> invitar a alguien del aliado de prueba; al entrar ve solo sus vinos y sus pedidos.</span></li>
+        <li><span><b>Códigos:</b> uno usado en una compra de 2 aliados cuenta <b>1 uso</b> y el descuento se reparte. <span class="tag t-pend">2º aliado</span></span></li>
+        <li><span><b>Suspender</b> un aliado → sale de la tienda; <b>Reactivar</b> → regresa. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Dar de baja:</b> se bloquea si hay pedidos sin entregar; sin ellos, oculta sus vinos y le quita el panel a su gente. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Eliminar aliado</b> sin historial: hay que escribir su nombre para confirmar. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Eliminar vino</b> nunca vendido; uno con ventas debe sugerir “ocultar”. <span class="tag t-nuevo">Nuevo</span></span></li>
+        <li><span><b>Cancelar</b> 1 pedido de una compra de 2 aliados pagada con tarjeta: reembolso <b>solo</b> de ese pedido (revisar en MP). <span class="tag t-mp">Mercado Pago</span> <span class="tag t-pend">2º aliado</span></span></li>
+        <li><span><b>Finanzas</b> por aliado: lo vendido, lo del aliado y el margen cuadran.</span></li>
+        <li><span><b>Auditoría</b> registra altas, ediciones, bajas y eliminaciones.</span></li>
+      </ul>
+    </section>
+
+    <section class="col-full">
+      <p class="eti">Textos para revisar y aprobar</p>
+      <h2>Narrativa “selecciones de distintas regiones” <small>marca lo aprobado o anota el cambio</small></h2>
+      <p class="antes"><b>Antes:</b> “vino italiano” y “6 botellas del mismo grupo”. <b>Ahora:</b> “vinos de distintas regiones, reunidos en selecciones; dentro de cada una mezclas como quieras”. Los datos reales de cada vino (p. ej. “un blanco del sur de Italia”) no cambiaron.</p>
+      <div class="textos">
+        <div class="caja">
+          <ul class="check">
+            <li><span><b>Alias</b> “La Selezione” y su <b>Presentación</b> (hoy está vacía: falta redactarla) · Panel › Aliados.</span></li>
+            <li><span><b>Portada:</b> “Nuestra selección”, los 3 pasos de “Cómo funciona”, la introducción del catálogo y “19 vinos para elegir”.</span></li>
+            <li><span><b>Armador:</b> la introducción y los avisos (“es de otra selección… vacía el kit para empezar con otra selección”).</span></li>
+            <li><span><b>/vinos:</b> la introducción, “Blancos y rosados” y las 3 introducciones de categoría (“Combínalos con cualquier otro vino de su selección”).</span></li>
+            <li><span><b>Ficha de vino:</b> “Seis de este vino: $X, o mézclalo con N etiquetas más” y “Caben en el mismo kit”.</span></li>
+            <li><span><b>Carrito y checkout:</b> “Tu compra llega en N cajas…” y la pantalla final con varios folios.</span></li>
+          </ul>
+        </div>
+        <div class="caja">
+          <ul class="check">
+            <li><span><b>Correos:</b> confirmación de una compra con varias selecciones (“Recibimos tu compra…”) y el aviso al equipo.</span></li>
+            <li><span><b>Preguntas frecuentes:</b> las 2 respuestas nuevas (ya aprobadas; revisar cómo quedaron publicadas).</span></li>
+            <li><span><b>Blog:</b> “Tu primera caja de vino” (¿Qué es una selección?) y “Cómo saber qué tipo de vino te gusta”.</span></li>
+            <li><span><b>Google y redes:</b> títulos y descripciones de portada, /vinos, armador y quiz; imágenes al compartir; pie de página.</span></li>
+            <li><span><b>Marquesina:</b> “Selecciones de vino de distintas regiones” (se edita en Panel › Marquesina y anuncios).</span></li>
+            <li><span><b>Términos y condiciones §5 y §8:</b> todavía hablan de “grupos”. <span class="tag t-pend">Ustedes redactan</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>Viviendo Vino · Checklist de pruebas</span><span>LABS by Publifix · 1 dic 2026</span></footer>
+</div>
+</body>
+</html>
