@@ -91,6 +91,8 @@
 .menuBtn:hover { background: rgb(10 2 6 / 0.06); }
 /* Wine Scan: botón secundario con texto donde cabe; si no, solo la cámara (44 px), siempre a la vista. */
 .scan { gap: 8px; white-space: nowrap; }
+/* Inter deja más aire arriba de las letras que abajo: sin esto la cámara se ve más alta que el texto. */
+.scan svg { flex: none; transform: translateY(2px); }
 .scanIcon { display: none; color: var(--vv-vino); }
 @media (min-width: 901px) { .soloMovil { display: none; } }
 @media (max-width: 1180px) {

@@ -9,6 +9,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+.link > svg:first-child { flex: none; transform: translateY(1px); }
 .link > svg:last-child { flex: none; transition: transform var(--vv-dur) var(--vv-ease); }
 .link:hover > svg:last-child { transform: translateX(3px); }
 .light { color: var(--vv-vino); }
