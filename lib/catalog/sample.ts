@@ -36,6 +36,7 @@ export const SAMPLE_WINES: Wine[] = catalog.vinos.map((v) => {
     producer: v.productor,
     category: v.categoria as Category,
     selection: "muestra",
+    selectionName: "Selección de muestra",
     type: m.tipo,
     grape: m.uva ?? null,
     region: m.region ?? null,

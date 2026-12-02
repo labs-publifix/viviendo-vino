@@ -177,6 +177,7 @@ export default async function TiendaInicio() {
               <KitCard
                 key={k.slug}
                 name={k.name}
+                selectionName={selections.find((g) => g.id === k.selection)?.name}
                 lines={k.items}
                 totalCents={k.totalCents}
                 savingsCents={k.savingsCents}

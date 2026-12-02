@@ -76,7 +76,7 @@ export async function getCatalogoPanel(user: AdminUser) {
     .select("id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, existencias, activo, orden")
     .order("orden");
   let qk = db.from("kits_prearmados").select("id, aliado_id, slug, nombre, descripcion, activo, orden, imagen_url").order("orden");
-  let qa = db.from("aliados").select("id, nombre, activo").order("nombre");
+  let qa = db.from("aliados").select("id, nombre, nombre_publico, activo").order("nombre");
   if (soloSuyos) {
     qp = qp.eq("aliado_id", user.aliadoId!);
     qk = qk.eq("aliado_id", user.aliadoId!);
@@ -100,7 +100,10 @@ export async function getCatalogoPanel(user: AdminUser) {
   const items = check(i, "las botellas de los kits");
   const aliados = check(a, "los aliados");
 
-  const aliadoNombre = new Map(aliados.map((x) => [x.id as string, x.nombre as string]));
+  // En el panel se ve el nombre real y, al lado, el alias con el que se presenta en la tienda.
+  const etiqueta = (x: { nombre: string; nombre_publico?: string | null; activo: boolean }) =>
+    `${x.nombre}${x.nombre_publico ? ` · ${x.nombre_publico}` : ""}${x.activo ? "" : " (no se ve en la tienda)"}`;
+  const aliadoNombre = new Map(aliados.map((x) => [x.id as string, etiqueta(x as { nombre: string; nombre_publico?: string | null; activo: boolean })]));
   const catNombre = new Map(categorias.map((x) => [x.slug as string, x.nombre as string]));
   const kitNombre = new Map(kitsRows.map((x) => [x.id as string, x.nombre as string]));
   const kitsDe = new Map<string, string[]>();
@@ -153,7 +156,7 @@ export async function getCatalogoPanel(user: AdminUser) {
       imagen: (x.imagen_url as string | null) ?? KIT_IMAGES[x.slug as string] ?? null,
       items: items.filter((it) => it.kit_id === x.id).map((it) => ({ productoId: it.producto_id, cantidad: it.cantidad })),
     })) as KitPanel[],
-    aliados: aliados.map((x) => ({ id: x.id as string, nombre: x.nombre as string, margenMinimoBps: soloSuyos ? null : (margenDe.get(x.id as string) ?? MARGEN_MINIMO_BPS) })),
+    aliados: aliados.map((x) => ({ id: x.id as string, nombre: aliadoNombre.get(x.id as string) ?? (x.nombre as string), margenMinimoBps: soloSuyos ? null : (margenDe.get(x.id as string) ?? MARGEN_MINIMO_BPS) })),
   };
 }
 

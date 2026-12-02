@@ -60,7 +60,7 @@ export default async function Page({
           </h1>
           <p className={s.sub}>
             {fechaCdmx(p.creado)}
-            {user.rol !== "aliado" && p.aliado ? ` · ${p.aliado}` : ""}
+            {user.rol !== "aliado" && p.aliado ? ` · Aliado: ${p.aliado}` : ""}
           </p>
           {p.compra.length > 0 && (
             <p className={s.sub}>
@@ -69,6 +69,7 @@ export default async function Page({
                 <span key={h.id}>
                   {i > 0 && (i === p.compra.length - 1 ? " y " : ", ")}
                   <Link href={`/admin/pedidos/${h.id}`}>{h.folio}</Link>
+                  {h.aliado ? ` (${h.aliado})` : ""}
                 </span>
               ))}{" "}
               (un solo cobro, una caja por aliado).

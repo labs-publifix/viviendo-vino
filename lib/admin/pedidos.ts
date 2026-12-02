@@ -231,7 +231,10 @@ export type PedidoFila = {
   estado: EstadoPedido;
   prueba: boolean;
   aliadoId: string;
+  /** Nombre real del aliado y, al lado, el alias con el que se vende en la tienda. */
   aliado: string;
+  /** Pedidos de su compra (1 = compra de un solo aliado). */
+  compraPedidos: number;
   cliente: string;
   email: string;
   ciudad: string;
@@ -265,6 +268,12 @@ async function primeroDeCompra(conRegalo: Set<string>, pedidos: { id: string; co
   }));
 }
 
+/** "In Vino Veritas · La Selezione": nombre real (solo el panel lo ve) y alias de la tienda. */
+function etiquetaAliado(a: { nombre?: unknown; nombre_publico?: unknown }): string {
+  const alias = String(a.nombre_publico ?? "").trim();
+  return `${String(a.nombre ?? "")}${alias ? ` · ${alias}` : ""}`;
+}
+
 export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
   if (user.rol === "aliado" && !user.aliadoId) return [];
   const db = supabaseAdmin();
@@ -274,10 +283,12 @@ export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
     .order("created_at", { ascending: false })
     .limit(MAX_LISTA);
   if (user.rol === "aliado") q = q.eq("aliado_id", user.aliadoId!);
-  const [rows, aliados] = await Promise.all([q, db.from("aliados").select("id, nombre")]);
-  const nombres = new Map(check(aliados, "los aliados").map((a) => [a.id as string, a.nombre as string]));
+  const [rows, aliados] = await Promise.all([q, db.from("aliados").select("id, nombre, nombre_publico")]);
+  const nombres = new Map(check(aliados, "los aliados").map((a) => [a.id as string, etiquetaAliado(a)]));
   const correo = veCorreoCliente(user.rol);
   const lista = check(rows, "los pedidos");
+  const porCompra = new Map<string, number>();
+  for (const p of lista) porCompra.set(p.compra_id, (porCompra.get(p.compra_id) ?? 0) + 1);
   const conRegalo = await primeroDeCompra(await pedidosConDescorchador(lista.map((p) => ({ id: p.id, email: p.cliente_email, pagadoAt: p.pagado_at }))).catch(() => new Set<string>()), lista);
   return lista.map((p) => ({
     id: p.id,
@@ -287,6 +298,7 @@ export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
     prueba: p.prueba,
     aliadoId: p.aliado_id,
     aliado: nombres.get(p.aliado_id) ?? "",
+    compraPedidos: porCompra.get(p.compra_id) ?? 1,
     cliente: p.cliente_nombre,
     email: correo ? p.cliente_email : "",
     ciudad: [p.ciudad, p.estado_mx].filter(Boolean).join(", "),
@@ -311,13 +323,14 @@ export async function getPedido(user: AdminUser, id: string) {
     db.from("pedido_kits").select("id, posicion, grupo, total_centavos").eq("pedido_id", id).order("posicion"),
     db.from("pedido_eventos").select("id, created_at, tipo, estado, detalle, usuario_nombre").eq("pedido_id", id).order("created_at"),
     db.from("pagos").select("id, created_at, proveedor, referencia, estado, monto_centavos, comision_proveedor_centavos").eq("pedido_id", id).order("created_at"),
-    db.from("aliados").select("nombre").eq("id", p.aliado_id).maybeSingle(),
+    db.from("aliados").select("nombre, nombre_publico").eq("id", p.aliado_id).maybeSingle(),
     db.from("correos_enviados").select("id, created_at, tipo, para, destinatario, estado, reenvio").eq("pedido_id", id).order("created_at"),
   ]);
   // Los demás pedidos de su compra (otros aliados, mismo cobro). El aliado no los ve: son de otros aliados.
   const hermanos = p.compra_id
-    ? check(await db.from("pedidos").select("id, folio, created_at, compra_id").eq("compra_id", p.compra_id).order("created_at").order("folio"), "la compra del pedido")
+    ? check(await db.from("pedidos").select("id, folio, created_at, compra_id, aliado_id").eq("compra_id", p.compra_id).order("created_at").order("folio"), "la compra del pedido")
     : [];
+  const aliadosCompra = hermanos.length > 1 ? check(await db.from("aliados").select("id, nombre, nombre_publico").in("id", [...new Set(hermanos.map((h) => h.aliado_id as string))]), "los aliados de la compra") : [];
   const kits = check(kitsR, "los kits del pedido");
   // Si la tabla de correos aún no existe (falta su SQL), el pedido se ve igual, solo sin correos.
   if (correosR.error) console.error("admin/pedidos: no se pudieron leer los correos", correosR.error.code);
@@ -336,7 +349,7 @@ export async function getPedido(user: AdminUser, id: string) {
     estado: p.estado as EstadoPedido,
     prueba: p.prueba as boolean,
     aliadoId: p.aliado_id as string,
-    aliado: (aliadoR.data?.nombre as string | undefined) ?? "",
+    aliado: aliadoR.data ? etiquetaAliado(aliadoR.data) : "",
     cliente: {
       nombre: p.cliente_nombre as string,
       email: veCorreoCliente(user.rol) ? (p.cliente_email as string) : null,
@@ -358,7 +371,15 @@ export async function getPedido(user: AdminUser, id: string) {
     descorchador:
       (hermanos.length <= 1 || hermanos[0].id === p.id) &&
       (await pedidosConDescorchador([{ id: p.id as string, email: p.cliente_email as string, pagadoAt: (p.pagado_at as string | null) ?? null }]).catch(() => new Set<string>())).has(p.id as string),
-    compra: user.rol === "aliado" ? [] : hermanos.filter((h) => h.id !== p.id).map((h) => ({ id: h.id as string, folio: h.folio as string })),
+    compra:
+      user.rol === "aliado"
+        ? []
+        : hermanos
+            .filter((h) => h.id !== p.id)
+            .map((h) => {
+              const a = aliadosCompra.find((x) => x.id === h.aliado_id);
+              return { id: h.id as string, folio: h.folio as string, aliado: a ? etiquetaAliado(a) : "" };
+            }),
     fechas: { pagado: p.pagado_at as string | null, enviado: p.enviado_at as string | null, entregado: p.entregado_at as string | null, cancelado: p.cancelado_at as string | null },
     motivoCancelacion: (p.motivo_cancelacion as string | null) ?? "",
     kits: kits.map((k) => ({

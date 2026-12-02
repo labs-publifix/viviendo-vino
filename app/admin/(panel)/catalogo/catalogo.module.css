@@ -198,3 +198,9 @@ p.kitItems { display: block; color: var(--fg); }
 .checks { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
 .checks legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; }
 .checksGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 4px 16px; }
+
+/* Aliado de un vino: visible siempre en el panel (nombre real · alias de la tienda). */
+.fijo { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.fijo span { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.fijo small { color: var(--muted); font-size: 12px; line-height: 1.4; }
+.aliado { color: var(--vv-vino); font-weight: 600; }

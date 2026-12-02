@@ -273,7 +273,7 @@ export function Armador({ wines, selections, presets }: { wines: Wine[]; selecti
     count,
     totalCents: total,
     savingsCents: savings,
-    selectionName: multi && selection ? selectionName(selection) : null,
+    selectionName: selection ? selectionName(selection) : null,
     error,
     loading: saving,
     completeLabel: editing ? "Guardar cambios" : "Agregar kit al carrito",

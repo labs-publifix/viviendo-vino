@@ -28,14 +28,15 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
   const pedidos = todos.filter((p) => (p.estado === "vencido") === verVencidos);
   const cuenta = (etapa: string) => pedidos.filter((p) => ETAPA[p.estado] === etapa).length;
   const n = (v: number) => v.toLocaleString("es-MX");
-  const variosAliados = user.rol !== "aliado" && new Set(pedidos.map((p) => p.aliadoId)).size > 1;
+  // Admin y atención ven siempre de qué aliado es cada pedido (cada aliado prepara y envía lo suyo).
+  const verAliado = user.rol !== "aliado";
 
   const columns: Column[] = [
     { key: "folio", label: "Pedido", kind: "link", primary: true },
     { key: "fecha", label: "Fecha", kind: "fecha" },
     { key: "cliente", label: "Cliente" },
     { key: "ciudad", label: "Destino" },
-    ...(variosAliados ? [{ key: "aliado", label: "Aliado" }] : []),
+    ...(verAliado ? [{ key: "aliado", label: "Aliado" }] : []),
     { key: "kits", label: "Kits", kind: "num" as const },
     { key: "total", label: user.rol === "aliado" ? "Para ti" : "Total", kind: "num" as const },
     { key: "estadoLabel", label: "Estado", kind: "estado" as const },
@@ -68,7 +69,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
         columns={columns}
         rows={pedidos.map((p) => ({
           id: p.id,
-          folio: `${p.folio}${p.prueba ? " · prueba" : ""}${p.descorchador ? " · descorchador" : ""}`,
+          folio: `${p.folio}${p.prueba ? " · prueba" : ""}${p.descorchador ? " · descorchador" : ""}${verAliado && p.compraPedidos > 1 ? ` · compra de ${p.compraPedidos} aliados` : ""}`,
           folioHref: `/admin/pedidos/${p.id}`,
           fecha: fechaCdmx(p.creado),
           cliente: p.cliente,
@@ -81,8 +82,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
           tono: p.pagoEnRevision ? "aviso" : ESTADO_TONO[p.estado],
           etapa: ETAPA[p.estado],
         }))}
-        searchKeys={["folio", "cliente", "email", "ciudad"]}
-        searchLabel={user.rol === "aliado" ? "Buscar pedido, nombre o ciudad" : "Buscar pedido, nombre o correo"}
+        searchKeys={verAliado ? ["folio", "cliente", "email", "ciudad", "aliado"] : ["folio", "cliente", "email", "ciudad"]}
+        searchLabel={user.rol === "aliado" ? "Buscar pedido, nombre o ciudad" : "Buscar pedido, cliente, correo o aliado"}
         filter={{
           key: "etapa",
           label: "Etapa del pedido",

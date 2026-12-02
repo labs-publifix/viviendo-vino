@@ -13,6 +13,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/catalogo/
     <VinosList
       editable={user.rol === "admin"}
       inventario={user.rol !== "atencion"}
+      verAliado={user.rol !== "aliado"}
       filtroInicial={typeof estado === "string" ? estado : ""}
       vinos={vinos.map((v) => ({ id: v.id, nombre: v.nombre, productor: v.productor, anada: v.anada, aliadoId: v.aliadoId, aliado: v.aliado, precioCentavos: v.precioCentavos, precioAntesCentavos: v.precioAntesCentavos, precioAliadoCentavos: v.precioAliadoCentavos, imagen: v.imagen, existencias: v.existencias, apartadas: v.apartadas, activo: v.activo, tipo: v.tipo }))}
       aliados={aliados}

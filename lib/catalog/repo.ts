@@ -105,6 +105,7 @@ export async function getCatalog(): Promise<Catalog> {
   // RLS: solo aliados activos. Un vino de un aliado en pausa no se muestra.
   const aliadoRows = must(aliados, "aliados") as { id: string; nombre_publico?: string | null; descripcion_publica?: string | null }[];
   const aliadoIds = new Set(aliadoRows.map((a) => a.id));
+  const aliasDe = new Map(aliadoRows.map((a) => [a.id, a.nombre_publico?.trim() || SELECCION_SIN_ALIAS]));
 
   const productRows = must(productos, "productos");
   const wines: Wine[] = productRows
@@ -116,6 +117,7 @@ export async function getCatalog(): Promise<Catalog> {
       producer: p.productor as string,
       category: p.categoria_slug as Category,
       selection: p.aliado_id as string,
+      selectionName: aliasDe.get(p.aliado_id as string) ?? SELECCION_SIN_ALIAS,
       type: p.tipo as Wine["type"],
       grape: (p.uva as string | null) ?? null,
       region: (p.region as string | null) ?? null,

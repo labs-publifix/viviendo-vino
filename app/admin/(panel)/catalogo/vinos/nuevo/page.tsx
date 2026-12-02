@@ -11,7 +11,8 @@ export default async function Page() {
   const { categorias, aliados } = await getCatalogoPanel(user);
   return (
     <VinoForm
-      vino={{ aliadoId: aliados[0]?.id ?? "", nombre_oficial: "", productor: "", categoria_slug: "", tipo: "", uva: "", region: "", denominacion: "", anada: "", volumen_ml: "750", grado_alcohol: "", precioCentavos: null, precioAntesCentavos: null, precioAliadoCentavos: null, premio: "", descripcion: "", descripcion_aliado: "", imagen: null, activo: true, kits: [], perfil: PERFIL_VACIO }}
+      // Con varios aliados no se elige uno por defecto: hay que decidir a quién pertenece el vino.
+      vino={{ aliadoId: aliados.length === 1 ? aliados[0].id : "", nombre_oficial: "", productor: "", categoria_slug: "", tipo: "", uva: "", region: "", denominacion: "", anada: "", volumen_ml: "750", grado_alcohol: "", precioCentavos: null, precioAntesCentavos: null, precioAliadoCentavos: null, premio: "", descripcion: "", descripcion_aliado: "", imagen: null, activo: true, kits: [], perfil: PERFIL_VACIO }}
       categorias={categorias}
       aliados={aliados}
     />

@@ -44,6 +44,7 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
           <h2 className={styles.formTitle}>{w.nombre}</h2>
           <p className={styles.hint}>
             {w.productor}
+            {user.rol !== "aliado" ? ` · Aliado: ${w.aliado}` : ""}
           </p>
         </div>
         <div className={styles.fichaGrid}>

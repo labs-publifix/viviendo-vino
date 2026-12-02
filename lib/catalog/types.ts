@@ -14,6 +14,8 @@ export type Wine = {
   category: Category;
   /** Selección (aliado) a la que pertenece: un kit solo lleva vinos de una misma selección. Es el id del aliado. */
   selection: string;
+  /** Alias de su selección (aliados.nombre_publico). El nombre real del aliado nunca llega a la tienda. */
+  selectionName: string;
   type: WineType;
   grape: string | null;
   region: string | null;

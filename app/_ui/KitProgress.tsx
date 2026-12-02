@@ -25,7 +25,7 @@ export function KitProgress({
   totalCents: number;
   /** "Ahorras $X" junto al total si alguna botella tiene precio antes. */
   savingsCents?: number;
-  /** Alias de la selección del kit (solo cuando la tienda tiene más de una). */
+  /** Alias de la selección del kit (la fija la primera botella). */
   selectionName?: string | null;
   error?: string | null;
   loading?: boolean;

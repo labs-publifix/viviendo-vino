@@ -62,8 +62,6 @@ export default function Page({ params }: { params: Promise<{ slug: string }> }) 
 
 async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
   const { catalog, wine } = await load(params);
-  const multi = catalog.selections.length > 1;
-  const selection = catalog.selections.find((g) => g.id === wine.selection);
   // Los que caben en su kit: de su misma selección. Primero los de su mismo tipo; se muestran 4.
   const sameSelection = catalog.wines.filter((w) => w.selection === wine.selection && w.slug !== wine.slug);
   const related = [...sameSelection.filter((w) => w.category === wine.category), ...sameSelection.filter((w) => w.category !== wine.category)].slice(0, 4);
@@ -77,6 +75,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
     { label: "Denominación", value: wine.appellation },
     { label: "Añada", value: wine.vintage ? String(wine.vintage) : null },
     { label: "Productor", value: wine.producer },
+    { label: "Selección", value: wine.selectionName },
     { label: "Botella", value: `${wine.volumeMl} ml` },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
 
@@ -143,7 +142,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
 
         <div className={styles.info}>
           <MonoTag>
-            {wine.producer} · {TYPE_LABELS[wine.type]}
+            {wine.producer} · {TYPE_LABELS[wine.type]} · Selección {wine.selectionName}
           </MonoTag>
           <h1 className={styles.title}>{wine.name}</h1>
           {wine.award && (
@@ -159,14 +158,10 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
               <span className={styles.per}>por botella</span>
             </div>
             <p className={styles.compat}>
-              {multi && selection && (
-                <>
-                  Es de <strong>{selection.name}</strong>.{" "}
-                </>
-              )}
+              Es de la selección <strong>{wine.selectionName}</strong>.{" "}
               Seis de este vino: {formatMXN(kitPrice)}
               {sameSelection.length > 0
-                ? `, o mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"}${multi ? " de su selección" : ""}.`
+                ? `, o mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"} de su selección.`
                 : "."}
             </p>
             {wine.available ? (
@@ -199,7 +194,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
 
       {related.length > 0 && (
         <section className={styles.related} aria-labelledby="mismo-kit">
-          <NumberedLabel>{multi && selection ? selection.name : "Para tu kit"}</NumberedLabel>
+          <NumberedLabel>{wine.selectionName}</NumberedLabel>
           <h2 id="mismo-kit" className={styles.relatedTitle}>
             Caben en el mismo kit.
           </h2>
@@ -229,7 +224,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
               <KitCard
                 key={k.slug}
                 name={k.name}
-                selectionName={multi ? catalog.selections.find((g) => g.id === k.selection)?.name : null}
+                selectionName={catalog.selections.find((g) => g.id === k.selection)?.name}
                 lines={k.items}
                 totalCents={k.totalCents}
                 savingsCents={k.savingsCents}

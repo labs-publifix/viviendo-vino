@@ -106,10 +106,24 @@ export function VinoForm({ vino, categorias, aliados, inventario, vendido = fals
         <div className={styles.formMain}>
           <section className={styles.card}>
             <h3>Datos del vino</h3>
-            {nuevo && aliados.length > 1 && (
-              <Select name="aliado_id" label="Aliado" value={v.aliadoId} onChange={(x) => setV((o) => ({ ...o, aliadoId: x }))} error={e.aliado_id} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
+            {nuevo ? (
+              <Select
+                name="aliado_id"
+                label="Aliado"
+                value={v.aliadoId}
+                onChange={(x) => setV((o) => ({ ...o, aliadoId: x }))}
+                placeholder="Elige el aliado"
+                error={e.aliado_id}
+                hint="Quién lo vende y lo envía. En la tienda se ve con su nombre de selección; un kit solo lleva vinos de un mismo aliado."
+                options={aliados.map((a) => ({ value: a.id, label: a.nombre }))}
+              />
+            ) : (
+              <div className={styles.fijo}>
+                <span>Aliado</span>
+                <strong>{aliados.find((a) => a.id === v.aliadoId)?.nombre ?? "—"}</strong>
+                <small>No se cambia: si este vino lo vende otro aliado, dalo de alta como un vino nuevo de ese aliado.</small>
+              </div>
             )}
-            {nuevo && aliados.length <= 1 && <input type="hidden" name="aliado_id" value={v.aliadoId} />}
             <TextField name="nombre_oficial" label="Nombre (como en la etiqueta)" value={v.nombre_oficial} onChange={set("nombre_oficial")} required error={e.nombre_oficial} />
             <div className={styles.twoCols}>
               <TextField name="productor" label="Productor" value={v.productor} onChange={set("productor")} required error={e.productor} />

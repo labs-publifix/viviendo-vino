@@ -64,7 +64,7 @@ export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos:
                     <div className={styles.kitTitle}>
                       <h3>{k.nombre}</h3>
                       <p className={styles.meta}>
-                        {aliados.length > 1 ? `${aliados.find((a) => a.id === k.aliadoId)?.nombre ?? ""} · ` : ""}
+                        {`${aliados.find((a) => a.id === k.aliadoId)?.nombre ?? ""} · `}
                         {pesos(total)}
                       </p>
                     </div>
@@ -153,10 +153,13 @@ function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vi
       {state.error && <Notice kind="error">{state.error}</Notice>}
       {kit && <input type="hidden" name="id" value={kit.id} />}
       <input type="hidden" name="items" value={JSON.stringify(items)} />
-      {!kit && aliados.length > 1 && (
-        <Select name="aliado_id" label="Aliado" value={aliadoId} onChange={(v) => (setAliadoId(v), setCant({}))} options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
+      {kit ? (
+        <p className={styles.small}>
+          Aliado: <strong>{aliados.find((a) => a.id === aliadoId)?.nombre ?? "—"}</strong>. Un kit lleva vinos de un solo aliado.
+        </p>
+      ) : (
+        <Select name="aliado_id" label="Aliado" value={aliadoId} onChange={(v) => (setAliadoId(v), setCant({}))} hint="Un kit lleva vinos de un solo aliado." options={aliados.map((a) => ({ value: a.id, label: a.nombre }))} />
       )}
-      {!kit && aliados.length <= 1 && <input type="hidden" name="aliado_id" value={aliadoId} />}
       <TextField name="nombre" label="Nombre del kit" value={nombre} onChange={(ev) => setNombre(ev.target.value)} required error={e.nombre} />
       <TextField name="descripcion" label="Descripción" optional value={descripcion} onChange={(ev) => setDescripcion(ev.target.value)} error={e.descripcion} />
 

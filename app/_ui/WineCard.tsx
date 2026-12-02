@@ -14,7 +14,6 @@ export type WineCardState = "default" | "in-kit" | "incompatible" | "sold-out";
 
 export function WineCard({
   wine,
-  selectionName,
   state = "default",
   quantity = 0,
   canAdd = true,
@@ -25,8 +24,6 @@ export function WineCard({
   onDecrement,
 }: {
   wine: Wine;
-  /** Alias de la selección del vino (solo cuando la tienda tiene más de una). */
-  selectionName?: string | null;
   state?: WineCardState;
   quantity?: number;
   canAdd?: boolean;
@@ -64,8 +61,7 @@ export function WineCard({
 
       <div className={styles.body}>
         <MonoTag>
-          {wine.producer}
-          {selectionName ? ` · ${selectionName}` : ""}
+          {wine.producer} · {wine.selectionName}
         </MonoTag>
         <h3 className={styles.title}>{title}</h3>
         <p className={styles.desc}>{wine.description}</p>

@@ -107,7 +107,7 @@ export function Carrito({ wines, presets, selections }: { wines: WineRef[]; pres
           {kits.map((k, i) => {
             const r = resultFor(k);
             const selection = r?.ok ? r.selection : bySlug.get(k.items[0]?.slug)?.selection;
-            const selectionName = selections.length > 1 ? selections.find((g) => g.id === selection)?.name : null;
+            const selectionName = selections.find((g) => g.id === selection)?.name ?? null;
             const preset = k.preset?.startsWith("quiz:") ? "Tu caja del quiz" : k.preset ? presets.find((p) => p.slug === k.preset)?.name : undefined;
             const name = preset ?? `Kit ${i + 1}`;
             const lines = r?.ok

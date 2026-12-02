@@ -24,7 +24,7 @@ export function KitCard({
   onDuplicate,
 }: {
   name: string;
-  /** Alias de la selección (aliado). Solo se muestra cuando la tienda tiene más de una. */
+  /** Alias de la selección (aliado) a la que pertenece el kit. */
   selectionName?: string | null;
   lines: KitLine[];
   /** null mientras el servidor calcula el precio. */
