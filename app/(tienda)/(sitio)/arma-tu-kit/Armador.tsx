@@ -9,6 +9,7 @@ import { Notice } from "@/app/_ui/Notice";
 import { QuantityStepper } from "@/app/_ui/QuantityStepper";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { WineCard, type WineCardState } from "@/app/_ui/WineCard";
+import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { cart, useCart } from "@/lib/cart/store";
 import type { PresetKit, SelectionInfo } from "@/lib/catalog/repo";
 import { CATEGORIES, CATEGORY_LABELS, type Category, type Wine } from "@/lib/catalog/types";
@@ -293,6 +294,7 @@ export function Armador({ wines, selections, presets }: { wines: Wine[]; selecti
             ? `Elige ${KIT_SIZE} botellas de una misma selección: tintos, blancos, rosados y espumosos, mezclados como quieras. Repite las que quieras. El envío ya va en el precio.`
             : `Elige ${KIT_SIZE} botellas: tintos, blancos, rosados y espumosos, mezclados como quieras. Repite las que quieras. El envío ya va en el precio.`}
         </p>
+        {!editing && <WineScanLink>¿No sabes cuál elegir? Escanea un vino que te gustó y te sugerimos uno parecido</WineScanLink>}
         {editing && (
           <p className={styles.editing}>
             Editando un kit de tu carrito ·{" "}

@@ -73,6 +73,7 @@
 
 .actions { display: flex; align-items: center; gap: var(--s-2); }
 .cart,
+.scanIcon,
 .menuBtn {
   position: relative;
   display: grid;
@@ -86,7 +87,16 @@
   cursor: pointer;
 }
 .cart:hover,
+.scanIcon:hover,
 .menuBtn:hover { background: rgb(10 2 6 / 0.06); }
+/* Wine Scan: botón secundario con texto donde cabe; si no, solo la cámara (44 px), siempre a la vista. */
+.scan { gap: 8px; white-space: nowrap; }
+.scanIcon { display: none; color: var(--vv-vino); }
+@media (min-width: 901px) { .soloMovil { display: none; } }
+@media (max-width: 1180px) {
+  .scan { display: none; }
+  .scanIcon { display: grid; }
+}
 .count {
   position: absolute;
   top: 4px;

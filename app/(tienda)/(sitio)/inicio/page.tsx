@@ -8,6 +8,7 @@ import marca from "@/data/catalogo-marca.json";
 import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
+import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { KitCard } from "@/app/_ui/KitCard";
 import { Price } from "@/app/_ui/Price";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
@@ -79,6 +80,9 @@ export default async function TiendaInicio() {
               Ver los vinos
             </ButtonLink>
           </div>
+          <WineScanLink tone="dark" className={styles.heroScan}>
+            ¿Tienes una botella enfrente? Escanea su etiqueta
+          </WineScanLink>
         </div>
       </DarkBlock>
 

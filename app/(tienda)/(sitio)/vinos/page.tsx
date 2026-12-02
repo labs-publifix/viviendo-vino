@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { seo } from "@/lib/seo";
 import { JsonLd } from "@/app/_ui/JsonLd";
 import { grafo, migas } from "@/lib/jsonld";
@@ -41,6 +42,7 @@ export default async function Vinos() {
           Vinos.
         </Heading>
         <p className={styles.lede}>{marca.intro_catalogo}</p>
+        <WineScanLink>¿No sabes cuál elegir? Escanea un vino que te gustó y te sugerimos uno parecido</WineScanLink>
         <nav aria-label="Categorías" className={styles.jump}>
           <ul>
             {categories.map((c) => (

@@ -8,7 +8,9 @@ import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
-// Encabezado (Manual · 10.01): logo a la izquierda, navegación corta, "Arma tu kit" y carrito.
+// Encabezado (Manual · 10.01): logo a la izquierda, navegación corta, "Arma tu kit" y carrito. Wine Scan tiene acceso
+// directo (2 dic 2026): botón secundario "Escanea tu vino" en escritorio y una cámara junto al carrito en pantallas
+// angostas. "Arma tu kit" sigue siendo la única acción principal (botón relleno).
 
 const NAV = [
   { href: "/vinos", label: "Vinos" },
@@ -17,8 +19,9 @@ const NAV = [
 ];
 
 // "Descubrir": desplegable en escritorio, sección expandible en el menú móvil.
+// Wine Scan solo aparece aquí en el menú móvil (en escritorio tiene su propio botón).
 const DISCOVER = [
-  { href: "/wine-scan", label: "Wine Scan" },
+  { href: "/wine-scan", label: "Wine Scan", soloMovil: true },
   { href: "/quiz", label: "Quiz IA" },
   { href: "/blog", label: "Blog" },
 ];
@@ -100,7 +103,7 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
               </button>
               <ul id="menu-descubrir" className={`${styles.dropdown} ${discover ? styles.dropdownOpen : ""}`}>
                 {DISCOVER.map((item) => (
-                  <li key={item.href}>
+                  <li key={item.href} className={"soloMovil" in item ? styles.soloMovil : undefined}>
                     <Link href={item.href} className={styles.dropdownLink} onClick={closeAll}>
                       {item.label}
                     </Link>
@@ -121,6 +124,12 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
         </nav>
 
         <div className={styles.actions}>
+          <ButtonLink href="/wine-scan" variant="secondary" className={styles.scan} onClick={closeAll}>
+            <Icon name="camera" size={18} /> Escanea tu vino
+          </ButtonLink>
+          <Link href="/wine-scan" className={styles.scanIcon} aria-label="Escanea tu vino con Wine Scan" onClick={closeAll}>
+            <Icon name="camera" size={22} />
+          </Link>
           <ButtonLink href="/arma-tu-kit" className={styles.cta}>
             Arma tu kit
           </ButtonLink>

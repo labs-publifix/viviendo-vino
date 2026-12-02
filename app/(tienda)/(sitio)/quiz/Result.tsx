@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Button, ButtonLink } from "@/app/_ui/Button";
 import { Icon } from "@/app/_ui/Icon";
+import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { Notice } from "@/app/_ui/Notice";
 import { Price } from "@/app/_ui/Price";
 import { Savings } from "@/app/_ui/Savings";
@@ -135,6 +136,10 @@ export function Result({
           )}
         </section>
       )}
+
+      <p className={styles.scan}>
+        <WineScanLink>¿Ya tienes un vino favorito? Escanea su etiqueta y te sugerimos uno parecido</WineScanLink>
+      </p>
 
       <p className={styles.legal}>Disfruta con moderación. Venta y consumo solo para mayores de 18 años.</p>
     </div>
