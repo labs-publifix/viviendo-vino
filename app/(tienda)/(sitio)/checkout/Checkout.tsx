@@ -14,6 +14,7 @@ import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { evento, pesos } from "@/lib/analytics";
 import { borrarApartado, guardarApartado, leerApartado } from "@/lib/cart/apartado";
 import { borrarCodigo, guardarCodigo, leerCodigo } from "@/lib/cart/codigo";
+import { carritoId } from "@/lib/cart/medicion";
 import { cart, useCart } from "@/lib/cart/store";
 import { useCartValidation } from "@/lib/cart/useCartValidation";
 import { MIN_AGE, todayInMexico } from "@/lib/checkout/age";
@@ -302,7 +303,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
       const res = await fetch("/api/checkout/apartar", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ customer: data, kits: kits.map((k) => ({ id: k.id, items: k.items })), previo: guardado ? { id: guardado.id, token: guardado.token } : undefined, codigo: aplicado?.codigo ?? null }),
+        body: JSON.stringify({ customer: data, kits: kits.map((k) => ({ id: k.id, items: k.items })), previo: guardado ? { id: guardado.id, token: guardado.token } : undefined, codigo: aplicado?.codigo ?? null, carrito: carritoId() }),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body) throw new Error(body?.error ?? "No pudimos revisar tus datos. Intenta de nuevo.");

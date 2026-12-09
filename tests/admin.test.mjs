@@ -57,8 +57,8 @@ test("passwordProblem: largo, correo y contraseñas predecibles", () => {
   assert.equal(passwordProblem("rafael aguirre 2026", ""), null);
 });
 
-test("menú: el admin ve las 11 secciones; el aliado ve sus finanzas; atención no ve dinero ni auditoría", () => {
-  assert.equal(SECCIONES.filter((s) => s.roles.includes("admin")).length, 11);
+test("menú: el admin ve las 12 secciones; el aliado ve sus finanzas; atención no ve dinero ni auditoría", () => {
+  assert.equal(SECCIONES.filter((s) => s.roles.includes("admin")).length, 12);
   const de = (rol) => SECCIONES.filter((s) => s.roles.includes(rol)).map((s) => s.href);
   assert.deepEqual(de("aliado"), ["/admin", "/admin/pedidos", "/admin/catalogo", "/admin/finanzas", "/admin/configuracion"]);
   assert.ok(!de("atencion").includes("/admin/finanzas") && !de("atencion").includes("/admin/auditoria"));
@@ -70,7 +70,7 @@ test("menú: el admin ve las 11 secciones; el aliado ve sus finanzas; atención 
 test("menuFor: grupos sin secciones vacías; atención ve Operación (con Catálogo para consultar el inventario) y Sistema", () => {
   assert.deepEqual(menuFor("admin").map((g) => g.label), ["Operación", "Sitio", "Sistema"]);
   assert.deepEqual(menuFor("atencion").map((g) => g.label), ["Operación", "Sistema"]);
-  assert.deepEqual(menuFor("atencion").flatMap((g) => g.secciones.map((s) => s.label)), ["Inicio", "Pedidos", "Catálogo", "Configuración"]);
+  assert.deepEqual(menuFor("atencion").flatMap((g) => g.secciones.map((s) => s.label)), ["Inicio", "Pedidos", "Carritos", "Catálogo", "Configuración"]);
 });
 
 test("initials: iniciales del avatar", () => {

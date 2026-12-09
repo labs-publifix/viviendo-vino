@@ -1,0 +1,7 @@
+/* Panel › Carritos: lista de datos de "Pagos iniciados" (una por renglón) y su nota. */
+.lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.lista li { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lista li:last-child { border-bottom: 0; padding-bottom: 0; }
+.lista span { color: var(--muted); }
+.lista strong { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nota { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.45; }

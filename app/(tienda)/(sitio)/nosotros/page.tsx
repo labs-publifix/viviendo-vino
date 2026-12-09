@@ -9,7 +9,6 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
-import { InstagramFeed } from "@/app/_ui/InstagramFeed";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { RAFA_CRITERIA, RAFA_FACTS, RAFA_NOTE, RAFA_PHOTO, RAFA_QUOTE, RAFA_STORY } from "@/lib/about";
 import { storeEnabled } from "@/lib/catalog/enabled";
@@ -174,8 +173,6 @@ export default function Nosotros() {
             <span className="vv-sr-only"> (se abre en otra pestaña)</span>
           </ButtonLink>
         </div>
-        {/* Últimas 6 publicaciones (Behold, INSTAGRAM_FEED_URL); si el feed falla, cuadros de espera. */}
-        <InstagramFeed />
       </section>
 
       {/* 6. Cierre: al constructor de kits (bloque oscuro, como el de la portada). */}

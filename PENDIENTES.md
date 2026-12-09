@@ -38,7 +38,7 @@ Las páginas `/envios`, `/preguntas-frecuentes`, `/terminos` y `/privacidad` lle
 - [x] `/nosotros` construida con los textos finales de Rafa (26 oct).
 - [x] `/quiz` y `/wine-scan` construidos (ver sus secciones abajo).
 - [x] Contenido de Rafa (portada y `/nosotros`) en `lib/about.ts`: foto, historia, frase, datos y criterios.
-- [x] Feed de Instagram (Behold, `INSTAGRAM_FEED_URL`) en `/nosotros` y en la portada, componente `app/_ui/InstagramFeed.tsx`.
+- [x] ~~Feed de Instagram (Behold)~~: se quitó el 9 dic 2026 (el plan gratuito se agotaba y el feed dejaba de verse). Queda la invitación a seguir @viviendovino.
 - [x] Blog construido: `/blog`, `/blog/[slug]` y el teaser de la portada leen `content/blog/*.md` (guía en `content/blog/README.md`, backlog en `content/blog/BACKLOG.md`).
 - [x] Piezas del blog 01 a 06 aprobadas (26 oct); se publican al abrir la tienda.
 - [x] Plantilla de marca para las guías en PDF (`npm run guides:build`, guía en `content/blog/README.md`). Muestra: `public/guias/temperatura-de-servicio.pdf`; falta tu visto bueno.

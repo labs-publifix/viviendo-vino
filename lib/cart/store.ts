@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { evento } from "@/lib/analytics";
+import { olvidarCarrito } from "./medicion";
 import { MAX_KITS, type KitItem } from "@/lib/kit/rules";
 
 // Carrito y kit en curso, guardados en el navegador (localStorage). Si el navegador no deja guardar
@@ -148,9 +149,10 @@ export const cart = {
     save({ ...s, kits: [...s.kits, { ...kit, id: newId() }] });
     return true;
   },
-  /** Vacía el carrito (después de un pago aprobado). */
+  /** Vacía el carrito (después de un pago aprobado). El siguiente carrito se mide como uno nuevo. */
   clear() {
     save(EMPTY);
+    olvidarCarrito();
   },
   /** Carga un kit del carrito en el armador para editarlo. */
   editKit(id: string): boolean {

@@ -2,7 +2,6 @@ import { ArticleCard } from "@/app/_ui/ArticleCard";
 import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
-import { InstagramFeed } from "@/app/_ui/InstagramFeed";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { RAFA_PHOTO } from "@/lib/about";
 import { getArticles, toSummary } from "@/lib/blog/content";
@@ -149,8 +148,8 @@ export async function Descubre() {
         )}
       </section>
 
-      {/* Comunidad: las últimas 6 publicaciones de @viviendovino (mismo componente que /nosotros). Lleva el
-          espacio final antes del bloque oscuro del cierre. */}
+      {/* Comunidad: invitación a seguir @viviendovino (sin feed desde el 9 dic 2026). Lleva el espacio final antes
+          del bloque oscuro del cierre. */}
       <section className={`${styles.section} ${styles.instagram}`} aria-labelledby="instagram-title">
         <div className={styles.blogHead}>
           <div className={styles.copy}>
@@ -167,7 +166,6 @@ export async function Descubre() {
             </ButtonLink>
           </div>
         </div>
-        <InstagramFeed />
       </section>
     </>
   );

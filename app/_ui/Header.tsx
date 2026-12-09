@@ -13,10 +13,10 @@ import styles from "./Header.module.css";
 // directo (2 dic 2026): botón secundario "Escanea tu vino" en escritorio y una cámara junto al carrito en pantallas
 // angostas. "Arma tu kit" sigue siendo la única acción principal (botón relleno).
 
+// "Envíos" sale del encabezado (9 dic 2026): queda en el pie, en Información.
 const NAV = [
   { href: "/vinos", label: "Vinos" },
   { href: "/#como-funciona", label: "Cómo funciona" },
-  { href: "/envios", label: "Envíos" },
 ];
 
 // "Descubrir": desplegable en escritorio, sección expandible en el menú móvil.

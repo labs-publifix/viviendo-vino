@@ -5,6 +5,7 @@ import { AnnouncementBar } from "@/app/_ui/AnnouncementBar";
 import { CodigoCampana } from "@/app/_ui/CodigoCampana";
 import { Footer } from "@/app/_ui/Footer";
 import { Header } from "@/app/_ui/Header";
+import { MedirCarrito } from "@/app/_ui/MedirCarrito";
 import { getAnunciosTienda } from "@/lib/anuncios-repo";
 
 // Marquesina editable desde /admin/anuncios (con respaldo si la base no responde).
@@ -28,6 +29,7 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <main id="contenido">{children}</main>
       <Footer />
       <Analytics />
+      <MedirCarrito />
     </>
   );
 }
