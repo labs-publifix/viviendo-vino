@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart/store";
+import { SERVICIOS_ENLACES } from "@/lib/servicios/enlaces";
 import { ButtonLink } from "./Button";
 import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./Icon";
@@ -19,32 +20,46 @@ const NAV = [
 ];
 
 // "Descubrir": desplegable en escritorio, sección expandible en el menú móvil.
-// Wine Scan solo aparece aquí en el menú móvil (en escritorio tiene su propio botón).
-const DISCOVER = [
-  { href: "/wine-scan", label: "Wine Scan", soloMovil: true },
-  { href: "/quiz", label: "Quiz IA" },
-  { href: "/blog", label: "Blog" },
+// Menús desplegables: en escritorio, panel flotante; en el móvil, sección expandible. Wine Scan solo aparece en el
+// menú móvil (en escritorio tiene su propio botón). Servicios entra al menú el 9 dic 2026 (antes solo en el pie).
+type Item = { href: string; label: string; soloMovil?: boolean; destacado?: boolean };
+const MENUS: { id: string; label: string; items: Item[] }[] = [
+  {
+    id: "descubrir",
+    label: "Descubrir",
+    items: [
+      { href: "/wine-scan", label: "Wine Scan", soloMovil: true },
+      { href: "/quiz", label: "Quiz IA" },
+      { href: "/blog", label: "Blog" },
+    ],
+  },
+  {
+    id: "servicios",
+    label: "Servicios",
+    items: [...SERVICIOS_ENLACES.map((s) => ({ href: s.href, label: s.texto })), { href: "/servicios", label: "Ver todos los servicios", destacado: true }],
+  },
 ];
 
 /** `cartCount` solo para la página de componentes; en la tienda se lee del carrito guardado. */
 export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
   const [open, setOpen] = useState(false);
-  const [discover, setDiscover] = useState(false);
-  const discoverRef = useRef<HTMLLIElement>(null);
-  const discoverBtnRef = useRef<HTMLButtonElement>(null);
+  // Menú desplegable abierto (uno a la vez): "descubrir", "servicios" o null.
+  const [menu, setMenu] = useState<string | null>(null);
+  const menuRef = useRef<HTMLLIElement | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
   const { kits } = useCart();
   const cartCount = forcedCount ?? kits.length;
 
   // Desplegable: se cierra con Escape (el foco vuelve al botón) o al hacer clic fuera.
   useEffect(() => {
-    if (!discover) return;
+    if (!menu) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setDiscover(false);
-      discoverBtnRef.current?.focus();
+      setMenu(null);
+      menuBtnRef.current?.focus();
     };
     const onPointer = (e: PointerEvent) => {
-      if (!discoverRef.current?.contains(e.target as Node)) setDiscover(false);
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(null);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointer);
@@ -52,11 +67,11 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", onPointer);
     };
-  }, [discover]);
+  }, [menu]);
 
   const closeAll = () => {
     setOpen(false);
-    setDiscover(false);
+    setMenu(null);
   };
 
   useEffect(() => {
@@ -83,34 +98,40 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
                 </Link>
               </li>
             ))}
-            <li
-              ref={discoverRef}
-              className={styles.discover}
-              onBlur={(e) => {
-                // Al salir con Tab del desplegable, se cierra.
-                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDiscover(false);
-              }}
-            >
-              <button
-                ref={discoverBtnRef}
-                type="button"
-                className={`${styles.navLink} ${styles.discoverBtn}`}
-                aria-expanded={discover}
-                aria-controls="menu-descubrir"
-                onClick={() => setDiscover((v) => !v)}
-              >
-                Descubrir <Icon name="chevron" size={14} />
-              </button>
-              <ul id="menu-descubrir" className={`${styles.dropdown} ${discover ? styles.dropdownOpen : ""}`}>
-                {DISCOVER.map((item) => (
-                  <li key={item.href} className={"soloMovil" in item ? styles.soloMovil : undefined}>
-                    <Link href={item.href} className={styles.dropdownLink} onClick={closeAll}>
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
+            {MENUS.map((m) => {
+              const abierto = menu === m.id;
+              return (
+                <li
+                  key={m.id}
+                  ref={abierto ? menuRef : undefined}
+                  className={styles.discover}
+                  onBlur={(e) => {
+                    // Al salir con Tab del desplegable, se cierra.
+                    if (abierto && !e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
+                  }}
+                >
+                  <button
+                    ref={abierto ? menuBtnRef : undefined}
+                    type="button"
+                    className={`${styles.navLink} ${styles.discoverBtn}`}
+                    aria-expanded={abierto}
+                    aria-controls={`menu-${m.id}`}
+                    onClick={() => setMenu((v) => (v === m.id ? null : m.id))}
+                  >
+                    {m.label} <Icon name="chevron" size={14} />
+                  </button>
+                  <ul id={`menu-${m.id}`} className={`${styles.dropdown} ${abierto ? styles.dropdownOpen : ""}`}>
+                    {m.items.map((item) => (
+                      <li key={item.href} className={item.soloMovil ? styles.soloMovil : undefined}>
+                        <Link href={item.href} className={`${styles.dropdownLink} ${item.destacado ? styles.dropdownAll : ""}`} onClick={closeAll}>
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
             <li>
               <Link href="/nosotros" className={styles.navLink} onClick={closeAll}>
                 Nosotros

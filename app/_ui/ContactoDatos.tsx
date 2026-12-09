@@ -4,8 +4,8 @@ import styles from "./ContactoDatos.module.css";
 
 // Datos de contacto (pie y /contacto), leídos de lib/contacto.ts: teléfono (con "Llamar" y "WhatsApp"), correo, domicilio (abre
 // Google Maps en otra pestaña) y horario. "franja": los cuatro en fila (pie); "lista": uno debajo de otro (/contacto).
-// `llamar: false` quita el botón "Llamar" (el pie solo lleva WhatsApp; el número sigue a la vista).
-export function ContactoDatos({ variante = "lista", llamar = true }: { variante?: "lista" | "franja"; llamar?: boolean }) {
+// El número es informativo (9 dic 2026): se ve, pero no es un enlace para llamar. Solo el botón de WhatsApp.
+export function ContactoDatos({ variante = "lista" }: { variante?: "lista" | "franja" }) {
   const { telefono, whatsapp, correo, domicilio, horario } = CONTACTO;
   return (
     <address className={`${styles.list} ${variante === "franja" ? styles.franja : ""}`}>
@@ -15,12 +15,6 @@ export function ContactoDatos({ variante = "lista", llamar = true }: { variante?
           <span className={styles.label}>Teléfono y WhatsApp</span>
           <span className={styles.number}>{telefono.texto}</span>
           <span className={styles.actions}>
-            {llamar && (
-              <a href={telefono.href} className={styles.action} aria-label={`Llamar al ${telefono.texto}`}>
-                <Icon name="phone" size={14} />
-                Llamar
-              </a>
-            )}
             <a href={whatsapp.href} className={styles.action} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp al ${whatsapp.texto} (se abre en otra pestaña)`}>
               <Icon name="whatsapp" size={14} />
               WhatsApp

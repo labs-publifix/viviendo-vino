@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { Button } from "@/app/_ui/Button";
 import { TextField } from "@/app/_ui/Field";
 import { Icon } from "@/app/_ui/Icon";
 import styles from "./checkout.module.css";
 
-// Campo de código de descuento en el resumen del checkout. Solo aparece cuando hay campañas activas (o ya hay un
-// código aplicado). Cerrado por defecto: un enlace discreto lo abre. El descuento lo calcula el servidor.
+// Campo de código de descuento del checkout. Solo aparece cuando hay campañas activas (o ya hay un código aplicado).
+// `destacado` (9 dic 2026): abierto y en un recuadro, justo antes de "Continuar al pago". No es un <form> propio
+// porque vive dentro del formulario del checkout: se aplica con el botón o con Enter. El descuento lo calcula el
+// servidor.
 
 export type CodigoAplicado = { codigo: string; textoPublico: string; descuento: number };
 
@@ -17,20 +19,22 @@ export function CodigoDescuento({
   editable,
   onAplicar,
   onQuitar,
+  destacado = false,
 }: {
   aplicado: CodigoAplicado | null;
   error: string | null;
   editable: boolean;
   onAplicar: (codigo: string) => Promise<boolean>;
   onQuitar: () => void;
+  destacado?: boolean;
 }) {
-  const [abierto, setAbierto] = useState(false);
+  const [abierto, setAbierto] = useState(destacado);
   const [texto, setTexto] = useState("");
   const [aplicando, setAplicando] = useState(false);
 
   if (aplicado) {
     return (
-      <div className={styles.codigo} aria-live="polite">
+      <div className={`${styles.codigo} ${destacado ? styles.codigoDestacado : ""}`} aria-live="polite">
         <p className={styles.codigoOk}>
           <Icon name="check" size={16} /> Código <strong>{aplicado.codigo}</strong> aplicado
           {editable && (
@@ -45,9 +49,8 @@ export function CodigoDescuento({
   }
   if (!editable) return null;
 
-  async function enviar(e: FormEvent) {
-    e.preventDefault();
-    if (!texto.trim()) return;
+  async function enviar() {
+    if (!texto.trim() || aplicando) return;
     setAplicando(true);
     const ok = await onAplicar(texto);
     setAplicando(false);
@@ -62,7 +65,12 @@ export function CodigoDescuento({
     );
   }
   return (
-    <form className={styles.codigo} onSubmit={enviar} noValidate>
+    <div className={`${styles.codigo} ${destacado ? styles.codigoDestacado : ""}`} role="group" aria-labelledby={destacado ? "codigo-titulo" : undefined}>
+      {destacado && (
+        <p id="codigo-titulo" className={styles.codigoTitulo}>
+          <Icon name="tag" size={16} /> ¿Tienes un código de descuento? Aplícalo antes de continuar.
+        </p>
+      )}
       <div className={styles.codigoFila}>
         <TextField
           label="Código de descuento"
@@ -74,9 +82,15 @@ export function CodigoDescuento({
           maxLength={24}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "codigo-error" : undefined}
-          autoFocus={abierto}
+          autoFocus={abierto && !destacado}
+          onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+            // Enter aplica el código (y no envía el formulario del checkout).
+            if (e.key !== "Enter") return;
+            e.preventDefault();
+            void enviar();
+          }}
         />
-        <Button type="submit" variant="secondary" loading={aplicando} disabled={!texto.trim()}>
+        <Button type="button" variant="secondary" loading={aplicando} disabled={!texto.trim()} onClick={() => void enviar()}>
           Aplicar
         </Button>
       </div>
@@ -85,6 +99,6 @@ export function CodigoDescuento({
           {error}
         </p>
       )}
-    </form>
+    </div>
   );
 }

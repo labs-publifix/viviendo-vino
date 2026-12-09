@@ -639,6 +639,11 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
 
           {result && paso === "datos" && <Resultado result={result} />}
 
+          {/* Código de descuento a la vista, antes de continuar (9 dic 2026). */}
+          {(codigosActivos || aplicado) && ready && (
+            <CodigoDescuento destacado aplicado={aplicado} error={codigoError} editable onAplicar={probarCodigo} onQuitar={quitarCodigo} />
+          )}
+
           <Button type="submit" size="lg" block loading={checking} disabled={!cartOk}>
             Continuar al pago
           </Button>
@@ -694,8 +699,9 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
             </p>
           )}
 
-          {(codigosActivos || aplicado) && ready && (
-            <CodigoDescuento aplicado={aplicado} error={codigoError} editable={paso === "datos"} onAplicar={probarCodigo} onQuitar={quitarCodigo} />
+          {/* En el resumen solo se muestra el código ya aplicado durante el pago; se captura arriba, antes de continuar. */}
+          {paso === "pago" && aplicado && ready && (
+            <CodigoDescuento aplicado={aplicado} error={codigoError} editable={false} onAplicar={probarCodigo} onQuitar={quitarCodigo} />
           )}
 
           <dl className={styles.rows}>

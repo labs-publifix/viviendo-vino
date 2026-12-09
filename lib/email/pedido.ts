@@ -29,7 +29,11 @@ export type PedidoCorreo = {
   descorchador?: boolean;
   /** Compra de varias selecciones (un pedido por aliado): nombre y folio de cada una. */
   selecciones?: { nombre: string; folio: string }[];
+  /** El cliente pidió factura en el checkout: se le pide su Constancia de Situación Fiscal. */
+  factura?: boolean;
 };
+
+const FACTURA = `Pediste factura: para emitirla, envíanos tu Constancia de Situación Fiscal (CSF) a ${CONTACTO} con tu número de pedido.`;
 
 const DESCORCHADOR_CLIENTE = "Y como te apuntaste en la lista de espera, tu descorchador Viviendo Vino de regalo va en esta caja.";
 const DESCORCHADOR_EQUIPO = "Este pedido lleva descorchador Viviendo Vino de regalo (lista de espera): inclúyelo en la caja.";
@@ -70,6 +74,7 @@ export function renderPedidoConfirmado(p: PedidoCorreo) {
       ...(p.descorchador ? [varias(p) ? DESCORCHADOR_CLIENTE.replace("en esta caja", `en la caja del pedido ${p.selecciones![0].folio}`) : DESCORCHADOR_CLIENTE] : []),
       `${varias(p) ? "Las enviamos" : "La enviamos"} a ${p.envio.recibe ? `${p.envio.recibe}, ` : ""}${p.envio.calle}, ${p.envio.colonia}, CP ${p.envio.codigoPostal}, ${p.envio.ciudad}, ${p.envio.estado}.`,
       ...(p.plazo ? [p.plazo.endsWith(".") ? p.plazo : `${p.plazo}.`] : []),
+      ...(p.factura ? [FACTURA] : []),
       varias(p)
         ? "Cuando salga cada caja te mandamos un correo con su paquetería y su número de guía para rastrearla."
         : "Cuando salga te mandamos otro correo con la paquetería y el número de guía para rastrearla.",
@@ -158,6 +163,34 @@ export function renderNuevoPedidoEquipo(p: PedidoCorreo, panelUrl: string) {
     items: botellas(p),
     cta: { label: "Ver el pedido en el panel", url: panelUrl },
     reason: "Recibes este aviso porque tienes acceso al panel de administración de viviendovino.com.",
+  });
+  return { subject, html, text };
+}
+
+/**
+ * Aviso interno (admin, atención y hola@): un cobro con tarjeta no se aprobó. Lleva los datos para darle seguimiento
+ * al cliente; no lo recibe la gente de los aliados.
+ */
+export function renderCobroRechazadoEquipo(
+  p: PedidoCorreo & { email: string; telefono: string },
+  r: { motivo: string; codigo: string; estado: string },
+  panelUrl: string,
+) {
+  const subject = asunto(p, `Cobro rechazado: ${p.folio} · ${formatMXN(p.total)}`);
+  const { html, text } = renderBrandEmail({
+    title: subject,
+    preheader: `Mercado Pago no aprobó el cobro de ${formatMXN(p.total)}. Motivo: ${r.codigo}.`,
+    eyebrow: "Panel · Pagos",
+    heading: "Un cobro no se aprobó",
+    highlight: { label: (p.selecciones?.length ?? 0) > 1 ? "Pedidos" : "Pedido", value: p.folio, sub: `Total ${formatMXN(p.total)}`, note: `Motivo: ${r.codigo}` },
+    paragraphs: [
+      `Lo que vio el cliente: “${r.motivo}”`,
+      `Cliente: ${p.cliente} · ${p.email} · ${p.telefono}. Destino: ${p.envio.ciudad}, ${p.envio.estado}.`,
+      `Estado en Mercado Pago: ${r.estado}. No se hizo ningún cargo. Si el cliente no lo vuelve a intentar, sus botellas se liberan solas al vencer el apartado.`,
+    ],
+    items: botellas(p),
+    cta: { label: "Ver el pedido en el panel", url: panelUrl },
+    reason: "Recibes este aviso porque eres parte del equipo de viviendovino.com.",
   });
   return { subject, html, text };
 }

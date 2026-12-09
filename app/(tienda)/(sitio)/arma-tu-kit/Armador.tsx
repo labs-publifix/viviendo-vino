@@ -257,7 +257,7 @@ export function Armador({ wines, selections, presets }: { wines: Wine[]; selecti
         .map((g) => ({
           key: g.id,
           title: g.name,
-          tag: `Kit de ${formatMXN(g.kitMinCents)}${g.kitMaxCents !== g.kitMinCents ? ` a ${formatMXN(g.kitMaxCents)}` : ""}`,
+          tag: `${g.wineCount} ${g.wineCount === 1 ? "vino" : "vinos"}`,
           text: g.description,
           list: byCategory(wines.filter((w) => w.selection === g.id)),
           other: Boolean(selection && selection !== g.id),

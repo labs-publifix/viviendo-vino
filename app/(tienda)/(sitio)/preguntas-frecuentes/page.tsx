@@ -177,7 +177,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
         q: "¿Cómo los contacto?",
         a: (
           <p>
-            Correo: <Correo /> · Teléfono y WhatsApp: <a href={CONTACTO.telefono.href}>{CONTACTO.telefono.texto}</a> · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
+            Correo: <Correo /> · Teléfono y WhatsApp: {CONTACTO.telefono.texto} · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
           </p>
         ),
       },

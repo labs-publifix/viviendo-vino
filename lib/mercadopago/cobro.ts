@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 import { siteOrigin } from "@/lib/admin/invite";
-import { enviarCorreosCompra } from "@/lib/admin/pedido-correos";
+import { avisarCobroRechazado, enviarCorreosCompra } from "@/lib/admin/pedido-correos";
 import { leerCambios, unirFolios } from "@/lib/admin/pedidos";
 import type { MX_STATES } from "@/lib/checkout/schema";
 import { estadoCompra, leerApartado, type Previo } from "@/lib/inventario/apartado";
@@ -203,6 +203,12 @@ export async function aplicarOrden(compraId: string, orden: OrdenMP, origen: "co
     return { estado: "revision", folio: p.folio };
   }
   if (r.tipo === "rechazado") {
+    // Aviso interno, una vez por intento rechazado (el mismo aviso que llega dos veces no se repite).
+    if (antes !== estado || nuevoIntento) {
+      const sitio = await siteOrigin().catch(() => "");
+      const detalle = r.detalle === "failed" && enReto(antes) ? "cc_rejected_3ds_challenge" : r.detalle;
+      after(() => avisarCobroRechazado(p.id, { motivo: textoRechazo(detalle), codigo: detalle, estado }, sitio));
+    }
     // Después del reto del banco el cliente sigue en el checkout: se le explica ahí y conserva su apartado.
     if (enReto(antes)) return { estado: "rechazado", mensaje: textoRechazo(r.detalle === "failed" ? "cc_rejected_3ds_challenge" : r.detalle) };
     // Un pago que estaba en revisión antifraude y no se aprobó: se liberan las botellas y se le avisa por correo.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACTO } from "@/lib/contacto";
+import { SERVICIOS_ENLACES } from "@/lib/servicios/enlaces";
 import { SOCIAL } from "@/lib/social";
 import { Anio } from "./Anio";
 import { ButtonLink } from "./Button";
@@ -38,12 +39,7 @@ const COLUMNAS: Columna[] = [
   {
     id: "servicios",
     titulo: "Servicios",
-    enlaces: [
-      { href: "/servicios/marketing-para-negocios-de-vino", texto: "Marketing para negocios de vino" },
-      { href: "/servicios/experiencias-con-ia", texto: "Experiencias con IA" },
-      { href: "/servicios/consultoria-para-centros-de-consumo", texto: "Consultoría para centros de consumo" },
-      { href: "/servicios/regalos-corporativos", texto: "Regalos corporativos" },
-    ],
+    enlaces: [...SERVICIOS_ENLACES],
     nota: "En alianza con Continental Media",
   },
 ];
@@ -124,7 +120,7 @@ export function Footer() {
               Escríbenos
             </ButtonLink>
           </div>
-          <ContactoDatos variante="franja" llamar={false} />
+          <ContactoDatos variante="franja" />
         </section>
 
         {/* Móvil: las mismas columnas como acordeones cerrados (details/summary, operables con teclado). */}

@@ -66,7 +66,6 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
   const sameSelection = catalog.wines.filter((w) => w.selection === wine.selection && w.slug !== wine.slug);
   const related = [...sameSelection.filter((w) => w.category === wine.category), ...sameSelection.filter((w) => w.category !== wine.category)].slice(0, 4);
   const kits = catalog.kits.filter((k) => k.items.some((i) => i.slug === wine.slug));
-  const kitPrice = wine.priceCents * catalog.kitSize;
 
   const facts = [
     { label: "Tipo", value: TYPE_LABELS[wine.type] },
@@ -159,10 +158,9 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             </div>
             <p className={styles.compat}>
               Es de la selección <strong>{wine.selectionName}</strong>.{" "}
-              Seis de este vino: {formatMXN(kitPrice)}
               {sameSelection.length > 0
-                ? `, o mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"} de su selección.`
-                : "."}
+                ? `Mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"} de su selección o repítelo las veces que quieras.`
+                : "Repítelo las veces que quieras en tu kit de 6."}
             </p>
             {wine.available ? (
               <ButtonLink href={`/arma-tu-kit?vino=${wine.slug}`} size="lg" block>

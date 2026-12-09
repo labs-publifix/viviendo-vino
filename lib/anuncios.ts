@@ -20,7 +20,7 @@ export const MAX_ANUNCIOS = 12;
 /** Los mensajes que había fijos en el código (26 oct 2026). Respaldo si la base no responde. */
 export const ANUNCIOS_RESPALDO: AnuncioPublico[] = [
   { texto: "Kits de 6 botellas con envío incluido", enlace: null },
-  { texto: "Arma tu kit desde {desde}", enlace: null },
+  { texto: "Tú eliges las 6 botellas de tu kit", enlace: null },
   { texto: "Selecciones de vino de distintas regiones", enlace: null },
   { texto: "Repite las botellas que quieras", enlace: null },
   { texto: "Cómo funciona", enlace: "/#como-funciona" },

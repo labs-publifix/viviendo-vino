@@ -34,6 +34,8 @@ export const metadata: Metadata = {
   title,
   description,
   applicationName: "Viviendo Vino",
+  // El teléfono es informativo: que Safari en iPhone no lo convierta solo en un enlace para llamar.
+  formatDetection: { telephone: false },
   openGraph: {
     title,
     description,

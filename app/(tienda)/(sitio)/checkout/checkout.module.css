@@ -101,6 +101,9 @@
 .codigoTexto { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
 .descuento { color: var(--ok); }
 .codigoError { margin: 0; color: var(--error); font-size: 13px; line-height: 1.45; }
+/* Código de descuento destacado, antes de "Continuar al pago". */
+.codigoDestacado { padding: var(--s-4); border: 1.5px dashed var(--vv-vino); border-radius: var(--r-card); background: var(--surface); }
+.codigoTitulo { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 700; color: var(--vv-vino); }
 
 /* Pago con tarjeta (Mercado Pago) */
 .brick { display: flex; flex-direction: column; gap: var(--s-3); min-height: 120px; }

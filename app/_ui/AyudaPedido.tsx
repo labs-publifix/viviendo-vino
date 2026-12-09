@@ -6,11 +6,7 @@ export function AyudaPedido() {
   const { telefono, horario } = CONTACTO;
   return (
     <p className={styles.ayuda}>
-      ¿Dudas con tu pedido? Llámanos al{" "}
-      <a href={telefono.href} aria-label={`Llamar al ${telefono.texto}`}>
-        {telefono.texto}
-      </a>
-      . {horario}.
+      ¿Dudas con tu pedido? Llámanos o escríbenos por WhatsApp al {telefono.texto}. {horario}.
     </p>
   );
 }

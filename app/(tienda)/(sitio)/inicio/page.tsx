@@ -10,10 +10,9 @@ import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { KitCard } from "@/app/_ui/KitCard";
-import { Price } from "@/app/_ui/Price";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { storeEnabled } from "@/lib/catalog/enabled";
-import { getCatalog, kitMinimo } from "@/lib/catalog/repo";
+import { getCatalog } from "@/lib/catalog/repo";
 import { KIT_IMAGES } from "@/lib/catalog/media";
 import { formatMXN } from "@/lib/money";
 import { SOCIAL } from "@/lib/social";
@@ -47,7 +46,6 @@ export default async function TiendaInicio() {
   if (!storeEnabled()) notFound();
   const catalog = await getCatalog();
   const { selections, categories, kits } = catalog;
-  const fromCents = kitMinimo(catalog) ?? 0;
 
   return (
     <>
@@ -70,7 +68,7 @@ export default async function TiendaInicio() {
             Arma tu <em>kit.</em>
           </h1>
           <p className={styles.heroLede}>
-            Seis botellas elegidas por ti, con el envío incluido en el precio. Kits desde {formatMXN(fromCents)}.
+            Seis botellas elegidas por ti, mezcladas como quieras y con el envío incluido en el precio.
           </p>
           <div className={styles.heroActions}>
             <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
@@ -122,17 +120,9 @@ export default async function TiendaInicio() {
               {g.description && <p className={styles.groupDesc}>{g.description}</p>}
               <div className={styles.groupFoot}>
                 <div>
-                  <MonoTag>Kit de 6</MonoTag>
-                  <p className={styles.range}>
-                    {g.kitMinCents === g.kitMaxCents ? (
-                      <Price cents={g.kitMinCents} size="md" />
-                    ) : (
-                      <>
-                        <Price cents={g.kitMinCents} size="md" unit="" /> <span className={styles.rangeSep}>a</span>{" "}
-                        <Price cents={g.kitMaxCents} size="md" />
-                      </>
-                    )}
-                  </p>
+                  <MonoTag>Kit de 6 · envío incluido</MonoTag>
+                  {/* Sin rango de precios (9 dic 2026): el precio del kit se ve al armarlo, botella por botella. */}
+                  <p className={styles.groupInvite}>Tú eliges las 6 botellas y ves el total mientras armas.</p>
                 </div>
                 <Link href={selections.length > 1 ? `/arma-tu-kit?seleccion=${g.id}` : "/arma-tu-kit"} className={styles.groupLink}>
                   Armar con {g.name} <Icon name="arrow" size={16} />

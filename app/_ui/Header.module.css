@@ -31,6 +31,7 @@
   text-decoration: none;
   padding: 12px 0;
   display: inline-block;
+  white-space: nowrap;
 }
 .navLink:hover { color: var(--vv-vino); }
 .navSocial { display: none; }
@@ -50,6 +51,8 @@
   flex-direction: column;
   gap: 2px;
   min-width: 200px;
+  width: max-content;
+  max-width: 320px;
   padding: var(--s-2);
   border: 1px solid var(--line);
   border-radius: var(--r-card);
@@ -70,6 +73,8 @@
   text-decoration: none;
 }
 .dropdownLink:hover { background: rgb(10 2 6 / 0.05); color: var(--vv-vino); }
+/* "Ver todos los servicios": separado del resto y en color vino. */
+.dropdownAll { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--vv-vino); }
 
 .actions { display: flex; align-items: center; gap: var(--s-2); }
 .cart,
@@ -94,8 +99,8 @@
 /* Inter deja más aire arriba de las letras que abajo: sin esto la cámara se ve más alta que el texto. */
 .scan svg { flex: none; transform: translateY(2px); }
 .scanIcon { display: none; color: var(--vv-vino); }
-@media (min-width: 901px) { .soloMovil { display: none; } }
-@media (max-width: 1180px) {
+@media (min-width: 1101px) { .soloMovil { display: none; } }
+@media (max-width: 1279px) {
   .scan { display: none; }
   .scanIcon { display: grid; }
 }
@@ -117,10 +122,11 @@
 }
 .menuBtn { display: none; }
 
-@media (max-width: 900px) { /* con Descubrir y Nosotros, la barra completa necesita más de 900 px */
+/* "Arma tu kit" se queda a la vista hasta el celular. */
+@media (max-width: 900px) { .cta { display: none; } }
+@media (max-width: 1100px) { /* con Descubrir, Servicios y Nosotros, la barra completa necesita más de 1100 px */
   .menuBtn { display: grid; }
   .actions { margin-left: auto; }
-  .cta { display: none; }
   .nav {
     position: absolute;
     top: 100%;

@@ -13,6 +13,7 @@ const CORREO = "hola@viviendovino.com";
 const DOMICILIO = "Bv. Adolfo Ruiz Cortines 3642, Costa de Oro, 94299 Boca del Río, Ver.";
 
 export const CONTACTO = {
+  // Solo informativo en el sitio (sin enlace para llamar). href queda para quien lo necesite fuera de la tienda.
   telefono: { texto: formatear(NUMERO), href: `tel:+52${NUMERO}` },
   // wa.me con 52 + 10 dígitos (México ya no usa el "1" de celular) y el mensaje codificado.
   whatsapp: { texto: formatear(WHATSAPP_DIGITOS), href: `https://wa.me/52${WHATSAPP_DIGITOS}?text=${encodeURIComponent(WHATSAPP_MENSAJE)}` },

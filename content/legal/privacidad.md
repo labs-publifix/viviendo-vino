@@ -12,7 +12,7 @@ Este Aviso de Privacidad se emite en cumplimiento de la Ley Federal de Protecci�
 
 **Rafael Aguirre Palencia**, persona física con actividad empresarial, operador del sitio viviendovino.com, con domicilio en Bv. Adolfo Ruiz Cortines 3642, Costa de Oro, C.P. 94299, Boca del Río, Veracruz, México, es el responsable del tratamiento de tus datos personales.
 
-Para cualquier tema relacionado con tus datos personales: [**hola@viviendovino.com**](mailto:hola@viviendovino.com) · Teléfono y WhatsApp [229 132 5000](tel:+522291325000).
+Para cualquier tema relacionado con tus datos personales: [**hola@viviendovino.com**](mailto:hola@viviendovino.com) · Teléfono y WhatsApp 229 132 5000.
 
 ## 2. Datos personales que tratamos
 

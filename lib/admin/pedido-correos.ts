@@ -1,6 +1,6 @@
 import "server-only";
 import { Resend } from "resend";
-import { CONTACTO, renderNuevoPedidoEquipo, renderPagoRechazado, renderPedidoConfirmado, renderPedidoEntregado, renderPedidoEnviado, type PedidoCorreo } from "@/lib/email/pedido";
+import { CONTACTO, renderCobroRechazadoEquipo, renderNuevoPedidoEquipo, renderPagoRechazado, renderPedidoConfirmado, renderPedidoEntregado, renderPedidoEnviado, type PedidoCorreo } from "@/lib/email/pedido";
 import { registrarCorreo, type TipoCorreo } from "@/lib/email/registro";
 import { registrarCompraLista } from "@/lib/lista/regalo";
 import { unirFolios } from "./pedidos";
@@ -12,11 +12,11 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export type CorreoPedido = "pagado" | "enviado" | "entregado" | "rechazado";
 
-async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; email: string; pagadoAt: string | null }) | null> {
+async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; email: string; telefono: string; pagadoAt: string | null }) | null> {
   const db = supabaseAdmin();
   const { data: p } = await db
     .from("pedidos")
-    .select("id, folio, prueba, aliado_id, cliente_nombre, cliente_email, total_centavos, descuento_centavos, codigo, calle, colonia, codigo_postal, ciudad, estado_mx, recibe, paqueteria, guia, pagado_at")
+    .select("id, folio, prueba, aliado_id, cliente_nombre, cliente_email, cliente_telefono, factura, total_centavos, descuento_centavos, codigo, calle, colonia, codigo_postal, ciudad, estado_mx, recibe, paqueteria, guia, pagado_at")
     .eq("id", id)
     .maybeSingle();
   if (!p) return null;
@@ -32,6 +32,8 @@ async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; ema
     prueba: p.prueba,
     aliadoId: p.aliado_id,
     email: p.cliente_email,
+    telefono: (p.cliente_telefono as string | null) ?? "",
+    factura: Boolean(p.factura),
     cliente: p.cliente_nombre,
     total: p.total_centavos,
     descuento: Number(p.descuento_centavos ?? 0),
@@ -43,6 +45,28 @@ async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; ema
     plazo: (plazoR.data?.plazo_entrega_texto as string | null) ?? "",
     pagadoAt: (p.pagado_at as string | null) ?? null,
   };
+}
+
+/**
+ * Avisos internos de pagos (9 dic 2026): admin y atención activos, más hola@viviendovino.com. La gente de los
+ * aliados no los recibe.
+ */
+async function equipoInterno(): Promise<string[]> {
+  const { data } = await supabaseAdmin().from("admin_usuarios").select("email, rol").eq("activo", true);
+  const internos = (data ?? []).filter((u) => u.rol === "admin" || u.rol === "atencion").map((u) => String(u.email).toLowerCase());
+  return [...new Set([...internos, CONTACTO.toLowerCase()])];
+}
+
+/**
+ * Un cobro con tarjeta de esta compra no se aprobó (al cobrar, después del reto del banco o tras la revisión
+ * antifraude): aviso al equipo interno con el motivo y los datos del cliente para darle seguimiento.
+ */
+export async function avisarCobroRechazado(compraId: string, r: { motivo: string; codigo: string; estado: string }, origen: string): Promise<void> {
+  const pedidos = await leerCompra(compraId);
+  if (!pedidos.length) return;
+  const resumen = resumenCompra(pedidos);
+  const correo = renderCobroRechazadoEquipo(resumen, r, `${origen}/admin/pedidos/${pedidos[0].id}`);
+  for (const to of await equipoInterno()) await mandar(pedidos[0], "cobro_rechazado_equipo", "equipo", to, correo);
 }
 
 /** Correos del equipo que deben enterarse de un pedido nuevo: admin, atención y la gente activa de ese aliado. */

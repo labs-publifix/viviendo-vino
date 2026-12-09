@@ -231,7 +231,7 @@ function AnuncioForm({ item, desde, onDone }: { item?: Item; desde: number | nul
         required
         autoFocus
         error={e.texto}
-        hint={`${texto.length} de ${TEXTO_MAX} caracteres. Corto y directo: la barra corre. Escribe {desde} y la tienda pone el precio del kit más barato al momento${desdeTexto ? ` (hoy ${desdeTexto})` : ""}.`}
+        hint={`${texto.length} de ${TEXTO_MAX} caracteres. Corto y directo: la barra corre. La tienda ya no muestra precios de kit (el cliente ve el total al armar); si aun así escribes {desde}, se cambia por el precio del kit más barato${desdeTexto ? ` (hoy ${desdeTexto})` : ""}.`}
       />
       <TextField
         name="enlace"

@@ -64,6 +64,6 @@ Puedes cancelar tu pedido mientras no hayas recibido el correo de notificación 
 
 ## 9. Contacto
 
-Correo: [hola@viviendovino.com](mailto:hola@viviendovino.com) · Teléfono y WhatsApp: [229 132 5000](tel:+522291325000) · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
+Correo: [hola@viviendovino.com](mailto:hola@viviendovino.com) · Teléfono y WhatsApp: 229 132 5000 · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
 
 *El abuso en el consumo de este producto es nocivo para la salud. Venta exclusiva a mayores de 18 años.*

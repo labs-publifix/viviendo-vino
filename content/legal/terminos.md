@@ -12,7 +12,7 @@ descripcion: "Términos y condiciones de uso y venta de viviendovino.com: kits d
 
 El sitio web viviendovino.com (el "Sitio") es operado por **Rafael Aguirre Palencia**, persona física con actividad empresarial, con Registro Federal de Contribuyentes **AUPR721031KMA**, y domicilio en Bv. Adolfo Ruiz Cortines 3642, Costa de Oro, C.P. 94299, Boca del Río, Veracruz, México (en adelante, "viviendovino.com" o "nosotros").
 
-Correo: [hola@viviendovino.com](mailto:hola@viviendovino.com) · Teléfono y WhatsApp: [229 132 5000](tel:+522291325000) · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
+Correo: [hola@viviendovino.com](mailto:hola@viviendovino.com) · Teléfono y WhatsApp: 229 132 5000 · Lunes a viernes, 9:00 a 18:00 (hora del centro de México)
 
 ## 2. Aceptación
 

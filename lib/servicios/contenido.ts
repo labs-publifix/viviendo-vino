@@ -386,7 +386,7 @@ export const SERVICIOS: Servicio[] = [
     motivo: "regalos",
     seo: {
       titulo: "Regalos corporativos con vino · Viviendo Vino",
-      descripcion: "Kits de 6 botellas seleccionados por Rafael Aguirre para clientes, equipos y aliados: según tu presupuesto y tu destinatario, con vinos de distintas regiones y envío incluido.",
+      descripcion: "Kits de 6 botellas seleccionados por Rafael Aguirre para clientes, equipos y aliados, con cajas de madera, estuches, accesorios y productos gourmet. Según tu presupuesto y tu destinatario.",
     },
     hero: {
       titulo: "Regalos corporativos con vino, elegidos por un conocedor",
@@ -429,6 +429,14 @@ export const SERVICIOS: Servicio[] = [
               {
                 titulo: "Vinos de distintas regiones",
                 texto: "Tintos, blancos, rosados y espumosos, para que cada regalo tenga carácter y no se parezca al de otra empresa.",
+              },
+              {
+                titulo: "Cajas de madera y estuches",
+                texto: "Para que el regalo luzca desde que se recibe: presenta los vinos en cajas de madera o en estuches.",
+              },
+              {
+                titulo: "Accesorios y productos gourmet",
+                texto: "Complementa el vino con accesorios para servirlo y disfrutarlo, y con productos gourmet para acompañarlo. Al cotizar te mostramos las opciones disponibles.",
               },
               { titulo: "Envío incluido", texto: "El precio de cada kit ya incluye el envío." },
             ],
