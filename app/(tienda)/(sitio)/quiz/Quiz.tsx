@@ -9,6 +9,7 @@ import { loadProfile, saveProfile, sessionId, track, visitOrigin, type SavedProf
 import { PREGUNTAS, TEXTOS, perfilById, type PreguntaUI } from "@/lib/quiz/config";
 import type { QuizResult } from "@/lib/quiz/result";
 import { useHydrated } from "@/lib/use-hydrated";
+import { QuizFoto } from "./QuizFoto";
 import { Result } from "./Result";
 import styles from "./quiz.module.css";
 
@@ -308,37 +309,69 @@ function Intro({ saved, onStart }: { saved: SavedProfile | null; onStart: (repea
   const perfil = saved ? perfilById(saved.perfil) : undefined;
   return (
     <div className={styles.intro}>
-      <header className={styles.introHead}>
-        <NumberedLabel>Quiz IA</NumberedLabel>
-        <Heading level={1} size="section">
-          Dinos cómo eres. Te armamos tu caja.
-        </Heading>
-        <p className={styles.lede}>
-          Ocho preguntas sobre café, limonada y ocasiones, no sobre uvas. Al final, una caja de 6 botellas lista para el carrito, con el porqué de cada vino.
-        </p>
-        <p className={styles.detail}>
-          <Icon name="clock" size={16} /> Toma unos 90 segundos.
-        </p>
-      </header>
+      <div className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <header className={styles.introHead}>
+            <NumberedLabel>Quiz IA</NumberedLabel>
+            <Heading level={1} size="section">
+              Dinos cómo eres. Te armamos tu caja.
+            </Heading>
+            <p className={styles.lede}>
+              Ocho preguntas sobre café, limonada y ocasiones, no sobre uvas. Al final, una caja de 6 botellas lista para el carrito, con el porqué de cada vino.
+            </p>
+            <p className={styles.detail}>
+              <Icon name="clock" size={16} /> Toma unos 90 segundos.
+            </p>
+          </header>
 
-      {perfil ? (
-        <div className={styles.savedCard}>
-          <p className={styles.savedLabel}>Tu perfil de la última vez</p>
-          <p className={styles.savedName}>{perfil.nombre}</p>
-          <p className={styles.savedText}>Solo te preguntamos para qué es la caja y cuánto quieres invertir.</p>
-          <Button type="button" size="lg" block onClick={() => onStart(true)}>
-            Usar mi perfil de la última vez
-          </Button>
-          <Button type="button" variant="secondary" block onClick={() => onStart(false)}>
-            Empezar de cero
-          </Button>
+          {perfil ? (
+            <div className={styles.savedCard}>
+              <p className={styles.savedLabel}>Tu perfil de la última vez</p>
+              <p className={styles.savedName}>{perfil.nombre}</p>
+              <p className={styles.savedText}>Solo te preguntamos para qué es la caja y cuánto quieres invertir.</p>
+              <Button type="button" size="lg" block onClick={() => onStart(true)}>
+                Usar mi perfil de la última vez
+              </Button>
+              <Button type="button" variant="secondary" block onClick={() => onStart(false)}>
+                Empezar de cero
+              </Button>
+            </div>
+          ) : (
+            <div className={styles.cta}>
+              <Button type="button" size="lg" block onClick={() => onStart(false)}>
+                Empezar el quiz
+              </Button>
+            </div>
+          )}
+          <p className={styles.legal}>Al empezar confirmas que tienes 18 años o más. Usamos tus respuestas para armar tu caja; el correo nunca se pide antes del resultado.</p>
         </div>
-      ) : (
-        <Button type="button" size="lg" block onClick={() => onStart(false)}>
-          Empezar
-        </Button>
-      )}
-      <p className={styles.legal}>Al empezar confirmas que tienes 18 años o más. Usamos tus respuestas para armar tu caja; el correo nunca se pide antes del resultado.</p>
+
+        <figure className={styles.heroMedia}>
+          <QuizFoto sizes="(min-width: 1200px) 600px, (min-width: 900px) 50vw, 100vw" className={styles.heroImg} prioridad />
+        </figure>
+      </div>
+
+      {/* Cómo funciona: lo que pasa en el quiz, en tres pasos. */}
+      <section className={styles.pasos} aria-labelledby="quiz-pasos">
+        <h2 id="quiz-pasos" className={styles.pasosTitle}>Cómo funciona</h2>
+        <ol className={styles.pasosLista}>
+          <li>
+            <span className={styles.pasoNum}>01</span>
+            <p className={styles.pasoTitulo}>Contesta ocho preguntas</p>
+            <p className={styles.pasoTexto}>Sobre lo que te gusta comer y beber y para qué es la caja. Sin términos de cata y sin teclear.</p>
+          </li>
+          <li>
+            <span className={styles.pasoNum}>02</span>
+            <p className={styles.pasoTitulo}>Te armamos una caja de 6</p>
+            <p className={styles.pasoTexto}>Elegimos seis botellas del catálogo según tu perfil y te decimos por qué va cada una.</p>
+          </li>
+          <li>
+            <span className={styles.pasoNum}>03</span>
+            <p className={styles.pasoTitulo}>Agrégala o ajústala</p>
+            <p className={styles.pasoTexto}>Llévala al carrito tal cual o cambia botellas en el armador. La próxima vez solo son dos preguntas.</p>
+          </li>
+        </ol>
+      </section>
     </div>
   );
 }

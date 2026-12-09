@@ -5,8 +5,8 @@ import { Icon } from "@/app/_ui/Icon";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { RAFA_PHOTO } from "@/lib/about";
 import { getArticles, toSummary } from "@/lib/blog/content";
-import { TYPE_LABELS } from "@/lib/catalog/types";
 import { SOCIAL } from "@/lib/social";
+import { QuizFoto } from "../quiz/QuizFoto";
 import styles from "./descubre.module.css";
 
 // Secciones de la portada que llevan a Wine Scan, Quiz IA, Nosotros, Blog e Instagram (oct 2026; Wine Scan va
@@ -15,16 +15,6 @@ import styles from "./descubre.module.css";
 // editoriales, sin número. Solo estructura y contenido: el quiz, el escáner y el blog llegan después.
 
 const INSTAGRAM = SOCIAL.find((s) => s.id === "instagram")!;
-
-// Botellas reales del catálogo para ilustrar la sugerencia del quiz (decorativo).
-const QUIZ_BOTTLES = [
-  "/img/vinos/soave-doc-2024.webp",
-  "/img/vinos/pinot-grigio-delle-venezie-doc-blush-rosado-2025.webp",
-  "/img/vinos/merlot-veneto-igt-2024.webp",
-  "/img/vinos/langhe-nebbiolo.webp",
-  "/img/vinos/montepulciano-d-abruzzo-doc-2024.webp",
-  "/img/vinos/falanghina-puglia-igt.webp",
-];
 
 export async function Descubre() {
   const recientes = (await getArticles()).slice(0, 3).map(toSummary);
@@ -79,28 +69,9 @@ export async function Descubre() {
           </div>
         </div>
 
-        {/* Ilustración del quiz: avance, opciones y el kit sugerido. Decorativa. */}
-        <div className={styles.visual} aria-hidden="true">
-          <div className={styles.quizCard}>
-            <ol className={styles.quizSteps}>
-              {[0, 1, 2, 3].map((i) => (
-                <li key={i} className={i < 2 ? styles.done : undefined} />
-              ))}
-            </ol>
-            <ul className={styles.quizOptions}>
-              {Object.values(TYPE_LABELS).map((label, i) => (
-                <li key={label} className={i === 2 ? styles.picked : undefined}>
-                  {label}
-                </li>
-              ))}
-            </ul>
-            <ul className={styles.quizKit}>
-              {QUIZ_BOTTLES.map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element -- fotos ya optimizadas
-                <li key={src}><img src={src} alt="" width={880} height={1184} loading="lazy" decoding="async" /></li>
-              ))}
-            </ul>
-          </div>
+        {/* Foto real de personas haciendo el quiz (9 dic 2026): antes era una ilustración que parecía parte de la interfaz. */}
+        <div className={styles.visual}>
+          <QuizFoto sizes="(min-width: 1200px) 560px, (min-width: 900px) 46vw, 100vw" className={styles.quizPhoto} />
         </div>
       </section>
 

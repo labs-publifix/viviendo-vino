@@ -1,10 +1,12 @@
 /* Quiz IA. Sitio claro, Inter, vino solo como acento (Manual §6). Móvil primero: tarjetas grandes, un dedo. */
 
 .page {
-  max-width: 680px;
+  max-width: var(--container);
   margin: 0 auto;
   padding: var(--s-6) var(--gutter) var(--s-9);
 }
+/* La entrada usa el ancho completo; preguntas, carga y resultado siguen en una columna de lectura. */
+.page > :not(.intro) { max-width: 680px; margin-inline: auto; }
 @media (min-width: 768px) { .page { padding-top: var(--s-7); } }
 
 .stack { display: flex; flex-direction: column; gap: var(--s-5); }
@@ -14,9 +16,46 @@
 .legal { margin: 0; font-size: 12px; color: var(--muted); }
 h2[tabindex="-1"]:focus, h1[tabindex="-1"]:focus { outline: none; }
 
-/* Entrada */
-.intro { display: flex; flex-direction: column; gap: var(--s-6); }
+/* Entrada: foto real y texto lado a lado en escritorio; en móvil la foto va primero. */
+.intro { display: flex; flex-direction: column; gap: var(--s-8); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: center; }
+.heroCopy { display: flex; flex-direction: column; gap: var(--s-5); }
+.heroMedia { order: -1; margin: 0; }
+.heroImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 45% 50%;
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
 .introHead { display: flex; flex-direction: column; gap: var(--s-3); }
+.cta { max-width: 420px; }
+
+/* Cómo funciona */
+.pasos { display: flex; flex-direction: column; gap: var(--s-5); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.pasosTitle { margin: 0; font-size: var(--t-subtitle); font-weight: 800; letter-spacing: -0.02em; }
+.pasosLista { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); margin: 0; padding: 0; list-style: none; }
+.pasosLista li { display: flex; flex-direction: column; gap: var(--s-2); }
+.pasosLista p { margin: 0; }
+.pasoNum { font-family: var(--font-label); font-size: 12px; letter-spacing: 0.1em; color: var(--vv-vino); font-variant-numeric: tabular-nums; }
+.pasoTitulo { font-size: var(--t-body-lg); font-weight: 700; }
+.pasoTexto { color: var(--muted); max-width: 32rem; }
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .heroImg { aspect-ratio: 16 / 9; object-position: 45% 40%; }
+}
+@media (min-width: 900px) {
+  .pasosLista { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+}
+@media (min-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-8); }
+  .heroCopy h1 { text-wrap: balance; }
+  .heroMedia { order: 0; }
+  .heroImg { aspect-ratio: 5 / 4; }
+}
 .lede { margin: 0; max-width: 40rem; font-size: var(--t-body-lg); color: var(--muted); }
 .detail { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0; font-family: var(--font-label); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .savedCard {
