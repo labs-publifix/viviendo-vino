@@ -1,0 +1,36 @@
+/* Plan venta por botella · complementa ../cierre/cierre.css (mismos tokens de marca) */
+.dec { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-top: 6px; }
+.dec th { padding: 5px 6px; }
+.dec td { padding: 6px 6px; }
+.dec td.n { font-family: Mono; color: var(--vino); width: 26px; }
+.dec td.q { font-weight: 700; width: 2.05in; }
+.dec td.rec { color: var(--gris); }
+.dec td.rec b { color: var(--negro); }
+.dec td.box { width: 1.15in; white-space: nowrap; font-size: 8pt; color: var(--gris); }
+.cb { display: inline-block; width: 9px; height: 9px; border: 1.3px solid var(--negro); border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.tag { display: inline-block; font-family: Mono; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
+.tag.alta { background: var(--vino); color: var(--hueso); }
+.tag.media { background: var(--hueso); color: var(--vino); }
+
+.card { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 13px 8px; margin-bottom: 7px; background: #fff; break-inside: avoid; }
+.card .top { display: flex; align-items: baseline; gap: 10px; }
+.card .num { font-family: Mono; font-size: 8pt; color: var(--vino); }
+.card h4 { font-size: 10.6pt; margin: 0; }
+.card .por { font-size: 8.4pt; color: var(--gris); margin: 2px 0 5px; }
+.card .ops { display: grid; gap: 4px; margin: 0 0 6px; }
+.card .op { display: grid; grid-template-columns: 14px 1fr; gap: 6px; font-size: 8.6pt; align-items: start; }
+.card .op .cb { margin-top: 3px; }
+.card .op.reco { background: var(--papel); border-radius: 6px; padding: 2px 4px; margin: 0 -4px; }
+.card .op.reco b::after { content: "Recomendado"; font-family: Mono; font-size: 6pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hueso); background: var(--vino); border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+.card .firma { display: flex; gap: 14px; font-family: Mono; font-size: 6.8pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris-claro); border-top: 1px dashed var(--linea); padding-top: 5px; }
+.card .firma span { flex: 1; border-bottom: 1px solid var(--linea); padding-bottom: 7px; }
+
+.nota { border-left: 3px solid var(--vino); background: var(--papel); border-radius: 0 10px 10px 0; padding: 8px 12px; margin: 6px 0 10px; font-size: 8.8pt; }
+.nota p:last-child { margin: 0; }
+.alerta { border-left-color: var(--carmin); }
+.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.lista-check { list-style: none; padding: 0; margin: 4px 0 8px; }
+.lista-check li { display: grid; grid-template-columns: 15px 1fr; gap: 6px; font-size: 8.8pt; margin-bottom: 4px; }
+.lista-check li .cb { margin-top: 3px; }
+.mini td, .mini th { font-size: 8pt; padding: 4px 6px; }
+.res { background: var(--hueso); }
