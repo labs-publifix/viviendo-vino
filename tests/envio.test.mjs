@@ -1,42 +1,53 @@
 // Venta por botella (plan del 15 dic 2026): envío por selección, carrito por botella y reparto con envío. `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONFIG_ENVIO_INICIAL, TARIFA_ESTANDAR, avanceEnvioGratis, cobroPorBotellas, envioSeleccion, validarTarifa } from "../lib/envio/rules.ts";
+import { CONFIG_ENVIO_INICIAL, TARIFA_ESTANDAR, avanceEnvioGratis, cajasPara, cobroPorBotellas, envioSeleccion, validarTarifa } from "../lib/envio/rules.ts";
 import { MAX_BOTELLAS, agregar, desdeKits, fijarCantidad, puedeAgregar, validarLineas } from "../lib/cart/lineas.ts";
 import { comisionMPEstimada, repartirCompra } from "../lib/admin/pedidos-rules.ts";
 import { aplicarDescuento, descuentoNominal, textoMotivo, textoValor } from "../lib/descuentos/rules.ts";
 
 const cfg = CONFIG_ENVIO_INICIAL;
 
-test("tabla estándar: $115 por cada caja de hasta 3 botellas (Matriz de envíos)", () => {
-  assert.deepEqual([1, 3, 4, 6, 7, 12, 22, 24].map((n) => cobroPorBotellas(n, TARIFA_ESTANDAR)), [11500, 11500, 23000, 23000, 34500, 46000, 92000, 92000]);
+test("tabla estándar (cotizador de Tres Guerras): caja chica $172.84, caja de 6 $374.68, cobro redondeado a $5", () => {
+  assert.deepEqual([1, 2, 3, 5, 7, 8, 9, 13, 24].map((n) => cajasPara(n)), [
+    { grandes: 0, chicas: 1 }, { grandes: 0, chicas: 1 }, { grandes: 1, chicas: 0 }, { grandes: 1, chicas: 0 },
+    { grandes: 1, chicas: 1 }, { grandes: 1, chicas: 1 }, { grandes: 2, chicas: 0 }, { grandes: 2, chicas: 1 }, { grandes: 4, chicas: 0 },
+  ]);
+  assert.deepEqual(TARIFA_ESTANDAR.map((t) => [t.hastaBotellas, t.costoCentavos, t.cobroCentavos]), [
+    [2, 17284, 17500], [6, 37468, 37500], [8, 54752, 55000], [12, 74936, 75000],
+    [14, 92220, 92500], [18, 112404, 112500], [20, 129688, 130000], [24, 149872, 150000],
+  ]);
+  assert.deepEqual([1, 2, 3, 6, 7, 12, 24].map((n) => cobroPorBotellas(n, TARIFA_ESTANDAR)), [17500, 17500, 37500, 37500, 55000, 75000, 150000]);
   assert.equal(cobroPorBotellas(25, TARIFA_ESTANDAR), null, "más del tope no tiene tarifa");
   assert.equal(cobroPorBotellas(0, TARIFA_ESTANDAR), null);
   assert.equal(cobroPorBotellas(1.5, TARIFA_ESTANDAR), null);
 });
 
-test("envío por selección: debajo de $2,000 paga la tabla y el aliado la recibe; desde $2,000 es gratis con apoyo de $200", () => {
+test("envío por selección: debajo de $2,000 paga la tabla y el aliado la recibe; desde $2,000 es gratis con apoyo del 50 % del costo real", () => {
   const paga = envioSeleccion({ subtotalCentavos: 69000, botellas: 1 }, cfg, TARIFA_ESTANDAR);
-  assert.deepEqual(paga, { ok: true, gratis: false, clienteCentavos: 11500, aliadoCentavos: 11500, apoyoCentavos: 0, faltaCentavos: 131000 });
-  const justo = envioSeleccion({ subtotalCentavos: 200000, botellas: 4 }, cfg, TARIFA_ESTANDAR);
-  assert.deepEqual(justo, { ok: true, gratis: true, clienteCentavos: 0, aliadoCentavos: 20000, apoyoCentavos: 20000, faltaCentavos: 0 });
+  assert.deepEqual(paga, { ok: true, gratis: false, clienteCentavos: 17500, aliadoCentavos: 17500, apoyoCentavos: 0, faltaCentavos: 131000 });
+  const seis = envioSeleccion({ subtotalCentavos: 240000, botellas: 6 }, cfg, TARIFA_ESTANDAR);
+  assert.deepEqual(seis, { ok: true, gratis: true, clienteCentavos: 0, aliadoCentavos: 18734, apoyoCentavos: 18734, faltaCentavos: 0 }, "50 % de $374.68");
+  const doce = envioSeleccion({ subtotalCentavos: 360000, botellas: 12 }, cfg, TARIFA_ESTANDAR);
+  assert.equal(doce.ok && doce.apoyoCentavos, 37468, "50 % de $749.36");
   const casi = envioSeleccion({ subtotalCentavos: 199999, botellas: 4 }, cfg, TARIFA_ESTANDAR);
   assert.equal(casi.ok && casi.gratis, false);
-  assert.equal(casi.ok && casi.clienteCentavos, 23000);
+  assert.equal(casi.ok && casi.clienteCentavos, 37500);
   assert.deepEqual(envioSeleccion({ subtotalCentavos: 0, botellas: 0 }, cfg, TARIFA_ESTANDAR), { ok: false, error: "sin-botellas" });
-  assert.deepEqual(envioSeleccion({ subtotalCentavos: 50000, botellas: 4 }, cfg, [{ hastaBotellas: 3, cobroCentavos: 9900 }]), { ok: false, error: "sin-tarifa" });
+  assert.deepEqual(envioSeleccion({ subtotalCentavos: 50000, botellas: 4 }, cfg, [{ hastaBotellas: 3, cobroCentavos: 9900, costoCentavos: 9900 }]), { ok: false, error: "sin-tarifa" });
   assert.equal(avanceEnvioGratis(100000, cfg), 0.5);
   assert.equal(avanceEnvioGratis(300000, cfg), 1);
 });
 
 test("tabla del panel: escalones válidos, ordenados y que llegan al tope", () => {
-  const ok = validarTarifa([{ hasta: "6", cobro: "189" }, { hasta: "3", cobro: "$139" }, { hasta: "", cobro: "" }, { hasta: "24", cobro: "389.50" }], 24);
-  assert.deepEqual(ok, { ok: true, tabla: [{ hastaBotellas: 3, cobroCentavos: 13900 }, { hastaBotellas: 6, cobroCentavos: 18900 }, { hastaBotellas: 24, cobroCentavos: 38950 }] });
-  assert.equal(validarTarifa([{ hasta: "12", cobro: "200" }], 24).ok, false, "no llega a 24");
-  assert.equal(validarTarifa([{ hasta: "3", cobro: "200" }, { hasta: "24", cobro: "150" }], 24).ok, false, "más botellas no cobra menos");
-  assert.equal(validarTarifa([{ hasta: "3", cobro: "100" }, { hasta: "3", cobro: "120" }, { hasta: "24", cobro: "300" }], 24).ok, false, "tope repetido");
-  assert.equal(validarTarifa([{ hasta: "30", cobro: "100" }], 24).ok, false);
-  assert.equal(validarTarifa([{ hasta: "24", cobro: "abc" }], 24).ok, false);
+  const ok = validarTarifa([{ hasta: "6", cobro: "375", costo: "374.68" }, { hasta: "2", cobro: "$175", costo: "172.84" }, { hasta: "", cobro: "", costo: "" }, { hasta: "24", cobro: "1,500", costo: "1498.72" }], 24);
+  assert.deepEqual(ok, { ok: true, tabla: [{ hastaBotellas: 2, cobroCentavos: 17500, costoCentavos: 17284 }, { hastaBotellas: 6, cobroCentavos: 37500, costoCentavos: 37468 }, { hastaBotellas: 24, cobroCentavos: 150000, costoCentavos: 149872 }] });
+  assert.equal(validarTarifa([{ hasta: "12", cobro: "200", costo: "200" }], 24).ok, false, "no llega a 24");
+  assert.equal(validarTarifa([{ hasta: "3", cobro: "200", costo: "200" }, { hasta: "24", cobro: "150", costo: "150" }], 24).ok, false, "más botellas no cobra menos");
+  assert.equal(validarTarifa([{ hasta: "3", cobro: "100", costo: "100" }, { hasta: "3", cobro: "120", costo: "120" }, { hasta: "24", cobro: "300", costo: "300" }], 24).ok, false, "tope repetido");
+  assert.equal(validarTarifa([{ hasta: "30", cobro: "100", costo: "100" }], 24).ok, false);
+  assert.equal(validarTarifa([{ hasta: "24", cobro: "abc", costo: "1" }], 24).ok, false);
+  assert.equal(validarTarifa([{ hasta: "24", cobro: "100", costo: "" }], 24).ok, false, "falta el costo real");
   assert.equal(validarTarifa([], 24).ok, false);
 });
 
@@ -84,18 +95,18 @@ test("validar el carrito: agrupa por selección con precios del catálogo", () =
   assert.equal(validarLineas([{ slug: "x", quantity: 1 }], wines).error, "unknown-wine");
 });
 
-test("reparto con envío (ejemplo del plan): una selección gratis y otra que paga envío, un solo cobro", () => {
-  // Terra Rossa: $2,310 de botellas, acordado 80 % ($1,848), envío gratis → el aliado recibe $1,848 + $200.
-  // Valle Alto: $690, acordado $552, paga $139 de envío → el aliado recibe $552 + $139.
+test("reparto con envío: una selección gratis y otra que paga envío, un solo cobro", () => {
+  // Selección 1: 5 botellas, $2,310, acordado 80 % ($1,848), envío gratis → el aliado recibe $1,848 + $187.34 (50 % de $374.68).
+  // Selección 2: 1 botella de $690, acordado $552, paga $175 de envío → el aliado recibe $552 + $175.
   const r = repartirCompra([
-    { subtotal: 231000, aliado: 184800, envioCliente: 0, envioAliado: 20000 },
-    { subtotal: 69000, aliado: 55200, envioCliente: 13900, envioAliado: 13900 },
+    { subtotal: 231000, aliado: 184800, envioCliente: 0, envioAliado: 18734 },
+    { subtotal: 69000, aliado: 55200, envioCliente: 17500, envioAliado: 17500 },
   ]);
-  assert.deepEqual(r.map((x) => x.total), [231000, 82900]);
-  assert.equal(r[0].total + r[1].total, 313900, "el cliente paga $3,139");
-  assert.deepEqual(r.map((x) => x.aliado), [204800, 69100]);
-  assert.deepEqual(r.map((x) => x.margen), [26200, 13800], "VV: $262 y $138 antes de Mercado Pago");
-  assert.equal(r[0].mp + r[1].mp, comisionMPEstimada(313900), "una sola comisión, sobre todo el cobro");
+  assert.deepEqual(r.map((x) => x.total), [231000, 86500]);
+  assert.equal(r[0].total + r[1].total, 317500, "el cliente paga $3,175");
+  assert.deepEqual(r.map((x) => x.aliado), [203534, 72700]);
+  assert.deepEqual(r.map((x) => x.margen), [27466, 13800], "VV: $274.66 y $138 antes de Mercado Pago");
+  assert.equal(r[0].mp + r[1].mp, comisionMPEstimada(317500), "una sola comisión, sobre todo el cobro");
   for (const x of r) assert.equal(x.total - x.aliado, x.margen);
 });
 
@@ -113,10 +124,10 @@ test("descuentos con envío: el piso incluye el envío del aliado; el código de
   // Con margen suficiente, el envío se regala completo.
   const ok = aplicarDescuento({ tipo: "envio_gratis", valor: 0, topeCentavos: null }, 150000, 90000, { cliente: 23000, aliado: 23000 });
   assert.deepEqual(ok, { descuento: 23000, recortado: false, nominal: 23000 });
-  // El apoyo de $200 de un envío gratis también entra al piso.
-  const conApoyo = aplicarDescuento({ tipo: "monto", valor: 50000, topeCentavos: null }, 231000, 184800, { cliente: 0, aliado: 20000 });
+  // El apoyo de un envío gratis también entra al piso.
+  const conApoyo = aplicarDescuento({ tipo: "monto", valor: 50000, topeCentavos: null }, 231000, 184800, { cliente: 0, aliado: 18734 });
   const t2 = 231000 - conApoyo.descuento;
-  assert.ok(t2 - comisionMPEstimada(t2) >= 204800);
+  assert.ok(t2 - comisionMPEstimada(t2) >= 184800 + 18734);
   // Reparto con descuento por pedido (código de envío gratis en dos selecciones).
   const r = repartirCompra([
     { subtotal: 150000, aliado: 90000, envioCliente: 23000, envioAliado: 23000 },

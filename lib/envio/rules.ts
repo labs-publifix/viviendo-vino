@@ -3,43 +3,67 @@
 //
 // - Cada selección (un aliado) se envía aparte, desde su bodega.
 // - Si sus botellas suman el umbral o más (precio público, antes de descuentos), su envío es gratis para el cliente y
-//   Viviendo Vino le paga al aliado un apoyo fijo (IVA incluido).
+//   Viviendo Vino le paga al aliado un apoyo: un porcentaje del costo real de las guías (decisión del 15 dic 2026: 50 %).
 // - Si no, el cliente paga lo que dice la tabla de envío del aliado (o la estándar) según el número de botellas, y el
 //   aliado recibe ese monto íntegro: él compra y genera las guías.
 
 export type ConfigEnvio = {
   /** Subtotal de una selección desde el que su envío es gratis. */
   umbralCentavos: number;
-  /** Lo que Viviendo Vino le paga al aliado por un envío gratis (IVA incluido). */
-  apoyoCentavos: number;
+  /** Parte del costo real de las guías que Viviendo Vino le paga al aliado por un envío gratis (5000 = 50 %). */
+  apoyoBps: number;
   /** Tope de botellas por compra. */
   maxBotellas: number;
 };
 
-export const CONFIG_ENVIO_INICIAL: ConfigEnvio = { umbralCentavos: 200_000, apoyoCentavos: 20_000, maxBotellas: 24 };
-
-/** Un escalón de la tabla: de la fila anterior + 1 hasta `hastaBotellas`, el cliente paga `cobroCentavos`. */
-export type Tarifa = { hastaBotellas: number; cobroCentavos: number };
+export const CONFIG_ENVIO_INICIAL: ConfigEnvio = { umbralCentavos: 200_000, apoyoBps: 5_000, maxBotellas: 24 };
 
 /**
- * Tabla estándar (Matriz de envíos, 15 dic 2026): una guía de Tres Guerras de 1 a 5 kg ($99 + IVA = $114.84) por cada
- * caja de hasta 3 botellas, redondeada a $115.
+ * Un escalón de la tabla: de la fila anterior + 1 hasta `hastaBotellas`, el cliente paga `cobroCentavos`.
+ * `costoCentavos`: lo que cuestan de verdad las guías de ese escalón (con IVA); de ahí sale el apoyo de un envío gratis.
  */
-export const TARIFA_ESTANDAR: Tarifa[] = [3, 6, 9, 12, 15, 18, 21, 24].map((hasta, i) => ({ hastaBotellas: hasta, cobroCentavos: 11_500 * (i + 1) }));
+export type Tarifa = { hastaBotellas: number; cobroCentavos: number; costoCentavos: number };
+
+/** Precio nacional de una guía de Tres Guerras con IVA (cotizador web, 14 dic 2026; el más alto de 5 ciudades). */
+export const GUIA_CHICA_CENTAVOS = 17_284; // caja de 1 o 2 botellas (cobra hasta 5 kg)
+export const GUIA_GRANDE_CENTAVOS = 37_468; // caja de 3 a 6 botellas (cobra hasta 15 kg)
+
+/** Cajas más baratas para n botellas: cajas de 6 y, si sobran 1 o 2, una chica (3 a 5 sobrantes van en otra de 6). */
+export function cajasPara(botellas: number): { grandes: number; chicas: number } {
+  const resto = botellas % 6;
+  return { grandes: Math.floor(botellas / 6) + (resto >= 3 ? 1 : 0), chicas: resto > 0 && resto < 3 ? 1 : 0 };
+}
+
+/**
+ * Tabla estándar (Matriz de envíos, 15 dic 2026): una guía por caja, con el precio nacional de cada caja; el cobro es
+ * el costo redondeado hacia arriba a $5. Un escalón por cada cambio de cajas (2, 6, 8, 12, 14, 18, 20, 24 botellas).
+ */
+export const TARIFA_ESTANDAR: Tarifa[] = [2, 6, 8, 12, 14, 18, 20, 24].map((hasta) => {
+  const c = cajasPara(hasta);
+  const costo = c.grandes * GUIA_GRANDE_CENTAVOS + c.chicas * GUIA_CHICA_CENTAVOS;
+  return { hastaBotellas: hasta, costoCentavos: costo, cobroCentavos: Math.ceil(costo / 500) * 500 };
+});
 
 /** Escalones ordenados y sin repetidos (si se repite un tope, gana el último). */
 export function ordenarTarifa(tabla: readonly Tarifa[]): Tarifa[] {
-  const porTope = new Map<number, number>();
-  for (const t of tabla) porTope.set(t.hastaBotellas, t.cobroCentavos);
-  return [...porTope].map(([hastaBotellas, cobroCentavos]) => ({ hastaBotellas, cobroCentavos })).sort((a, b) => a.hastaBotellas - b.hastaBotellas);
+  const porTope = new Map<number, Tarifa>();
+  for (const t of tabla) porTope.set(t.hastaBotellas, t);
+  return [...porTope.values()].sort((a, b) => a.hastaBotellas - b.hastaBotellas);
+}
+
+/** Escalón que cubre `botellas`; null si la tabla no llega a ese número. */
+export function escalon(botellas: number, tabla: readonly Tarifa[]): Tarifa | null {
+  if (!Number.isInteger(botellas) || botellas < 1) return null;
+  return ordenarTarifa(tabla).find((t) => botellas <= t.hastaBotellas) ?? null;
 }
 
 /** Lo que paga el cliente por enviar `botellas` con esta tabla; null si la tabla no llega a ese número. */
 export function cobroPorBotellas(botellas: number, tabla: readonly Tarifa[]): number | null {
-  if (!Number.isInteger(botellas) || botellas < 1) return null;
-  const fila = ordenarTarifa(tabla).find((t) => botellas <= t.hastaBotellas);
-  return fila ? fila.cobroCentavos : null;
+  return escalon(botellas, tabla)?.cobroCentavos ?? null;
 }
+
+/** Apoyo de Viviendo Vino por un envío gratis: el porcentaje del costo real, al centavo. */
+export const apoyoDe = (costoCentavos: number, config: Pick<ConfigEnvio, "apoyoBps">) => Math.round((costoCentavos * config.apoyoBps) / 10_000);
 
 export type EnvioSeleccion = {
   gratis: boolean;
@@ -62,12 +86,13 @@ export function envioSeleccion(
   tabla: readonly Tarifa[],
 ): ({ ok: true } & EnvioSeleccion) | ErrorEnvio {
   if (!Number.isInteger(sel.botellas) || sel.botellas < 1) return { ok: false, error: "sin-botellas" };
+  const fila = escalon(sel.botellas, tabla);
+  if (!fila) return { ok: false, error: "sin-tarifa" };
   if (sel.subtotalCentavos >= config.umbralCentavos) {
-    return { ok: true, gratis: true, clienteCentavos: 0, aliadoCentavos: config.apoyoCentavos, apoyoCentavos: config.apoyoCentavos, faltaCentavos: 0 };
+    const apoyo = apoyoDe(fila.costoCentavos, config);
+    return { ok: true, gratis: true, clienteCentavos: 0, aliadoCentavos: apoyo, apoyoCentavos: apoyo, faltaCentavos: 0 };
   }
-  const cobro = cobroPorBotellas(sel.botellas, tabla);
-  if (cobro === null) return { ok: false, error: "sin-tarifa" };
-  return { ok: true, gratis: false, clienteCentavos: cobro, aliadoCentavos: cobro, apoyoCentavos: 0, faltaCentavos: config.umbralCentavos - sel.subtotalCentavos };
+  return { ok: true, gratis: false, clienteCentavos: fila.cobroCentavos, aliadoCentavos: fila.cobroCentavos, apoyoCentavos: 0, faltaCentavos: config.umbralCentavos - sel.subtotalCentavos };
 }
 
 /** Avance hacia el envío gratis, de 0 a 1 (para la barra del carrito). */
@@ -78,22 +103,29 @@ export function avanceEnvioGratis(subtotalCentavos: number, config: ConfigEnvio)
 
 // ---------- Panel: validar una tabla capturada ----------
 
-export type TarifaInput = { hasta: string; cobro: string };
+export type TarifaInput = { hasta: string; cobro: string; costo: string };
 
 /**
- * Tabla del formulario del panel → escalones. Reglas: topes enteros de 1 al máximo de botellas, sin repetir; cobros en
- * pesos (0 a 9,999.99); el último escalón cubre el máximo; un escalón con más botellas no cobra menos que uno con menos.
+ * Tabla del formulario del panel → escalones. Reglas: topes enteros de 1 al máximo de botellas, sin repetir; cobro y
+ * costo real en pesos (0 a 9,999.99); el último escalón cubre el máximo; un escalón con más botellas no cobra menos
+ * que uno con menos.
  */
 export function validarTarifa(filas: readonly TarifaInput[], maxBotellas: number): { ok: true; tabla: Tarifa[] } | { ok: false; error: string } {
   const tabla: Tarifa[] = [];
+  const pesos = (t: string) => {
+    const s = t.replace(/[$\s,]/g, "");
+    return /^\d{1,4}(\.\d{1,2})?$/.test(s) ? Math.round(Number(s) * 100) : null;
+  };
   for (const f of filas) {
-    if (!f.hasta.trim() && !f.cobro.trim()) continue;
+    if (!f.hasta.trim() && !f.cobro.trim() && !f.costo.trim()) continue;
     const hasta = /^\d{1,2}$/.test(f.hasta.trim()) ? Number(f.hasta.trim()) : NaN;
     if (!(hasta >= 1 && hasta <= maxBotellas)) return { ok: false, error: `Cada escalón va de 1 a ${maxBotellas} botellas.` };
-    const s = f.cobro.replace(/[$\s,]/g, "");
-    if (!/^\d{1,4}(\.\d{1,2})?$/.test(s)) return { ok: false, error: "Escribe cada cobro en pesos (por ejemplo, 115)." };
+    const cobro = pesos(f.cobro);
+    if (cobro === null) return { ok: false, error: "Escribe cada cobro en pesos (por ejemplo, 175)." };
+    const costo = pesos(f.costo);
+    if (costo === null) return { ok: false, error: "Escribe el costo real de las guías en pesos (por ejemplo, 172.84)." };
     if (tabla.some((t) => t.hastaBotellas === hasta)) return { ok: false, error: `El escalón de ${hasta} botellas está repetido.` };
-    tabla.push({ hastaBotellas: hasta, cobroCentavos: Math.round(Number(s) * 100) });
+    tabla.push({ hastaBotellas: hasta, cobroCentavos: cobro, costoCentavos: costo });
   }
   if (!tabla.length) return { ok: false, error: "Agrega al menos un escalón." };
   const orden = ordenarTarifa(tabla);

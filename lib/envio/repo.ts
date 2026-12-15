@@ -19,8 +19,8 @@ export async function getDatosEnvio(aliadoIds: readonly string[] = []): Promise<
   const db = supabaseAdmin();
   const ids = aliadoIds.filter((id) => UUID.test(id));
   const [cfg, tarifas] = await Promise.all([
-    db.from("configuracion_envios").select("venta_por_botella, umbral_centavos, apoyo_centavos, max_botellas").eq("id", true).maybeSingle(),
-    db.from("tarifas_envio").select("aliado_id, hasta_botellas, cobro_centavos").or(ids.length ? `aliado_id.is.null,aliado_id.in.(${ids.join(",")})` : "aliado_id.is.null"),
+    db.from("configuracion_envios").select("venta_por_botella, umbral_centavos, apoyo_bps, max_botellas").eq("id", true).maybeSingle(),
+    db.from("tarifas_envio").select("aliado_id, hasta_botellas, cobro_centavos, costo_centavos").or(ids.length ? `aliado_id.is.null,aliado_id.in.(${ids.join(",")})` : "aliado_id.is.null"),
   ]);
   for (const r of [cfg, tarifas]) {
     if (r.error && !SIN_SQL.has(r.error.code ?? "")) {
@@ -30,14 +30,14 @@ export async function getDatosEnvio(aliadoIds: readonly string[] = []): Promise<
   }
   const c = cfg.data;
   const config: ConfigEnvio = c
-    ? { umbralCentavos: Number(c.umbral_centavos), apoyoCentavos: Number(c.apoyo_centavos), maxBotellas: Number(c.max_botellas) }
+    ? { umbralCentavos: Number(c.umbral_centavos), apoyoBps: Number(c.apoyo_bps), maxBotellas: Number(c.max_botellas) }
     : CONFIG_ENVIO_INICIAL;
 
-  const filas = (tarifas.data ?? []) as { aliado_id: string | null; hasta_botellas: number; cobro_centavos: number }[];
+  const filas = (tarifas.data ?? []) as { aliado_id: string | null; hasta_botellas: number; cobro_centavos: number; costo_centavos: number }[];
   const por = new Map<string, Tarifa[]>();
   for (const f of filas) {
     const k = f.aliado_id ?? "";
-    por.set(k, [...(por.get(k) ?? []), { hastaBotellas: Number(f.hasta_botellas), cobroCentavos: Number(f.cobro_centavos) }]);
+    por.set(k, [...(por.get(k) ?? []), { hastaBotellas: Number(f.hasta_botellas), cobroCentavos: Number(f.cobro_centavos), costoCentavos: Number(f.costo_centavos) }]);
   }
   const estandar = por.get("")?.length ? ordenarTarifa(por.get("")!) : TARIFA_ESTANDAR;
   return {

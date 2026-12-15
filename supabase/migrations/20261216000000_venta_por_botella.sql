@@ -3,8 +3,8 @@
 --
 -- Modelo de dinero (sin cambiar las reglas de la tabla pedidos):
 --   total   = subtotal − descuento + envío que paga el cliente
---   aliado  = precios acordados de sus botellas + envío del aliado (lo que pagó el cliente, o el apoyo de $200 si su
---             envío fue gratis)
+--   aliado  = precios acordados de sus botellas + envío del aliado (lo que pagó el cliente, o el apoyo de Viviendo
+--             Vino si su envío fue gratis: el 50 % del costo real de sus guías)
 --   comisión (margen de Viviendo Vino) = total − aliado
 -- El aliado compra y genera sus guías; Viviendo Vino le paga lo de envío junto con sus botellas.
 
@@ -14,28 +14,42 @@ create table if not exists public.configuracion_envios (
   -- Mientras sea false, la tienda vende kits como hoy.
   venta_por_botella boolean not null default false,
   umbral_centavos integer not null default 200000 check (umbral_centavos between 0 and 10000000),
-  apoyo_centavos integer not null default 20000 check (apoyo_centavos between 0 and 1000000),
+  -- Apoyo por un envío gratis: parte del costo real de las guías que paga Viviendo Vino (5000 = 50 %).
+  apoyo_bps integer not null default 5000 check (apoyo_bps between 0 and 10000),
   max_botellas smallint not null default 24 check (max_botellas between 1 and 48),
   updated_at timestamptz not null default now(),
   updated_by uuid references public.admin_usuarios (id) on delete set null
 );
 insert into public.configuracion_envios (id) values (true) on conflict (id) do nothing;
 
--- 2. Tablas de envío: lo que paga el cliente según las botellas de una selección. aliado_id null = tabla estándar;
---    un aliado con filas propias usa las suyas. Cada fila cubre hasta `hasta_botellas` (desde la fila anterior + 1).
+-- 2. Tablas de envío: según las botellas de una selección, lo que paga el cliente (cobro) y lo que cuestan de verdad
+--    las guías (costo; de ahí sale el apoyo de un envío gratis). aliado_id null = tabla estándar; un aliado con filas
+--    propias usa las suyas. Cada fila cubre hasta `hasta_botellas` (desde la fila anterior + 1).
 create table if not exists public.tarifas_envio (
   id uuid primary key default gen_random_uuid(),
   aliado_id uuid references public.aliados (id) on delete cascade,
   hasta_botellas smallint not null check (hasta_botellas between 1 and 48),
   cobro_centavos integer not null check (cobro_centavos between 0 and 1000000),
+  costo_centavos integer not null check (costo_centavos between 0 and 1000000),
   updated_at timestamptz not null default now()
 );
 create unique index if not exists tarifas_envio_tope_idx
   on public.tarifas_envio (coalesce(aliado_id, '00000000-0000-0000-0000-000000000000'::uuid), hasta_botellas);
--- Estándar (Matriz de envíos, 15 dic 2026): una guía de Tres Guerras de 1 a 5 kg ($99 + IVA) por cada caja de hasta
--- 3 botellas, redondeada a $115. Solo se siembra si no hay tabla estándar.
-insert into public.tarifas_envio (aliado_id, hasta_botellas, cobro_centavos)
-select null, n * 3, n * 11500 from generate_series(1, 8) as n
+-- Estándar (Matriz de envíos con precios del cotizador de Tres Guerras, 14 dic 2026; el más alto de 5 ciudades, con
+-- IVA): una guía por caja. Caja chica (1 o 2 botellas) $172.84; caja de 6 (3 a 6 botellas) $374.68. El cobro es el
+-- costo redondeado hacia arriba a $5. Solo se siembra si no hay tabla estándar.
+insert into public.tarifas_envio (aliado_id, hasta_botellas, cobro_centavos, costo_centavos)
+select null, t.hasta, t.cobro, t.costo
+from (values
+  (2, 17500, 17284),     -- 1 caja chica
+  (6, 37500, 37468),     -- 1 caja de 6
+  (8, 55000, 54752),     -- 1 de 6 + 1 chica
+  (12, 75000, 74936),    -- 2 de 6
+  (14, 92500, 92220),    -- 2 de 6 + 1 chica
+  (18, 112500, 112404),  -- 3 de 6
+  (20, 130000, 129688),  -- 3 de 6 + 1 chica
+  (24, 150000, 149872)   -- 4 de 6
+) as t (hasta, cobro, costo)
 where not exists (select 1 from public.tarifas_envio where aliado_id is null);
 
 -- 3. Aliados: código postal de origen (de donde salen sus envíos). Privado: la tienda no lo lee.
