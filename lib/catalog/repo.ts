@@ -1,4 +1,5 @@
 import "server-only";
+import { audioDeFila } from "@/lib/audio/rules";
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
 import { kitSavingsCents } from "@/lib/money";
@@ -44,7 +45,9 @@ const PRODUCT_COLUMNS =
 const PRODUCT_COLUMNS_CON_PRECIO_ANTES = `${PRODUCT_COLUMNS}, precio_antes_centavos`;
 // Destacado en la portada (migración 20261218000000_destacados.sql). Sin ella, ningún vino está marcado y la portada
 // elige sola.
-const PRODUCT_COLUMNS_COMPLETAS = `${PRODUCT_COLUMNS_CON_PRECIO_ANTES}, destacado`;
+const PRODUCT_COLUMNS_CON_DESTACADO = `${PRODUCT_COLUMNS_CON_PRECIO_ANTES}, destacado`;
+// La voz de Rafa (migración 20261219000000_voz_de_rafa.sql). Sin ella, ningún vino tiene audio.
+const PRODUCT_COLUMNS_COMPLETAS = `${PRODUCT_COLUMNS_CON_DESTACADO}, audio_url, audio_segundos, audio_picos, audio_texto`;
 
 function client() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -89,6 +92,7 @@ export async function getCatalog(): Promise<Catalog> {
       .select(PRODUCT_COLUMNS_COMPLETAS)
       .order("orden")
       // 42703: falta la columna; 42501: falta el permiso de lectura de la columna (grant del mismo SQL).
+      .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_DESTACADO).order("orden") : r))
       .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_PRECIO_ANTES).order("orden") : r))
       .then((r) => (r.error?.code === "42703" ? db.from("productos").select(PRODUCT_COLUMNS).order("orden") : r)),
     // Alias y presentación (migración 20261201000000_kit_por_aliado.sql). Sin esa migración, solo el id.
@@ -138,6 +142,7 @@ export async function getCatalog(): Promise<Catalog> {
       available: disponibles ? (disponibles.get(p.id as string) ?? 0) > 0 : (p.disponible as boolean),
       stock: disponibles ? (disponibles.get(p.id as string) ?? 0) : null,
       featured: (p as { destacado?: boolean | null }).destacado === true,
+      audio: audioDeFila(p as Parameters<typeof audioDeFila>[0]),
     }));
 
   const selections: SelectionInfo[] = aliadoRows

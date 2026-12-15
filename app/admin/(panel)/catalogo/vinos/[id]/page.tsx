@@ -11,6 +11,8 @@ import { puedeAjustarInventario } from "@/lib/inventario/rules";
 import styles from "../../catalogo.module.css";
 import { InventarioPanel } from "../InventarioPanel";
 import { VinoForm } from "../VinoForm";
+import { AudioRafa } from "../AudioRafa";
+import { audioDeFila } from "@/lib/audio/rules";
 
 export const metadata: Metadata = { title: "Vino · Catálogo" };
 
@@ -93,6 +95,13 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
       categorias={categorias}
       aliados={aliados}
       inventario={inventario}
+      audio={
+        <AudioRafa
+          id={w.id}
+          nombre={w.nombre}
+          audio={audioDeFila((await supabaseAdmin().from("productos").select("audio_url, audio_segundos, audio_picos, audio_texto").eq("id", w.id).maybeSingle()).data ?? {})}
+        />
+      }
       vendido={((await supabaseAdmin().from("pedido_items").select("kit_id", { count: "exact", head: true }).eq("producto_id", w.id)).count ?? 0) > 0}
     />
   );

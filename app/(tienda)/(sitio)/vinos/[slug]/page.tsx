@@ -1,4 +1,6 @@
 import { PaginaCargando } from "@/app/_ui/PaginaCargando";
+import { pistaDe } from "@/lib/audio/pista";
+import { EscucharRafa, VozDeRafa } from "@/app/_ui/voz/Voz";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -118,6 +120,8 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
     ]),
   );
 
+  const pista = pistaDe(wine);
+
   return (
     <div className={styles.page}>
       <JsonLd data={jsonLd} />
@@ -142,6 +146,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
           ) : (
             <BottlePlaceholder kind={wine.category === "espumosos" ? "sparkling" : "still"} label={wine.name} />
           )}
+          {pista && <EscucharRafa pista={pista} origen="foto" />}
         </div>
 
         <div className={styles.info}>
@@ -155,6 +160,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             </p>
           )}
           <p className={styles.desc}>{wine.description}</p>
+          {pista && <VozDeRafa pista={pista} texto={wine.audio?.texto ?? null} />}
 
           <div className={styles.buy}>
             <div className={styles.priceRow}>

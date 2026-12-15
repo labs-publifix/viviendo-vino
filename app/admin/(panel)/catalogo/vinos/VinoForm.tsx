@@ -51,7 +51,7 @@ const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado",
 const FOTO_W = 880;
 const FOTO_H = 1184;
 
-export function VinoForm({ vino, categorias, aliados, inventario, vendido = false }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode; vendido?: boolean }) {
+export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido = false }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode; audio?: ReactNode; vendido?: boolean }) {
   const router = useRouter();
   const nuevo = !vino.id;
   const [v, setV] = useState({
@@ -293,6 +293,8 @@ export function VinoForm({ vino, categorias, aliados, inventario, vendido = fals
             {(fotoError || e.foto) && <p className={styles.err}>{fotoError ?? e.foto}</p>}
             {foto && <p className={styles.small}>La foto nueva se guarda al guardar los cambios.</p>}
           </section>
+
+          {audio}
 
           <section className={styles.card}>
             <h3>En la tienda</h3>

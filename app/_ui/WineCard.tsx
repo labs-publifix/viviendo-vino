@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { pistaDe } from "@/lib/audio/pista";
 import type { Wine } from "@/lib/catalog/types";
 import { AgregarVino } from "./AgregarVino";
 import { BottlePlaceholder } from "./BottlePlaceholder";
 import { Price } from "./Price";
 import { MonoTag } from "./Typography";
 import styles from "./WineCard.module.css";
+import { EscucharRafa } from "./voz/Voz";
 
 // Tarjeta de vino (Manual · 12). Venta por botella (15 dic 2026): "Agregar" pone una botella en el carrito. Agotado:
 // atenuada y sin botón.
@@ -13,6 +15,7 @@ export type WineCardState = "default" | "sold-out";
 
 export function WineCard({ wine, state = wine.available ? "default" : "sold-out", href }: { wine: Wine; state?: WineCardState; href?: string }) {
   const dimmed = state === "sold-out";
+  const pista = pistaDe(wine);
   const title = href ? (
     <Link href={href} className={styles.titleLink}>
       {wine.name}
@@ -30,6 +33,7 @@ export function WineCard({ wine, state = wine.available ? "default" : "sold-out"
         ) : (
           <BottlePlaceholder kind={wine.category === "espumosos" ? "sparkling" : "still"} label={wine.name} />
         )}
+        {pista && <EscucharRafa pista={pista} />}
       </div>
 
       <div className={styles.body}>

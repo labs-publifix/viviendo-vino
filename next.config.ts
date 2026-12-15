@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // CSS incrustado en el <head> en lugar de <link>: PageSpeed marcaba ~590 ms de CSS que bloquea el primer pintado
   // en móvil. Costo: el CSS ya no se guarda aparte en caché entre páginas. Si no mejora la medición, quitar.
-  experimental: { inlineCss: true },
+  // Server Actions: hasta 4 MB por envío para los audios de la voz de Rafa (máximo 3 MB por archivo, más el formulario).
+  experimental: { inlineCss: true, serverActions: { bodySizeLimit: "4mb" } },
   // El blog lee content/blog/*.md y las imágenes para compartir usan Inter y el avatar: se incluyen en el
   // despliegue para cuando una página se regenera en el servidor (las que muestran el catálogo).
   outputFileTracingIncludes: {

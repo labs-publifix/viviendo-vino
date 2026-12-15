@@ -88,6 +88,8 @@ html, body { min-height: 100%; }
 
 body {
   margin: 0;
+  /* Espacio para el reproductor de la voz de Rafa cuando está abierto (lo fija app/_ui/voz/Voz.tsx). */
+  padding-bottom: var(--vv-dock, 0px);
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-display);

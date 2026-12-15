@@ -2,7 +2,8 @@
   position: fixed;
   z-index: 60;
   left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
+  /* Encima del reproductor de la voz de Rafa cuando está abierto (--vv-dock). */
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--vv-dock, 0px));
   transform: translateX(-50%);
   width: min(520px, calc(100% - 32px));
   display: grid;

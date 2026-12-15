@@ -1,5 +1,7 @@
 // Tipos del catálogo. La fuente de verdad es Supabase (lib/catalog/repo.ts).
 
+import type { AudioVino } from "@/lib/audio/rules";
+
 export const CATEGORIES = ["blancos-rosado", "tintos", "espumosos"] as const;
 export type Category = (typeof CATEGORIES)[number];
 
@@ -34,6 +36,8 @@ export type Wine = {
   stock?: number | null;
   /** Marcado en el panel para la portada (Vinos destacados). */
   featured?: boolean;
+  /** La voz de Rafa: audio de ~45 s sobre el vino. null/ausente si aún no tiene. */
+  audio?: AudioVino | null;
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {

@@ -7,7 +7,7 @@
 .crumbs [aria-current] { color: var(--fg); }
 
 .main { display: grid; gap: var(--s-6); grid-template-columns: minmax(0, 1fr); }
-.media { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--surface); align-self: start; }
+.media { position: relative; container-type: inline-size; border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--surface); align-self: start; }
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }
 
 .info { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
