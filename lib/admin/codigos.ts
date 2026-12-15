@@ -18,7 +18,9 @@ export type CodigoPanel = {
   terminaAt: string | null;
   usosMax: number | null;
   usosPorCliente: number | null;
-  minKits: number | null;
+  /** Compra mínima en botellas (los códigos de antes guardaban kits: se convierten a kits × 6). */
+  minBotellas: number | null;
+  minSubtotalCentavos: number | null;
   soloPrimeraCompra: boolean;
   activo: boolean;
   creadoPor: string;
@@ -67,8 +69,8 @@ export async function getCodigos(): Promise<CodigoPanel[]> {
       terminaAt: x.termina_at ?? null,
       usosMax: x.usos_max ?? null,
       usosPorCliente: x.usos_por_cliente ?? null,
-      // Desde la venta por botella el mínimo se guarda en botellas (kits × 6); el formulario aún lo pide en kits.
-      minKits: x.min_kits ?? (x.min_botellas ? Math.ceil(x.min_botellas / 6) : null),
+      minBotellas: x.min_botellas ?? (x.min_kits && x.min_kits > 1 ? x.min_kits * 6 : null),
+      minSubtotalCentavos: x.min_subtotal_centavos ?? null,
       soloPrimeraCompra: x.solo_primera_compra,
       activo: x.activo,
       creadoPor: x.creado_por_nombre ?? "",

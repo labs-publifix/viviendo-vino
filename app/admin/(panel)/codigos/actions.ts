@@ -14,7 +14,7 @@ export type CodigoState = { ok?: boolean; message?: string; error?: string; erro
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SAVE_ERROR = "No se pudo guardar. Intenta otra vez.";
-const CAMPOS = ["codigo", "descripcion", "texto_publico", "tipo", "valor", "tope", "inicia", "termina", "usos_max", "usos_por_cliente", "min_kits"] as const;
+const CAMPOS = ["codigo", "descripcion", "texto_publico", "tipo", "valor", "tope", "inicia", "termina", "usos_max", "usos_por_cliente", "min_botellas", "min_subtotal"] as const;
 
 export async function guardarCodigo(_prev: CodigoState, form: FormData): Promise<CodigoState> {
   const user = await requireAdmin(["admin"]);

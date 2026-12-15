@@ -10,6 +10,7 @@ import { requireAdmin } from "@/lib/admin/session";
 import { formatMXN, formatMXNExacto } from "@/lib/money";
 import { Acciones, NotaForm, Reenviar } from "./PedidoForms";
 import s from "../pedidos.module.css";
+import { etiquetaSeleccion } from "@/lib/seleccion";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -64,7 +65,7 @@ export default async function Page({
           </p>
           {p.compra.length > 0 && (
             <p className={s.sub}>
-              Se pagó junto con{" "}
+              {p.estado === "pendiente_pago" ? "Va en la misma compra que" : "Se pagó junto con"}{" "}
               {p.compra.map((h, i) => (
                 <span key={h.id}>
                   {i > 0 && (i === p.compra.length - 1 ? " y " : ", ")}
@@ -72,7 +73,7 @@ export default async function Page({
                   {h.aliado ? ` (${h.aliado})` : ""}
                 </span>
               ))}{" "}
-              (un solo cobro, una caja por aliado).
+              (un solo cobro; cada aliado envía lo suyo).
             </p>
           )}
         </div>
@@ -95,15 +96,15 @@ export default async function Page({
             <h2 id="lleva">
               Qué lleva{" "}
               <span className={s.muted}>
-                · {p.kits.length} {p.kits.length === 1 ? "kit" : "kits"},{" "}
-                {botellas} botellas
+                · {p.venta === "botellas" ? "" : `${p.kits.length} ${p.kits.length === 1 ? "kit" : "kits"}, `}
+                {botellas} {botellas === 1 ? "botella" : "botellas"}
               </span>
             </h2>
             {p.kits.map((k, i) => (
               <div key={k.id} className={s.kit}>
                 <p className={s.kitHead}>
                   <strong>
-                    Kit {i + 1} · {k.grupo}
+                    {p.venta === "botellas" ? etiquetaSeleccion(k.grupo) : `Kit ${i + 1} · ${k.grupo}`}
                   </strong>
                   <span>{formatMXN(k.total)}</span>
                 </p>
@@ -138,7 +139,7 @@ export default async function Page({
                   )}
                   <div>
                     <dt>Envío</dt>
-                    <dd>{imp.envio ? formatMXNExacto(imp.envio) : "Incluido"}</dd>
+                    <dd>{p.venta === "botellas" ? (imp.envioGratis ? "Gratis" : formatMXNExacto(imp.envio)) : imp.envio ? formatMXNExacto(imp.envio) : "Incluido"}</dd>
                   </div>
                   <div className={s.total}>
                     <dt>Total cobrado</dt>
@@ -148,18 +149,45 @@ export default async function Page({
               ) : (
                 imp.paraAliado !== null && (
                   // Rol Aliado: solo lo suyo, a sus precios acordados.
-                  <div className={s.total}>
-                    <dt>Para ti (precios acordados)</dt>
-                    <dd>{formatMXNExacto(imp.paraAliado)}</dd>
-                  </div>
+                  <>
+                    {p.venta === "botellas" && imp.envioAliado !== null && (
+                      <>
+                        <div>
+                          <dt>Botellas (precios acordados)</dt>
+                          <dd>{formatMXNExacto(imp.paraAliado - imp.envioAliado)}</dd>
+                        </div>
+                        <div>
+                          <dt>{imp.envioGratis ? "Apoyo por envío gratis" : "Envío que pagó el cliente"}</dt>
+                          <dd>{formatMXNExacto(imp.envioAliado)}</dd>
+                        </div>
+                      </>
+                    )}
+                    <div className={s.total}>
+                      <dt>Para ti</dt>
+                      <dd>{formatMXNExacto(imp.paraAliado)}</dd>
+                    </div>
+                  </>
                 )
               )}
               {imp.margen !== null && imp.paraAliado !== null && (
                 <>
-                  <div className={s.split}>
-                    <dt>Para el aliado (precios acordados)</dt>
-                    <dd>{formatMXNExacto(imp.paraAliado)}</dd>
-                  </div>
+                  {p.venta === "botellas" && imp.envioAliado !== null ? (
+                    <>
+                      <div className={s.split}>
+                        <dt>Para el aliado: botellas (precios acordados)</dt>
+                        <dd>{formatMXNExacto(imp.paraAliado - imp.envioAliado)}</dd>
+                      </div>
+                      <div className={s.split}>
+                        <dt>Para el aliado: {imp.envioGratis ? "apoyo por envío gratis" : "envío que pagó el cliente"}</dt>
+                        <dd>{formatMXNExacto(imp.envioAliado)}</dd>
+                      </div>
+                    </>
+                  ) : (
+                    <div className={s.split}>
+                      <dt>Para el aliado (precios acordados)</dt>
+                      <dd>{formatMXNExacto(imp.paraAliado)}</dd>
+                    </div>
+                  )}
                   <div className={s.split}>
                     <dt>{imp.modelo === "broker" ? "Margen de Viviendo Vino" : `Comisión Viviendo Vino (${(imp.comisionBps ?? 0) / 100} %)`}</dt>
                     <dd>{formatMXNExacto(imp.margen)}</dd>
@@ -264,12 +292,22 @@ export default async function Page({
             {p.envio.referencias && (
               <p className={s.note}>Referencias: {p.envio.referencias}</p>
             )}
-            {p.envio.guia && (
-              <p className={s.guia}>
-                <span>{p.envio.paqueteria}</span>
-                <strong>{p.envio.guia}</strong>
-              </p>
-            )}
+            {p.envio.guias.length > 0
+              ? p.envio.guias.map((g, i) => (
+                  <p key={g.id} className={s.guia}>
+                    <span>
+                      {g.paqueteria}
+                      {p.envio.guias.length > 1 ? ` · caja ${i + 1} de ${p.envio.guias.length}` : ""}
+                    </span>
+                    <strong>{g.guia}</strong>
+                  </p>
+                ))
+              : p.envio.guia && (
+                  <p className={s.guia}>
+                    <span>{p.envio.paqueteria}</span>
+                    <strong>{p.envio.guia}</strong>
+                  </p>
+                )}
           </section>
 
           <section

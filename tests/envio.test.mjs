@@ -138,3 +138,13 @@ test("descuentos con envío: el piso incluye el envío del aliado; el código de
   assert.equal(textoMotivo("min_botellas", { minBotellas: 6 }), "Este código aplica en compras desde 6 botellas.");
   assert.equal(textoMotivo("min_subtotal", { minSubtotalCentavos: 150000 }), "Este código aplica en compras desde $1,500.");
 });
+
+test("validarConfigEnvio", async () => {
+  const { validarConfigEnvio } = await import("../lib/envio/rules.ts");
+  const ok = validarConfigEnvio({ umbral: "$2,000", apoyo: "50 %", max: "24" });
+  assert.deepEqual(ok, { ok: true, config: { umbralCentavos: 200000, apoyoBps: 5000, maxBotellas: 24 } });
+  assert.equal(validarConfigEnvio({ umbral: "0", apoyo: "0", max: "1" }).ok, true, "envío gratis apagado");
+  assert.equal(validarConfigEnvio({ umbral: "dos mil", apoyo: "50", max: "24" }).ok, false);
+  assert.equal(validarConfigEnvio({ umbral: "2000", apoyo: "120", max: "24" }).ok, false);
+  assert.equal(validarConfigEnvio({ umbral: "2000", apoyo: "50", max: "60" }).ok, false);
+});

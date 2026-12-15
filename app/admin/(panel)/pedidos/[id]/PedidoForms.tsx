@@ -40,7 +40,7 @@ export function Acciones({ id, acciones, reembolso = null }: { id: string; accio
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="accion" value="enviar" />
             <Select label="Paquetería" name="paqueteria" value={paqueteria} onChange={setPaqueteria} options={PAQUETERIAS.map((x) => ({ value: x, label: x }))} placeholder="Elige la paquetería" error={e.paqueteria} />
-            <TextField label="Número de guía" name="guia" value={guia} onChange={(ev) => setGuia(ev.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} error={e.guia} />
+            <TextField label="Número de guía" name="guia" value={guia} onChange={(ev) => setGuia(ev.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} error={e.guia} hint="Una por caja. Si son varias, sepáralas con coma." />
             <Button type="submit" block loading={pending}>
               {ACCION_LABEL.enviar}
             </Button>

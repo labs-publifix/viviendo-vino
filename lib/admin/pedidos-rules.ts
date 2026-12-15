@@ -129,7 +129,8 @@ export function repartoBroker(lineas: { precio: number; acordado: number; cantid
   return { subtotal, descuento, total, aliado, margen: total - aliado, mp: comisionMPEstimada(total) };
 }
 
-export type VentaFin = { estado: string; total: number; margen: number; aliado: number; mp: number };
+/** envioAliado: lo que el aliado recibe por el envío (venta por botella); gratis: si fue apoyo por envío gratis. */
+export type VentaFin = { estado: string; total: number; margen: number; aliado: number; mp: number; envioAliado?: number; gratis?: boolean };
 export type ResumenFinanzas = {
   ventas: number;
   vendido: number;
@@ -147,6 +148,10 @@ export type ResumenFinanzas = {
   transferido: number;
   /** Ganado − transferido. Negativo = se le adelantó dinero. */
   saldo: number;
+  /** De lo del aliado: envíos que pagaron los clientes (se le pasan íntegros). */
+  envios: number;
+  /** De lo del aliado: apoyos por envíos gratis (los paga Viviendo Vino de su margen). */
+  apoyos: number;
 };
 
 export type TransferenciaFin = { monto: number };
@@ -168,6 +173,8 @@ export function resumenFinanzas(ventas: VentaFin[], transferencias: Transferenci
     enCamino: sum(v.filter((x) => x.estado !== "entregado").map((x) => x.aliado)),
     transferido,
     saldo: ganado - transferido,
+    envios: sum(v.filter((x) => !x.gratis).map((x) => x.envioAliado ?? 0)),
+    apoyos: sum(v.filter((x) => x.gratis).map((x) => x.envioAliado ?? 0)),
   };
 }
 
@@ -179,14 +186,16 @@ export type Resultado<T> = { ok: true; data: T } | { ok: false; errors: Record<s
 export const PAQUETERIAS = ["Tres Guerras", "Estafeta", "DHL", "FedEx", "Paquetexpress", "99 Minutos", "Otra"] as const;
 
 /** Datos que pide cada acción: la guía al enviar y el motivo al cancelar. */
-export function validarAccion(accion: AccionPedido, datos: { paqueteria?: string; guia?: string; motivo?: string }): Resultado<{ paqueteria?: string; guia?: string; motivo?: string }> {
+export function validarAccion(accion: AccionPedido, datos: { paqueteria?: string; guia?: string; motivo?: string }): Resultado<{ paqueteria?: string; guia?: string; guias?: string[]; motivo?: string }> {
   const errors: Record<string, string> = {};
   if (accion === "enviar") {
     const paqueteria = (datos.paqueteria ?? "").trim();
-    const guia = (datos.guia ?? "").trim().toUpperCase();
+    // Una guía por caja: se pueden escribir varias, separadas por coma o en renglones distintos.
+    const guias = [...new Set((datos.guia ?? "").toUpperCase().split(/[\s,;]+/).filter(Boolean))];
     if (!PAQUETERIAS.includes(paqueteria as (typeof PAQUETERIAS)[number])) errors.paqueteria = "Elige la paquetería.";
-    if (!/^[A-Z0-9-]{4,40}$/.test(guia)) errors.guia = "Escribe el número de guía (letras, números y guiones).";
-    return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { paqueteria, guia } };
+    if (!guias.length || guias.some((g) => !/^[A-Z0-9-]{4,40}$/.test(g))) errors.guia = "Escribe el número de guía (letras, números y guiones). Si son varias cajas, sepáralas con coma.";
+    else if (guias.length > 8 || guias.join(", ").length > 80) errors.guia = "Son demasiadas guías para un pedido: máximo 8.";
+    return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: { paqueteria, guia: guias.join(", "), guias } };
   }
   if (accion === "cancelar") {
     const motivo = (datos.motivo ?? "").trim();

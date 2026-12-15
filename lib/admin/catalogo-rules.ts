@@ -69,7 +69,7 @@ type Resultado<T> = { ok: true; data: T } | { ok: false; errors: Errores };
 
 // ---------- Aliado ----------
 
-export type AliadoInput = Record<"nombre" | "nombre_publico" | "descripcion_publica" | "ciudad" | "estado" | "margen_minimo" | "plazo_dias" | "plazo_texto" | "razon_social" | "rfc" | "contacto_nombre" | "contacto_telefono" | "contacto_email" | "clabe" | "notas", string>;
+export type AliadoInput = Record<"nombre" | "nombre_publico" | "descripcion_publica" | "ciudad" | "estado" | "codigo_postal_origen" | "margen_minimo" | "plazo_dias" | "plazo_texto" | "razon_social" | "rfc" | "contacto_nombre" | "contacto_telefono" | "contacto_email" | "clabe" | "notas", string>;
 export type AliadoLimpio = {
   nombre: string;
   /** Alias con el que el aliado se presenta en la tienda como "selección". El nombre real nunca se publica. */
@@ -77,6 +77,8 @@ export type AliadoLimpio = {
   descripcion_publica: string | null;
   ciudad: string | null;
   estado: string | null;
+  /** CP de donde salen sus envíos (privado; la tienda no lo lee). */
+  codigo_postal_origen: string | null;
   /** Margen mínimo de Viviendo Vino sobre el precio final (va en configuracion_comercial). */
   margen_minimo_bps: number;
   plazo_preparacion_dias: number | null;
@@ -110,6 +112,8 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) e.contacto_email = "Revisa el correo.";
   const tel = limpiar(i.contacto_telefono);
   if (tel && !/^[+\d\s()-]{8,20}$/.test(tel)) e.contacto_telefono = "Revisa el teléfono (10 dígitos, puede llevar +52).";
+  const cp = limpiar(i.codigo_postal_origen ?? "");
+  if (cp && !/^\d{5}$/.test(cp)) e.codigo_postal_origen = "El código postal tiene 5 dígitos.";
   const notas = String(i.notas ?? "").trim();
   if (notas.length > 2000) e.notas = "Usa máximo 2,000 caracteres.";
   if (Object.keys(e).length) return { ok: false, errors: e };
@@ -122,6 +126,7 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
       descripcion_publica: o(presentacion),
       ciudad: o(limpiar(i.ciudad).slice(0, 80)),
       estado: o(limpiar(i.estado).slice(0, 80)),
+      codigo_postal_origen: o(cp),
       margen_minimo_bps: margen!,
       plazo_preparacion_dias: plazo,
       plazo_entrega_texto: o(plazoTexto),

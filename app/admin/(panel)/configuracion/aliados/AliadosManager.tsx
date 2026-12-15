@@ -16,6 +16,7 @@ export type AliadoRow = {
   descripcion_publica: string;
   ciudad: string;
   estado: string;
+  codigo_postal_origen: string;
   margen_minimo: string;
   activo: boolean;
   vinos: number;
@@ -39,7 +40,7 @@ export type AliadoRow = {
 };
 type Baja = "suspender" | "baja" | "eliminar";
 type Campos = Omit<AliadoRow, "id" | "activo" | "vinos" | "personas" | "pasos" | "listo" | "baja" | "vendio">;
-const VACIO: Campos = { nombre: "", nombre_publico: "", descripcion_publica: "", ciudad: "", estado: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
+const VACIO: Campos = { nombre: "", nombre_publico: "", descripcion_publica: "", ciudad: "", estado: "", codigo_postal_origen: "", margen_minimo: "15", plazo_dias: "", plazo_texto: "", razon_social: "", rfc: "", contacto_nombre: "", contacto_telefono: "", contacto_email: "", clabe: "", notas: "" };
 
 export function AliadosManager({ aliados }: { aliados: AliadoRow[] }) {
   const [nuevo, setNuevo] = useState(false);
@@ -181,7 +182,7 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
 
       <fieldset className={styles.group}>
         <legend>En la tienda</legend>
-        <p className={styles.hint}>El cliente nunca ve el nombre de la empresa: ve este nombre, como una selección. Un kit lleva solo vinos de una selección.</p>
+        <p className={styles.hint}>El cliente nunca ve el nombre de la empresa: ve este nombre, como una selección. Puede mezclar vinos de varias selecciones; cada una le llega en su propio envío.</p>
         <TextField label="Nombre en la tienda" required maxLength={80} hint="Por ejemplo: “La Selezione”. Sin el nombre de la empresa." {...f("nombre_publico")} />
         <TextArea label="Presentación" optional rows={3} maxLength={600} hint={`Una o dos frases sobre la selección. Se ve en la portada junto a “${tienda}”.`} {...f("descripcion_publica")} />
       </fieldset>
@@ -198,8 +199,11 @@ function AliadoForm({ aliado, onDone, onCancel }: { aliado?: AliadoRow; onDone: 
           />
           <TextField label="Días para preparar un pedido" optional inputMode="numeric" {...f("plazo_dias")} />
         </div>
-        <TextField label="Texto de entrega" optional hint="Por ejemplo: “Sale en 2 días hábiles desde Córdoba, Veracruz”." {...f("plazo_texto")} />
-        <p className={styles.hint}>Los precios acordados de cada vino (netos, con IVA y envío incluido) se capturan en Catálogo. Los kits son de 6 botellas, igual para todos los aliados.</p>
+        <div className={styles.twoCols}>
+          <TextField label="Código postal de origen" required inputMode="numeric" maxLength={5} hint="De donde salen sus envíos. No se muestra en la tienda." {...f("codigo_postal_origen")} />
+          <TextField label="Texto de entrega" optional hint="Por ejemplo: “Sale en 2 días hábiles desde Córdoba, Veracruz”." {...f("plazo_texto")} />
+        </div>
+        <p className={styles.hint}>Los precios acordados de cada vino (netos, con IVA, sin envío) se capturan en Catálogo. El aliado compra las guías y pone el empaque; Viviendo Vino le paga el envío que cobra al cliente o, si fue gratis, el apoyo de Configuración › Envíos.</p>
       </fieldset>
 
       <fieldset className={styles.group}>

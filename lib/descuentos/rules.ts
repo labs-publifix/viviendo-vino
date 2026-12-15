@@ -133,7 +133,12 @@ export type CodigoInput = {
   termina: string;
   usos_max: string;
   usos_por_cliente: string;
-  min_kits: string;
+  /** Compra mínima en botellas (2 a 48) o vacío. */
+  min_botellas?: string;
+  /** Compra mínima en pesos (subtotal de botellas) o vacío. */
+  min_subtotal?: string;
+  /** Formulario anterior: "desde N kits" (se guarda como N × 6 botellas). */
+  min_kits?: string;
   solo_primera_compra: boolean;
 };
 
@@ -151,6 +156,7 @@ export type CodigoDatos = {
   /** Ya no se guarda: "desde N kits" se guarda como min_botellas = N × 6 (sirve para kits y para botellas). */
   min_kits: null;
   min_botellas: number | null;
+  min_subtotal_centavos: number | null;
   solo_primera_compra: boolean;
 };
 
@@ -205,6 +211,9 @@ export function validarCodigo(input: CodigoInput, ahora: number): { ok: true; da
     const c = pesos(input.valor);
     if (!c) errors.valor = "Escribe el monto en pesos (por ejemplo, 200).";
     else valor = c;
+  } else if (tipo === "envio_gratis") {
+    // Paga el envío de la compra: no lleva valor ni tope.
+    valor = 0;
   }
   const tope = tipo === "porcentaje" ? pesos(input.tope) : null;
   if (tope === undefined) errors.tope = "Escribe el tope en pesos o déjalo vacío.";
@@ -219,8 +228,18 @@ export function validarCodigo(input: CodigoInput, ahora: number): { ok: true; da
   if (usosMax === undefined) errors.usos_max = "Escribe un número entero o déjalo vacío (sin límite).";
   const porCliente = entero(input.usos_por_cliente, 1, 100);
   if (porCliente === undefined) errors.usos_por_cliente = "Escribe un número entero o déjalo vacío (sin límite).";
-  const minKits = entero(input.min_kits, 1, 10);
-  if (minKits === undefined) errors.min_kits = "Escribe de 1 a 10 kits o déjalo vacío.";
+  let minBotellas: number | null = null;
+  if (input.min_botellas !== undefined) {
+    const n = entero(input.min_botellas, 1, 48);
+    if (n === undefined) errors.min_botellas = "Escribe de 2 a 48 botellas o déjalo vacío.";
+    else minBotellas = n && n > 1 ? n : null;
+  } else if (input.min_kits !== undefined) {
+    const k = entero(input.min_kits, 1, 10);
+    if (k === undefined) errors.min_kits = "Escribe de 1 a 10 kits o déjalo vacío.";
+    else minBotellas = k && k > 1 ? k * 6 : null;
+  }
+  const minSubtotal = input.min_subtotal !== undefined ? pesos(input.min_subtotal) : null;
+  if (minSubtotal === undefined) errors.min_subtotal = "Escribe el monto mínimo en pesos o déjalo vacío.";
 
   if (Object.keys(errors).length) return { ok: false, errors };
   return {
@@ -237,7 +256,8 @@ export function validarCodigo(input: CodigoInput, ahora: number): { ok: true; da
       usos_max: usosMax ?? null,
       usos_por_cliente: porCliente ?? null,
       min_kits: null,
-      min_botellas: minKits && minKits > 1 ? minKits * 6 : null,
+      min_botellas: minBotellas,
+      min_subtotal_centavos: minSubtotal ?? null,
       solo_primera_compra: input.solo_primera_compra,
     },
   };

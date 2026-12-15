@@ -31,7 +31,7 @@ export async function crearPedidoPrueba(): Promise<PedidoState> {
   const user = await requireAdmin(["admin"]);
   if (process.env.VERCEL_ENV === "production") return { error: "Los pedidos de prueba solo existen en dev." };
   const kits = await kitsPrueba();
-  if (!kits) return { error: "No hay existencias suficientes para armar un kit de prueba." };
+  if (!kits) return { error: "No hay existencias suficientes para un pedido de prueba." };
   const r = await crearPedido({ customer: clientePrueba(), kits, estado: "pagado", prueba: true, origen: "prueba", por: user });
   if (!r.ok) return { error: r.faltantes?.length ? `No alcanzan las existencias: ${r.faltantes.map(textoFaltante).join(" ")}` : r.error };
   const pedidoId = r.pedidos[0].id;
@@ -97,6 +97,11 @@ export async function moverPedido(_prev: PedidoState, form: FormData): Promise<P
     if (error) return { error: SAVE_ERROR };
     if (!hecho?.length) return { error: "Alguien más acaba de cambiar este pedido. Recarga la página." };
     await db.from("pedido_eventos").insert({ pedido_id: id, tipo: "estado", estado: nuevo, detalle, usuario_id: user.id, usuario_nombre: user.nombre });
+    // Cada caja con su guía (venta por botella). Si la tabla aún no existe en la base, el pedido ya guardó sus guías.
+    if (nuevo === "enviado" && v.data.guias?.length) {
+      const { error: eg } = await db.from("pedido_guias").insert(v.data.guias.map((g) => ({ pedido_id: id, paqueteria: v.data.paqueteria, guia: g, usuario_id: user.id, usuario_nombre: user.nombre })));
+      if (eg) console.error("admin/pedidos: no se guardaron las guías", eg.code);
+    }
     // Cancelado antes de enviarse: si sus botellas ya se habían descontado, regresan al inventario.
     if (nuevo === "cancelado") {
       const { error: e2 } = await db.rpc("devolver_inventario", { p_pedido: id, p_usuario_id: user.id, p_usuario_nombre: user.nombre });

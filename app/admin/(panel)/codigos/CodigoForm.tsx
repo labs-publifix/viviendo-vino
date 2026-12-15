@@ -29,7 +29,8 @@ export type CodigoDatosForm = {
   termina: string;
   usos_max: string;
   usos_por_cliente: string;
-  min_kits: string;
+  min_botellas: string;
+  min_subtotal: string;
   solo_primera_compra: boolean;
   activo: boolean;
   /** Ya hay pedidos con este código: tipo, valor y tope quedan fijos. */
@@ -41,6 +42,7 @@ type Kit = { nombre: string; subtotal: number; aliado: number };
 const TIPO_LABEL: Record<TipoCodigo, string> = { porcentaje: "Porcentaje (%)", monto: "Monto fijo ($)", envio_gratis: "Envío gratis" };
 
 function valorNumerico(tipo: TipoCodigo, valor: string, tope: string) {
+  if (tipo === "envio_gratis") return null;
   const n = Number(valor.replace(/[$%\s,]/g, ""));
   const t = Number(tope.replace(/[$\s,]/g, ""));
   if (!(n > 0)) return null;
@@ -114,12 +116,19 @@ export function CodigoForm({ codigo, kits, siteUrl }: { codigo: CodigoDatosForm;
             <h3>Descuento</h3>
             {codigo.usado && <Notice kind="info">Este código ya se usó: el tipo, el valor y el tope quedan fijos. Para otro valor, duplícalo.</Notice>}
             <div className={styles.twoCols}>
-              <Select name="tipo" label="Tipo" value={v.tipo} onChange={(x) => setV((o) => ({ ...o, tipo: x as TipoCodigo }))} options={(["porcentaje", "monto"] as const).map((t) => ({ value: t, label: TIPO_LABEL[t] }))} disabled={codigo.usado} error={e.tipo} />
-              <TextField name="valor" label={v.tipo === "porcentaje" ? "Porcentaje" : "Monto por pedido (MXN)"} inputMode="decimal" value={v.valor} onChange={set("valor")} readOnly={codigo.usado} required error={e.valor} />
+              <Select name="tipo" label="Tipo" value={v.tipo} onChange={(x) => setV((o) => ({ ...o, tipo: x as TipoCodigo }))} options={(["porcentaje", "monto", "envio_gratis"] as const).map((t) => ({ value: t, label: TIPO_LABEL[t] }))} disabled={codigo.usado} error={e.tipo} />
+              {v.tipo !== "envio_gratis" && (
+                <TextField name="valor" label={v.tipo === "porcentaje" ? "Porcentaje" : "Monto por compra (MXN)"} inputMode="decimal" value={v.valor} onChange={set("valor")} readOnly={codigo.usado} required error={e.valor} />
+              )}
               {v.tipo === "porcentaje" && (
                 <TextField name="tope" label="Tope de descuento (MXN)" optional hint="Lo máximo que descuenta por pedido." inputMode="decimal" value={v.tope} onChange={set("tope")} readOnly={codigo.usado} error={e.tope} />
               )}
             </div>
+            {v.tipo === "envio_gratis" && (
+              <p className={styles.hint}>
+                Descuenta lo que el cliente pagaría de envío. Si su compra ya tiene envío gratis, el código no aplica. Nunca descuenta más de tu margen: en compras chicas puede cubrir solo una parte del envío, así que conviene ponerle una compra mínima.
+              </p>
+            )}
           </section>
 
           <section className={styles.card}>
@@ -129,7 +138,8 @@ export function CodigoForm({ codigo, kits, siteUrl }: { codigo: CodigoDatosForm;
               <TextField name="termina" type="datetime-local" label="Hasta (hora de CDMX)" optional hint="Vacío: sin fecha de fin." value={v.termina} onChange={set("termina")} error={e.termina} />
               <TextField name="usos_max" label="Usos totales" optional hint="Vacío: sin límite." inputMode="numeric" value={v.usos_max} onChange={set("usos_max")} error={e.usos_max} />
               <TextField name="usos_por_cliente" label="Usos por cliente" optional hint="Se cuenta por correo. Vacío: sin límite." inputMode="numeric" value={v.usos_por_cliente} onChange={set("usos_por_cliente")} error={e.usos_por_cliente} />
-              <TextField name="min_kits" label="Compra mínima (kits)" optional hint="Vacío: desde 1 kit." inputMode="numeric" value={v.min_kits} onChange={set("min_kits")} error={e.min_kits} />
+              <TextField name="min_botellas" label="Compra mínima (botellas)" optional hint="Vacío: desde 1 botella. Un kit cuenta como 6." inputMode="numeric" value={v.min_botellas} onChange={set("min_botellas")} error={e.min_botellas} />
+              <TextField name="min_subtotal" label="Compra mínima (MXN)" optional hint="En vinos, sin contar el envío. Vacío: sin mínimo." inputMode="decimal" value={v.min_subtotal} onChange={set("min_subtotal")} error={e.min_subtotal} />
             </div>
             <Checkbox name="solo_primera_compra" label="Solo en la primera compra de cada cliente" checked={v.solo_primera_compra} onChange={(ev) => setV((o) => ({ ...o, solo_primera_compra: ev.target.checked }))} />
             <Checkbox name="activo" label="Activo (se puede usar en la tienda)" checked={v.activo} onChange={(ev) => setV((o) => ({ ...o, activo: ev.target.checked }))} />
@@ -140,7 +150,9 @@ export function CodigoForm({ codigo, kits, siteUrl }: { codigo: CodigoDatosForm;
           <section className={styles.card} aria-labelledby="ejemplo-titulo">
             <h3 id="ejemplo-titulo">Así queda tu margen</h3>
             <p className={styles.hint}>Con los kits prearmados de hoy. El descuento sale de tu margen; el aliado recibe lo mismo.</p>
-            {!num ? (
+            {v.tipo === "envio_gratis" ? (
+              <p className={styles.hint}>El envío gratis cambia en cada compra (depende de cuántas botellas lleve y de su selección). Sale de tu margen y nunca lo deja en negativo.</p>
+            ) : !num ? (
               <p className={styles.hint}>Escribe el valor del descuento para ver el ejemplo.</p>
             ) : kits.length === 0 ? (
               <p className={styles.hint}>No hay kits prearmados con precio acordado para el ejemplo.</p>

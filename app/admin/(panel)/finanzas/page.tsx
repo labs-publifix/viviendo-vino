@@ -75,7 +75,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                 <dd>{formatMXN(r.vendido)}</dd>
               </div>
               <div>
-                <dt>Para {f.aliado.nombre} · precios acordados</dt>
+                <dt>Para {f.aliado.nombre} · botellas y envíos</dt>
                 <dd>{formatMXN(r.paraAliado)}</dd>
               </div>
               <div>
@@ -106,6 +106,18 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
               <span>En camino (se suma al entregarse)</span>
               <strong>{formatMXN(r.enCamino)}</strong>
             </li>
+            {(r.envios > 0 || r.apoyos > 0) && (
+              <li>
+                <span>{esAliado ? "Incluye envíos pagados por clientes" : "De lo del aliado: envíos pagados por clientes"}</span>
+                <strong>{formatMXN(r.envios)}</strong>
+              </li>
+            )}
+            {(r.envios > 0 || r.apoyos > 0) && (
+              <li>
+                <span>{esAliado ? "Incluye apoyos por envío gratis" : "De lo del aliado: apoyos por envío gratis (salen del margen)"}</span>
+                <strong>{formatMXN(r.apoyos)}</strong>
+              </li>
+            )}
             {!esAliado && (
               <li>
                 <span>Mercado Pago</span>
@@ -141,7 +153,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                       { key: "folio", label: "Pedido", kind: "link", primary: true },
                       { key: "fecha", label: "Fecha", kind: "fecha" },
                       { key: "estadoLabel", label: "Estado", kind: "estado" },
-                      { key: "kits", label: "Kits", kind: "num" },
+                      { key: "botellas", label: "Botellas", kind: "num" },
                       { key: "aliado", label: "Para ti", kind: "num" },
                     ]
                   : [
@@ -163,7 +175,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                 estadoLabel: ESTADO_LABEL[v.estado],
                 tono: ESTADO_TONO[v.estado],
                 etapa: v.estado === "entregado" ? "entregado" : "camino",
-                kits: v.kits,
+                botellas: v.botellas,
                 total: formatMXN(v.total),
                 descuento: v.descuento ? `−${formatMXN(v.descuento)}` : "—",
                 aliado: formatMXN(v.aliado),

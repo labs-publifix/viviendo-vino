@@ -99,3 +99,20 @@ test("formulario del panel", () => {
   assert.deepEqual(Object.keys(bad.errors).sort(), ["codigo", "min_kits", "termina", "texto_publico", "tope", "usos_max", "usos_por_cliente", "valor"]);
   assert.equal(isoACdmx(cdmxAIso("2026-11-19T09:00")), "2026-11-19T09:00");
 });
+
+test("formulario del panel: mínimos en botellas o pesos y envío gratis", () => {
+  const ahora = Date.parse("2026-12-15T12:00:00Z");
+  const base = { codigo: "ENVIOGRATIS", descripcion: "", texto_publico: "Envío gratis desde 3 botellas", tope: "", inicia: "", termina: "", usos_max: "", usos_por_cliente: "", solo_primera_compra: false };
+  const envio = validarCodigo({ ...base, tipo: "envio_gratis", valor: "", min_botellas: "3", min_subtotal: "1,200" }, ahora);
+  assert.equal(envio.ok, true);
+  assert.equal(envio.data.tipo, "envio_gratis");
+  assert.equal(envio.data.valor, 0);
+  assert.equal(envio.data.tope_centavos, null);
+  assert.equal(envio.data.min_botellas, 3);
+  assert.equal(envio.data.min_subtotal_centavos, 120000);
+  const uno = validarCodigo({ ...base, tipo: "monto", valor: "100", min_botellas: "1", min_subtotal: "" }, ahora);
+  assert.equal(uno.data.min_botellas, null, "1 botella es lo mismo que sin mínimo");
+  assert.equal(uno.data.min_subtotal_centavos, null);
+  const mal = validarCodigo({ ...base, tipo: "monto", valor: "100", min_botellas: "60", min_subtotal: "abc" }, ahora);
+  assert.deepEqual(Object.keys(mal.errors).sort(), ["min_botellas", "min_subtotal"]);
+});

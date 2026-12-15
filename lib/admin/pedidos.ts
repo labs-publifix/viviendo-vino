@@ -279,6 +279,12 @@ export type PedidoFila = {
   email: string;
   ciudad: string;
   kits: number;
+  /** Botellas del pedido (venta por botella: las suyas; pedidos de kits: 6 por kit). */
+  botellas: number;
+  /** Pedidos de su compra que ya salieron (enviados o entregados). */
+  compraEnviados: number;
+  /** Pagado y sin enviar después de los días de preparación del aliado. */
+  atrasado: boolean;
   /** Lo cobrado al cliente: admin y atención (el aliado no ve el precio público). */
   total: number | null;
   /** Margen bruto de Viviendo Vino: solo admin. */
@@ -319,16 +325,25 @@ export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
   const db = supabaseAdmin();
   let q = db
     .from("pedidos")
-    .select("id, folio, created_at, estado, prueba, aliado_id, compra_id, cliente_nombre, cliente_email, ciudad, estado_mx, kits, total_centavos, comision_centavos, aliado_centavos, mp_estado, pagado_at")
+    .select("*")
     .order("created_at", { ascending: false })
     .limit(MAX_LISTA);
   if (user.rol === "aliado") q = q.eq("aliado_id", user.aliadoId!);
-  const [rows, aliados] = await Promise.all([q, db.from("aliados").select("id, nombre, nombre_publico")]);
+  const [rows, aliados, plazos] = await Promise.all([q, db.from("aliados").select("id, nombre, nombre_publico"), db.from("configuracion_comercial").select("aliado_id, plazo_preparacion_dias")]);
+  const plazo = new Map((plazos.data ?? []).map((x) => [x.aliado_id as string, x.plazo_preparacion_dias as number | null]));
   const nombres = new Map(check(aliados, "los aliados").map((a) => [a.id as string, etiquetaAliado(a)]));
   const correo = veCorreoCliente(user.rol);
   const lista = check(rows, "los pedidos");
   const porCompra = new Map<string, number>();
-  for (const p of lista) porCompra.set(p.compra_id, (porCompra.get(p.compra_id) ?? 0) + 1);
+  const enviadosCompra = new Map<string, number>();
+  for (const p of lista) {
+    porCompra.set(p.compra_id, (porCompra.get(p.compra_id) ?? 0) + 1);
+    if (p.estado === "enviado" || p.estado === "entregado") enviadosCompra.set(p.compra_id, (enviadosCompra.get(p.compra_id) ?? 0) + 1);
+  }
+  const ahora = Date.now();
+  // Atrasado: pagado o en preparación y ya pasaron sus días de preparación (días naturales; sin plazo, 3).
+  const atrasado = (p: (typeof lista)[number]) =>
+    (p.estado === "pagado" || p.estado === "preparando") && Boolean(p.pagado_at) && ahora - Date.parse(p.pagado_at) > ((plazo.get(p.aliado_id) ?? 3) + 1) * 86_400_000;
   const conRegalo = await primeroDeCompra(await pedidosConDescorchador(lista.map((p) => ({ id: p.id, email: p.cliente_email, pagadoAt: p.pagado_at }))).catch(() => new Set<string>()), lista);
   return lista.map((p) => ({
     id: p.id,
@@ -343,6 +358,9 @@ export async function getPedidos(user: AdminUser): Promise<PedidoFila[]> {
     email: correo ? p.cliente_email : "",
     ciudad: [p.ciudad, p.estado_mx].filter(Boolean).join(", "),
     kits: p.kits,
+    botellas: p.venta === "botellas" && p.botellas ? Number(p.botellas) : Number(p.kits ?? 0) * 6,
+    compraEnviados: enviadosCompra.get(p.compra_id) ?? 0,
+    atrasado: atrasado(p),
     total: veTotalCobrado(user.rol) ? p.total_centavos : null,
     margen: veMargen(user.rol) ? p.comision_centavos : null,
     paraAliado: veParteAliado(user.rol) ? p.aliado_centavos : null,
@@ -359,13 +377,16 @@ export async function getPedido(user: AdminUser, id: string) {
   const { data: p, error } = await db.from("pedidos").select("*").eq("id", id).maybeSingle();
   fallo(error, "el pedido");
   if (!p || !puedeVerPedido(user, { aliadoId: p.aliado_id })) return null;
-  const [kitsR, eventosR, pagosR, aliadoR, correosR] = await Promise.all([
+  const [kitsR, eventosR, pagosR, aliadoR, correosR, guiasR] = await Promise.all([
     db.from("pedido_kits").select("id, posicion, grupo, total_centavos").eq("pedido_id", id).order("posicion"),
     db.from("pedido_eventos").select("id, created_at, tipo, estado, detalle, usuario_nombre").eq("pedido_id", id).order("created_at"),
     db.from("pagos").select("id, created_at, proveedor, referencia, estado, monto_centavos, comision_proveedor_centavos").eq("pedido_id", id).order("created_at"),
     db.from("aliados").select("nombre, nombre_publico").eq("id", p.aliado_id).maybeSingle(),
     db.from("correos_enviados").select("id, created_at, tipo, para, destinatario, estado, reenvio").eq("pedido_id", id).order("created_at"),
+    db.from("pedido_guias").select("id, created_at, paqueteria, guia").eq("pedido_id", id).order("created_at"),
   ]);
+  // Sin el SQL de venta por botella no hay tabla de guías: se usa la guía del pedido.
+  const guias = guiasR.error ? [] : (guiasR.data ?? []).map((g) => ({ id: String(g.id), paqueteria: g.paqueteria as string, guia: g.guia as string }));
   // Los demás pedidos de su compra (otros aliados, mismo cobro). El aliado no los ve: son de otros aliados.
   const hermanos = p.compra_id
     ? check(await db.from("pedidos").select("id, folio, created_at, compra_id, aliado_id").eq("compra_id", p.compra_id).order("created_at").order("folio"), "la compra del pedido")
@@ -407,7 +428,11 @@ export async function getPedido(user: AdminUser, id: string) {
       recibe: (p.recibe as string | null) ?? "",
       paqueteria: (p.paqueteria as string | null) ?? "",
       guia: (p.guia as string | null) ?? "",
+      /** Una guía por caja (venta por botella). Vacío en pedidos de antes: se usa `guia`. */
+      guias,
     },
+    /** "botellas": venta por botella con envío propio; "kits": pedidos de antes, con el envío incluido. */
+    venta: (p.venta === "botellas" ? "botellas" : "kits") as "botellas" | "kits",
     descorchador:
       (hermanos.length <= 1 || hermanos[0].id === p.id) &&
       (await pedidosConDescorchador([{ id: p.id as string, email: p.cliente_email as string, pagadoAt: (p.pagado_at as string | null) ?? null }]).catch(() => new Set<string>())).has(p.id as string),
@@ -445,6 +470,9 @@ export async function getPedido(user: AdminUser, id: string) {
       descuento: cobrado ? Number(p.descuento_centavos ?? 0) : 0,
       codigo: cobrado ? ((p.codigo as string | null) ?? null) : null,
       envio: p.envio_centavos as number,
+      envioGratis: p.envio_gratis === true,
+      /** Lo que recibe el aliado por el envío: lo que pagó el cliente o, si fue gratis, el apoyo. Admin y el aliado. */
+      envioAliado: parte ? Number(p.envio_aliado_centavos ?? 0) : null,
       total: cobrado ? (p.total_centavos as number) : null,
       comisionBps: margen && !broker ? ((p.comision_bps as number | null) ?? null) : null,
       margen: margen ? (p.comision_centavos as number) : null,
@@ -482,7 +510,7 @@ export async function getFinanzas(user: AdminUser, aliadoPedido: string | null) 
   const [pedidosR, transR] = await Promise.all([
     db
       .from("pedidos")
-      .select("id, folio, created_at, estado, prueba, kits, total_centavos, descuento_centavos, comision_centavos, comision_mp_centavos, aliado_centavos, entregado_at")
+      .select("*")
       .eq("aliado_id", aliado.id)
       .order("created_at", { ascending: false })
       .limit(MAX_LISTA),
@@ -498,6 +526,9 @@ export async function getFinanzas(user: AdminUser, aliadoPedido: string | null) 
       estado: p.estado as EstadoPedido,
       prueba: p.prueba as boolean,
       kits: p.kits as number,
+      botellas: p.venta === "botellas" && p.botellas ? Number(p.botellas) : Number(p.kits ?? 0) * 6,
+      envioAliado: Number(p.envio_aliado_centavos ?? 0),
+      gratis: p.envio_gratis === true,
       total: p.total_centavos as number,
       descuento: Number(p.descuento_centavos ?? 0),
       margen: p.comision_centavos as number,

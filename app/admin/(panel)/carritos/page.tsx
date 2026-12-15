@@ -1,3 +1,4 @@
+import { formatMXN } from "@/lib/money";
 import type { Metadata } from "next";
 import { getCarritoMetricas } from "@/lib/admin/carritos";
 import { periodoDe, PERIODOS } from "@/lib/admin/metricas";
@@ -47,7 +48,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/carritos"
         <div className={c.wide}>
           <DailyColumns title="Carritos creados por día" days={m.porDia} unit={["carrito", "carritos"]} />
         </div>
-        <Funnel title="Del primer kit al pago" steps={m.embudo} note="Carritos creados en el periodo · % respecto a los creados" />
+        <Funnel title="De la primera botella al pago" steps={m.embudo} note="Carritos creados en el periodo · % respecto a los creados" />
         <section className={c.panel}>
           <header className={c.panelHead}>
             <h2>Pagos iniciados</h2>
@@ -68,8 +69,18 @@ export default async function Page({ searchParams }: PageProps<"/admin/carritos"
               <strong>{n(m.pagos.sinPagar)}</strong>
             </li>
             <li>
-              <span>Kits por carrito (promedio)</span>
-              <strong>{m.kitsPromedio ?? "—"}</strong>
+              <span>Botellas por carrito (promedio)</span>
+              <strong>{m.botellasPromedio ?? "—"}</strong>
+            </li>
+            <li>
+              <span>Ticket promedio de las compras pagadas</span>
+              <strong>{m.ticketPromedio === null ? "—" : formatMXN(m.ticketPromedio)}</strong>
+            </li>
+            <li>
+              <span>Compras pagadas con envío gratis</span>
+              <strong>
+                {n(m.enviosGratis.compras)} · {m.enviosGratis.pct}%
+              </strong>
             </li>
           </ul>
           <p className={k.nota}>“Pagos iniciados” sale de los pedidos y tiene datos desde la apertura de la tienda; no cuenta los pedidos de prueba.</p>

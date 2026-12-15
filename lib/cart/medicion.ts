@@ -30,14 +30,14 @@ export function olvidarCarrito() {
 const enviados = new Set<string>();
 
 /** Avisa un momento del carrito (una vez por página y carrito; la base ignora los repetidos). */
-export function registrarMomento(tipo: MomentoCarrito, kits: number) {
+export function registrarMomento(tipo: MomentoCarrito, botellas: number) {
   const id = carritoId(true);
   if (!id || enviados.has(`${id}:${tipo}`)) return;
   enviados.add(`${id}:${tipo}`);
   void fetch("/api/carrito/evento", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ id, tipo, kits: Math.min(kits, 10) }),
+    body: JSON.stringify({ id, tipo, botellas: Math.min(botellas, 48) }),
     keepalive: true,
   }).catch(() => {});
 }

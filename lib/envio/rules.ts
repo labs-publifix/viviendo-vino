@@ -141,3 +141,22 @@ export function validarTarifa(filas: readonly TarifaInput[], maxBotellas: number
   }
   return { ok: true, tabla: orden };
 }
+
+// ---------- Panel: validar la configuración general ----------
+
+export type ConfigEnvioInput = { umbral: string; apoyo: string; max: string };
+
+/** Umbral de envío gratis en pesos (0 apaga el envío gratis), apoyo en % del costo real y tope de botellas. */
+export function validarConfigEnvio(i: ConfigEnvioInput): { ok: true; config: ConfigEnvio } | { ok: false; errors: Record<string, string> } {
+  const e: Record<string, string> = {};
+  const umbralTxt = i.umbral.replace(/[$\s,]/g, "");
+  const umbral = /^\d{1,6}(\.\d{1,2})?$/.test(umbralTxt) ? Math.round(Number(umbralTxt) * 100) : NaN;
+  if (!(umbral >= 0 && umbral <= 10_000_000)) e.umbral = "Escribe el monto en pesos, por ejemplo 2000.";
+  const apoyoTxt = i.apoyo.replace(/[%\s]/g, "");
+  const apoyo = /^\d{1,3}(\.\d{1,2})?$/.test(apoyoTxt) ? Math.round(Number(apoyoTxt) * 100) : NaN;
+  if (!(apoyo >= 0 && apoyo <= 10_000)) e.apoyo = "Escribe un porcentaje de 0 a 100, por ejemplo 50.";
+  const max = /^\d{1,2}$/.test(i.max.trim()) ? Number(i.max.trim()) : NaN;
+  if (!(max >= 1 && max <= 48)) e.max = "Escribe un número de 1 a 48.";
+  if (Object.keys(e).length) return { ok: false, errors: e };
+  return { ok: true, config: { umbralCentavos: umbral, apoyoBps: apoyo, maxBotellas: max } };
+}

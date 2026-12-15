@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Aliados · Configuración" };
 async function getAliados(): Promise<AliadoRow[]> {
   const db = supabaseAdmin();
   const [aliados, conf, datos, productos, personas, perfiles, pedidos, transferencias] = await Promise.all([
-    db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, activo, baja_at, created_at").order("created_at"),
+    db.from("aliados").select("id, nombre, nombre_publico, descripcion_publica, ciudad, estado, codigo_postal_origen, activo, baja_at, created_at").order("created_at"),
     db.from("configuracion_comercial").select("aliado_id, plazo_preparacion_dias, plazo_entrega_texto, margen_minimo_bps"),
     db.from("aliados_datos").select("aliado_id, razon_social, rfc, contacto_nombre, contacto_telefono, contacto_email, clabe, notas"),
     db.from("productos").select("aliado_id, activo, slug, existencias, imagen_url"),
@@ -39,7 +39,7 @@ async function getAliados(): Promise<AliadoRow[]> {
       botellas: vinos.reduce((s, p) => s + Math.max(0, Number(p.existencias ?? 0)), 0),
       conFoto: vinos.filter((p) => p.imagen_url).length,
       conPerfil: vinos.filter((p) => conPerfil.has(p.slug as string)).length,
-      kitSize: 6,
+      cpOrigen: Boolean(a.codigo_postal_origen),
     };
     return {
       baja: Boolean(a.baja_at),
@@ -52,6 +52,7 @@ async function getAliados(): Promise<AliadoRow[]> {
       descripcion_publica: a.descripcion_publica ?? "",
       ciudad: a.ciudad ?? "",
       estado: a.estado ?? "",
+      codigo_postal_origen: a.codigo_postal_origen ?? "",
       margen_minimo: bpsATexto(cc?.margen_minimo_bps ?? MARGEN_MINIMO_BPS),
       activo: a.activo,
       vinos: (productos.data ?? []).filter((p) => p.aliado_id === a.id && p.activo).length,

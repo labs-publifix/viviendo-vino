@@ -12,11 +12,9 @@ export function MedirCarrito() {
   const ruta = usePathname();
   useEffect(() => {
     if (botellas === 0) return;
-    // La métrica guarda "kits" (0 a 10) hasta que el panel cuente botellas (F3): cajas de 6 redondeadas hacia arriba.
-    const cajas = Math.ceil(botellas / 6);
-    registrarMomento("creado", cajas);
-    if (ruta === "/carrito") registrarMomento("carrito", cajas);
-    if (ruta === "/checkout") registrarMomento("checkout", cajas);
+    registrarMomento("creado", botellas);
+    if (ruta === "/carrito") registrarMomento("carrito", botellas);
+    if (ruta === "/checkout") registrarMomento("checkout", botellas);
   }, [botellas, ruta]);
   return null;
 }

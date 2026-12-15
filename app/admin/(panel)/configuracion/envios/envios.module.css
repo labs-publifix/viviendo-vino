@@ -1,0 +1,14 @@
+/* Configuración › Envíos: tablas de cobro y lista por aliado (sobre config.module.css). */
+.scroller { border: 1px solid var(--line); border-radius: var(--r-card); overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabla th { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; font-family: var(--font-label); font-size: var(--t-label); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.tabla td { padding: 8px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tabla tbody tr:last-child td { border-bottom: 0; }
+.input { width: 100%; min-width: 6.5rem; height: 40px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-size: 16px; }
+.input:focus-visible { outline: var(--focus); outline-offset: 2px; border-color: var(--vv-negro); }
+.aliados { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.aliado { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r-card); }
+.aliadoHead { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.aliadoNombre { margin: 0; font-weight: 600; }
+.aliadoNombre span { font-weight: 400; color: var(--muted); }
+.aliadoMeta { margin: 2px 0 0; color: var(--muted); font-size: 14px; }

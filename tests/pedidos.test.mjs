@@ -80,8 +80,12 @@ test("validaciones: guía al enviar, motivo al cancelar, nota y transferencia", 
   assert.equal(validarAccion("enviar", { paqueteria: "DHL", guia: "abc" }).ok, false);
   assert.equal(validarAccion("enviar", { paqueteria: "Correos", guia: "1234567890" }).ok, false);
   const ok = validarAccion("enviar", { paqueteria: "DHL", guia: " 12-ab-34 " });
-  assert.deepEqual(ok, { ok: true, data: { paqueteria: "DHL", guia: "12-AB-34" } });
+  assert.deepEqual(ok, { ok: true, data: { paqueteria: "DHL", guia: "12-AB-34", guias: ["12-AB-34"] } });
   assert.equal(validarAccion("enviar", { paqueteria: "Tres Guerras", guia: "1234567890" }).ok, true);
+  const varias = validarAccion("enviar", { paqueteria: "Tres Guerras", guia: "tg-111, TG-222\nTG-333 tg-111" });
+  assert.deepEqual(varias.data.guias, ["TG-111", "TG-222", "TG-333"], "una por caja, sin repetir");
+  assert.equal(varias.data.guia, "TG-111, TG-222, TG-333");
+  assert.equal(validarAccion("enviar", { paqueteria: "Tres Guerras", guia: "TG-1111, x" }).ok, false, "cada guía válida");
   assert.equal(validarAccion("cancelar", { motivo: "no" }).ok, false);
   assert.equal(validarAccion("cancelar", { motivo: "El cliente lo pidió" }).ok, true);
   assert.equal(validarAccion("preparar", {}).ok, true);
@@ -157,4 +161,18 @@ test("repartirCompra: sin descuento y con un pedido sin margen", () => {
   assert.deepEqual(r.map((x) => x.descuento), [0, 0]);
   assert.equal(r[0].mp, 0, "la comisión la absorbe el pedido con margen");
   assert.equal(r[1].mp, comisionMPEstimada(300000));
+});
+
+test("resumenFinanzas separa envíos pagados y apoyos por envío gratis", () => {
+  const r = resumenFinanzas(
+    [
+      { estado: "entregado", total: 69500, margen: 12000, aliado: 57500, mp: 2500, envioAliado: 17500, gratis: false },
+      { estado: "pagado", total: 203500, margen: 26066, aliado: 177434, mp: 7000, envioAliado: 18734, gratis: true },
+      { estado: "cancelado", total: 50000, margen: 5000, aliado: 45000, mp: 0, envioAliado: 17500, gratis: false },
+    ],
+    [],
+  );
+  assert.equal(r.envios, 17500);
+  assert.equal(r.apoyos, 18734);
+  assert.equal(r.paraAliado, 57500 + 177434);
 });

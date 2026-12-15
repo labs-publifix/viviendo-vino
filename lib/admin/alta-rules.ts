@@ -167,7 +167,8 @@ export type EstadoAlta = {
   botellas: number;
   conFoto: number;
   conPerfil: number;
-  kitSize: number;
+  /** Código postal de origen capturado (de ahí salen sus envíos). */
+  cpOrigen: boolean;
 };
 export type PasoAlta = { texto: string; ok: boolean; requerido: boolean };
 
@@ -176,7 +177,8 @@ export function pasosAlta(a: EstadoAlta): PasoAlta[] {
   return [
     { texto: "Nombre en la tienda", ok: a.alias, requerido: true },
     { texto: a.vinos ? `${a.vinos} ${a.vinos === 1 ? "vino" : "vinos"} con precio acordado y precio al público` : "Al menos un vino con precio acordado y precio al público", ok: a.vinos > 0, requerido: true },
-    { texto: `Existencias para al menos un kit (${a.kitSize} botellas)${a.vinos ? `: hay ${a.botellas}` : ""}`, ok: a.botellas >= a.kitSize, requerido: true },
+    { texto: a.vinos ? `Botellas en existencia: ${a.botellas}` : "Botellas en existencia", ok: a.botellas > 0, requerido: true },
+    { texto: "Código postal de origen de sus envíos", ok: a.cpOrigen, requerido: true },
     { texto: a.vinos ? `Fotos de las botellas (${a.conFoto} de ${a.vinos})` : "Fotos de las botellas", ok: a.vinos > 0 && a.conFoto >= a.vinos, requerido: false },
     { texto: a.vinos ? `Perfil de sabor para el Quiz IA y Wine Scan (${a.conPerfil} de ${a.vinos})` : "Perfil de sabor para el Quiz IA y Wine Scan", ok: a.vinos > 0 && a.conPerfil >= a.vinos, requerido: false },
     { texto: "Presentación de la selección", ok: a.presentacion, requerido: false },

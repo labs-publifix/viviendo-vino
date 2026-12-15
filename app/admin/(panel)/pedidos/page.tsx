@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
     { key: "cliente", label: "Cliente" },
     { key: "ciudad", label: "Destino" },
     ...(verAliado ? [{ key: "aliado", label: "Aliado" }] : []),
-    { key: "kits", label: "Kits", kind: "num" as const },
+    { key: "botellas", label: "Botellas", kind: "num" as const },
     { key: "total", label: user.rol === "aliado" ? "Para ti" : "Total", kind: "num" as const },
     { key: "estadoLabel", label: "Estado", kind: "estado" as const },
   ];
@@ -47,11 +47,17 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
       <PageHead title="Pedidos" text={user.rol === "aliado" ? "Tus pedidos y en qué paso va cada uno." : "Todos los pedidos de la tienda y en qué paso va cada uno."}>
         {user.rol === "admin" && process.env.VERCEL_ENV !== "production" && <PruebaButton />}
       </PageHead>
-      <dl className={styles.stats}>
+      <dl className={`${styles.stats} ${s.statsFila}`}>
         <div>
           <dt>Por preparar</dt>
           <dd>{n(cuenta("preparar"))}</dd>
         </div>
+        {pedidos.some((p) => p.atrasado) && (
+          <div>
+            <dt>Atrasados</dt>
+            <dd>{n(pedidos.filter((p) => p.atrasado).length)}</dd>
+          </div>
+        )}
         <div>
           <dt>En camino</dt>
           <dd>{n(cuenta("camino"))}</dd>
@@ -69,17 +75,17 @@ export default async function Page({ searchParams }: PageProps<"/admin/pedidos">
         columns={columns}
         rows={pedidos.map((p) => ({
           id: p.id,
-          folio: `${p.folio}${p.prueba ? " · prueba" : ""}${p.descorchador ? " · descorchador" : ""}${verAliado && p.compraPedidos > 1 ? ` · compra de ${p.compraPedidos} aliados` : ""}`,
+          folio: `${p.folio}${p.prueba ? " · prueba" : ""}${p.descorchador ? " · descorchador" : ""}${verAliado && p.compraPedidos > 1 ? (p.estado === "pendiente_pago" || p.estado === "cancelado" ? ` · compra de ${p.compraPedidos} aliados` : ` · ${p.compraEnviados} de ${p.compraPedidos} aliados enviaron`) : ""}`,
           folioHref: `/admin/pedidos/${p.id}`,
           fecha: fechaCdmx(p.creado),
           cliente: p.cliente,
           email: p.email,
           ciudad: p.ciudad,
           aliado: p.aliado,
-          kits: p.kits,
+          botellas: p.botellas,
           total: formatMXN((user.rol === "aliado" ? p.paraAliado : p.total) ?? 0),
-          estadoLabel: p.pagoEnRevision ? "Pago en revisión" : ESTADO_LABEL[p.estado],
-          tono: p.pagoEnRevision ? "aviso" : ESTADO_TONO[p.estado],
+          estadoLabel: p.pagoEnRevision ? "Pago en revisión" : p.atrasado ? `${ESTADO_LABEL[p.estado]} · atrasado` : ESTADO_LABEL[p.estado],
+          tono: p.pagoEnRevision || p.atrasado ? "aviso" : ESTADO_TONO[p.estado],
           etapa: ETAPA[p.estado],
         }))}
         searchKeys={verAliado ? ["folio", "cliente", "email", "ciudad", "aliado"] : ["folio", "cliente", "email", "ciudad"]}

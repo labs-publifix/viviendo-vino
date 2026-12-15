@@ -31,10 +31,12 @@ test("uvas del texto del vino: las más largas primero", () => {
 });
 
 test("listo para publicar: alias, vinos con precio y existencias para un kit", () => {
-  const base = { alias: true, presentacion: false, plazo: false, clabe: false, personas: 0, vinos: 2, botellas: 6, conFoto: 0, conPerfil: 0, kitSize: 6 };
+  const base = { alias: true, presentacion: false, plazo: false, clabe: false, personas: 0, vinos: 2, botellas: 6, conFoto: 0, conPerfil: 0, cpOrigen: true };
   assert.equal(listoParaPublicar(base), true, "lo recomendado no bloquea");
   assert.equal(listoParaPublicar({ ...base, alias: false }), false);
   assert.equal(listoParaPublicar({ ...base, vinos: 0, botellas: 0 }), false);
-  assert.equal(listoParaPublicar({ ...base, botellas: 5 }), false);
+  assert.equal(listoParaPublicar({ ...base, botellas: 1 }), true, "desde 1 botella");
+  assert.equal(listoParaPublicar({ ...base, botellas: 0 }), false);
+  assert.equal(listoParaPublicar({ ...base, cpOrigen: false }), false);
   assert.equal(pasosAlta(base).filter((p) => !p.requerido).length, 6);
 });

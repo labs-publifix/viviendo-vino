@@ -114,7 +114,7 @@ export function VinoForm({ vino, categorias, aliados, inventario, vendido = fals
                 onChange={(x) => setV((o) => ({ ...o, aliadoId: x }))}
                 placeholder="Elige el aliado"
                 error={e.aliado_id}
-                hint="Quién lo vende y lo envía. En la tienda se ve con su nombre de selección; un kit solo lleva vinos de un mismo aliado."
+                hint="Quién lo vende y lo envía. En la tienda se ve con su nombre de selección; un kit prearmado solo lleva vinos de un mismo aliado."
                 options={aliados.map((a) => ({ value: a.id, label: a.nombre }))}
               />
             ) : (
@@ -177,7 +177,7 @@ export function VinoForm({ vino, categorias, aliados, inventario, vendido = fals
               onChange={set("precio_aliado")}
               required
               error={e.precio_aliado}
-              hint="Neto por botella, con IVA y envío incluido. El aliado lo recibe íntegro. No se muestra en la tienda."
+              hint="Neto por botella, con IVA y sin envío (el envío se cobra aparte). El aliado lo recibe íntegro. No se muestra en la tienda."
             />
             <TextField
               name="precio_antes"
@@ -202,7 +202,7 @@ export function VinoForm({ vino, categorias, aliados, inventario, vendido = fals
                 </Button>
               </div>
             )}
-            <TextField name="precio" label="Precio final por botella (MXN)" inputMode="decimal" value={v.precio} onChange={set("precio")} required error={e.precio} hint="Lo que paga el cliente, con envío incluido." />
+            <TextField name="precio" label="Precio final por botella (MXN)" inputMode="decimal" value={v.precio} onChange={set("precio")} required error={e.precio} hint="Lo que paga el cliente por la botella. El envío se cobra aparte, por selección." />
             {margen && (
               <div className={styles.margin} data-bajo={margenBajo || undefined}>
                 <p>
@@ -357,7 +357,7 @@ function PerfilSabor({ perfil, tipo, errores }: { perfil: PerfilInput; tipo: str
             options={NIVELES_PERFIL[k].map((t, i) => ({ value: String(i), label: t })).filter((o) => o.label)}
           />
         ))}
-        <Select name="perfil_rol" label="Papel en un kit" value={p.rol} onChange={(x) => setP((o) => ({ ...o, rol: x }))} placeholder="Elige" error={errores.perfil_rol} options={Object.entries(ROLES).map(([value, label]) => ({ value, label }))} />
+        <Select name="perfil_rol" label="Papel en una caja" value={p.rol} onChange={(x) => setP((o) => ({ ...o, rol: x }))} placeholder="Elige" error={errores.perfil_rol} options={Object.entries(ROLES).map(([value, label]) => ({ value, label }))} />
       </div>
       {grupo("aromas", "Aromas", AROMAS)}
       {grupo("ocasiones", "Ocasiones", OCASIONES)}
