@@ -1,3 +1,4 @@
+import { PaginaCargando } from "@/app/_ui/PaginaCargando";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -258,7 +259,7 @@ async function Contenido({ params }: { params: Promise<{ slug: string }> }) {
 export default function Page({ params }: { params: Promise<{ slug: string }> }) {
   if (!storeEnabled()) notFound();
   return (
-    <Suspense>
+    <Suspense fallback={<PaginaCargando />}>
       <Contenido params={params} />
     </Suspense>
   );

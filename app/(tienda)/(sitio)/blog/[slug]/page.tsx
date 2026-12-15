@@ -1,3 +1,4 @@
+import { PaginaCargando } from "@/app/_ui/PaginaCargando";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -100,7 +101,7 @@ function structuredData(a: Awaited<ReturnType<typeof load>>) {
 // y leer params fuera de un límite de Suspense hacía que respondiera 500.
 export default function Page({ params }: { params: Promise<{ slug: string }> }) {
   return (
-    <Suspense>
+    <Suspense fallback={<PaginaCargando />}>
       <ArticlePage params={params} />
     </Suspense>
   );
