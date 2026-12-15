@@ -79,10 +79,14 @@ export async function avisarCobroRechazado(compraId: string, r: { motivo: string
   for (const to of await equipoInterno()) await mandar(pedidos[0], "cobro_rechazado_equipo", "equipo", to, correo);
 }
 
-/** Correos del equipo que deben enterarse de un pedido nuevo: admin, atención y la gente activa de ese aliado. */
+/**
+ * Correos del equipo que deben enterarse de un pedido nuevo: admin, atención, la gente activa de ese aliado y
+ * hola@viviendovino.com (16 dic 2026).
+ */
 async function equipo(aliadoId: string): Promise<string[]> {
   const { data } = await supabaseAdmin().from("admin_usuarios").select("email, rol, aliado_id").eq("activo", true);
-  return [...new Set((data ?? []).filter((u) => u.rol === "admin" || u.rol === "atencion" || (u.rol === "aliado" && u.aliado_id === aliadoId)).map((u) => u.email as string))];
+  const personas = (data ?? []).filter((u) => u.rol === "admin" || u.rol === "atencion" || (u.rol === "aliado" && u.aliado_id === aliadoId)).map((u) => String(u.email).toLowerCase());
+  return [...new Set([...personas, CONTACTO.toLowerCase()])];
 }
 
 const RENDER = { pagado: renderPedidoConfirmado, enviado: renderPedidoEnviado, entregado: renderPedidoEntregado, rechazado: renderPagoRechazado } as const;
@@ -99,7 +103,10 @@ async function mandar(p: { id: string; folio: string }, tipo: TipoCorreo, para: 
     resultado = { error: "sin_configuracion" };
   } else {
     try {
-      const { data, error } = await new Resend(apiKey).emails.send({ from, to, replyTo: CONTACTO, ...correo });
+      // Cada correo al cliente (compra, envío, entrega, pago no aprobado, reenvíos) llega también, en copia oculta,
+      // a hola@viviendovino.com (16 dic 2026). El cliente no ve esa copia.
+      const copia = para === "cliente" && to.toLowerCase() !== CONTACTO.toLowerCase() ? { bcc: CONTACTO } : {};
+      const { data, error } = await new Resend(apiKey).emails.send({ from, to, replyTo: CONTACTO, ...copia, ...correo });
       resultado = error ? { error: error.name } : { id: data?.id ?? null };
     } catch (e) {
       resultado = { error: e instanceof Error ? e.name : "error" };

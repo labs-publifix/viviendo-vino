@@ -10,6 +10,7 @@ import { Notice } from "@/app/_ui/Notice";
 import { Price } from "@/app/_ui/Price";
 import { QuantityStepper } from "@/app/_ui/QuantityStepper";
 import { Savings } from "@/app/_ui/Savings";
+import { SeguirComprando } from "@/app/_ui/SeguirComprando";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { cantidadDe } from "@/lib/cart/lineas";
 import { cart, useCart } from "@/lib/cart/store";
@@ -108,6 +109,9 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
   return (
     <div className={styles.page}>
       <Intro />
+      <div className={styles.seguir}>
+        <SeguirComprando />
+      </div>
 
       {sinExistencias.length > 0 && (
         <div className={styles.notice}>
@@ -242,6 +246,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
           <ButtonLink href="/vinos" variant="secondary" block>
             Seguir comprando
           </ButtonLink>
+          <p className={styles.fine}>Tu carrito se queda guardado mientras sigues viendo vinos.</p>
           <AyudaPedido />
         </aside>
       </div>

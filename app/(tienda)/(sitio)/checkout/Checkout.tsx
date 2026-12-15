@@ -8,6 +8,7 @@ import { Button, ButtonLink } from "@/app/_ui/Button";
 import { Checkbox, TextField } from "@/app/_ui/Field";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
+import { SeguirComprando } from "@/app/_ui/SeguirComprando";
 import { Select } from "@/app/_ui/Select";
 import { Price } from "@/app/_ui/Price";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
@@ -453,6 +454,9 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
   return (
     <div className={styles.page}>
       <Intro />
+      <div className={styles.seguir}>
+        <SeguirComprando alCarrito />
+      </div>
       <div className={styles.layout}>
         {paso === "pago" && datos && apartado && (
           <div className={styles.paso}>
