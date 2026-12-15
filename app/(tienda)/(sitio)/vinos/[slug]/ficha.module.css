@@ -72,6 +72,9 @@
 @media (min-width: 900px) {
   .main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-8); align-items: start; }
   .media { position: sticky; top: calc(72px + var(--s-5)); }
+  /* 16 dic 2026: la botella siempre completa en la primera pantalla. La foto (3:4) toma el ancho de su columna,
+     pero nunca más alta que lo que queda bajo el encabezado y la ruta; si no cabe, se angosta y se centra. */
+  .media { justify-self: center; width: min(100%, calc((100svh - 210px) * 3 / 4)); min-width: 280px; }
 }
 /* En móvil la botella no empuja el precio fuera de la primera pantalla. */
 @media (max-width: 899px) {
