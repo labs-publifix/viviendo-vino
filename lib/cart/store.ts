@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { carritoTrasEscuchar } from "@/lib/audio/medicion";
 import { evento } from "@/lib/analytics";
 import { olvidarCarrito } from "./medicion";
 import { botellas, cantidadDe, desdeKits, fijarCantidad, juntar, MAX_BOTELLAS, type Linea } from "./lineas";
@@ -137,6 +138,7 @@ export const cart = {
     save({ lineas: fijarCantidad(s.lineas, slug, ya + n) });
     evento("add_to_cart", { currency: "MXN", items: [{ item_id: slug, quantity: n }] });
     avisar({ nombre: info.nombre, cantidad: n, botellas: total + n });
+    carritoTrasEscuchar([slug]);
     return { ok: true, botellas: total + n };
   },
   /** Agrega varias botellas juntas (un kit prearmado o la caja del quiz). Todo o nada, respetando el tope. */
@@ -148,6 +150,7 @@ export const cart = {
     save({ lineas: juntar([...s.lineas, ...items]) });
     evento("add_to_cart", { currency: "MXN", items: items.map((i) => ({ item_id: i.slug, quantity: i.quantity })), kit: info.origen });
     avisar({ nombre: info.nombre, cantidad: n, botellas: total + n });
+    carritoTrasEscuchar(items.map((i) => i.slug));
     return { ok: true, botellas: total + n };
   },
   /** Cambia la cantidad de un vino del carrito (0 lo quita). */

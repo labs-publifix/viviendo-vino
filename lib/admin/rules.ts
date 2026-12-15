@@ -35,7 +35,7 @@ export function needsAdminSession(pathname: string): boolean {
 
 export type Rol = "admin" | "aliado" | "atencion";
 
-export type SeccionIcon = "home" | "orders" | "cart" | "bottle" | "wallet" | "megaphone" | "tag" | "layers" | "users" | "settings" | "history" | "mail";
+export type SeccionIcon = "home" | "orders" | "cart" | "audio" | "bottle" | "wallet" | "megaphone" | "tag" | "layers" | "users" | "settings" | "history" | "mail";
 export type Seccion = { href: string; label: string; icon: SeccionIcon; roles: Rol[] };
 
 /** Secciones del menú, agrupadas, y quién las ve (docs/ADMIN.md). */
@@ -46,6 +46,7 @@ export const GRUPOS: { label: string; secciones: Seccion[] }[] = [
       { href: "/admin", label: "Inicio", icon: "home", roles: ["admin", "aliado", "atencion"] },
       { href: "/admin/pedidos", label: "Pedidos", icon: "orders", roles: ["admin", "aliado", "atencion"] },
       { href: "/admin/carritos", label: "Carritos", icon: "cart", roles: ["admin", "atencion"] },
+      { href: "/admin/voz", label: "La voz de Rafa", icon: "audio", roles: ["admin", "atencion"] },
       { href: "/admin/catalogo", label: "Catálogo", icon: "bottle", roles: ["admin", "aliado", "atencion"] },
       { href: "/admin/finanzas", label: "Finanzas", icon: "wallet", roles: ["admin", "aliado"] },
     ],

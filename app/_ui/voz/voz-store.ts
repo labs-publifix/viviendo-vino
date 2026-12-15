@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { evento } from "@/lib/analytics";
+import { avanceEscucha, empezarEscucha } from "@/lib/audio/medicion";
 import type { Pista } from "@/lib/audio/pista";
 
 // La voz de Rafa: un solo <audio> para toda la tienda. Suena un audio a la vez, sigue sonando al cambiar de página
@@ -18,6 +19,9 @@ let audio: HTMLAudioElement | null = null;
 let snap: Snapshot = { pista: null, estado: "pausa", visibles: new Set() };
 let tiempo = 0;
 let origen: Origen = "tarjeta";
+/** La escucha en curso (métricas): una por cada play de un vino, o por volver a escucharlo al terminar. */
+let escucha: string | null = null;
+let mayor = 0;
 const oyentes = new Set<() => void>();
 const oyentesTiempo = new Set<() => void>();
 let raf = 0;
@@ -63,12 +67,23 @@ function elemento(): HTMLAudioElement {
   a.addEventListener("ended", () => {
     emitir({ estado: "fin" });
     emitirTiempo(snap.pista?.segundos ?? a.currentTime);
-    if (snap.pista) evento("voz_rafa_completo", { vino: snap.pista.slug, origen });
+    if (snap.pista) {
+      evento("voz_rafa_completo", { vino: snap.pista.slug, origen });
+      avanceEscucha(escucha, snap.pista.slug, 1);
+    }
   });
   a.addEventListener("error", () => {
     if (a.getAttribute("src")) emitir({ estado: "error" });
   });
   a.addEventListener("seeked", () => emitirTiempo(a.currentTime));
+  // Hasta dónde llegó la escucha (lo más lejos que sonó, sin contar saltos hacia atrás).
+  a.addEventListener("timeupdate", () => {
+    const p = snap.pista;
+    if (!p || a.paused) return;
+    const dur = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : p.segundos;
+    mayor = Math.max(mayor, a.currentTime / dur);
+    avanceEscucha(escucha, p.slug, mayor);
+  });
   audio = a;
   return a;
 }
@@ -103,8 +118,12 @@ export function reproducir(p: Pista, o: Origen, desde?: number) {
     emitir({ pista: p, estado: "cargando" });
     sesionMedia(p);
     evento("voz_rafa_play", { vino: p.slug, origen: o });
+    escucha = empezarEscucha(p.slug, o);
+    mayor = 0;
   } else if (snap.estado === "fin") {
     a.currentTime = 0;
+    escucha = empezarEscucha(p.slug, o);
+    mayor = 0;
   }
   if (desde != null) {
     const fijar = () => {

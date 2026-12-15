@@ -1,4 +1,4 @@
--- PRODUCCIÓN · venta por botella, reestructura y la voz de Rafa (15–16 dic 2026).
+-- PRODUCCIÓN · venta por botella, reestructura, la voz de Rafa y sus métricas (15–16 dic 2026).
 -- Correr completo en el SQL Editor del proyecto de PRODUCCIÓN, antes de publicar el código. Se puede correr más de una vez.
 -- La tienda actual (kits) sigue funcionando con este SQL aplicado; la venta por botella se ve al publicar el código.
 
@@ -467,5 +467,29 @@ from (values
   ('valpolicella-ripasso-classico-superiore-doc-2020', '/audio/vinos/valpolicella-ripasso-classico-superiore-doc-2020.mp3', 47.7, '{68,83,72,97,67,78,72,81,69,100,67,49,100,82,57,95,89,77,87,74,72,68,86,82,70,87,85,67,51,82,72,53,83,61,71,56,96,79,46,100,92,81,61,80,85,83,71,86,55,76,25,93,72,68,71,56}'::smallint[])
 ) as v(slug, url, segundos, picos)
 where p.slug = v.slug and (p.audio_url is null or p.audio_url like '/audio/vinos/%');
+
+
+-- ==================================================================
+-- 20261220000000_voz_metricas.sql
+-- ==================================================================
+-- Métricas de la voz de Rafa (16 dic 2026). Cada vez que alguien le da play a un audio es una "escucha", con un
+-- identificador al azar; quien escucha lleva otro identificador al azar del navegador (sin datos personales).
+-- Momentos de una escucha: empezó (y desde dónde), llegó al 25 %, 50 % y 75 %, terminó, y si después agregó ese vino
+-- al carrito. Solo el servidor escribe y lee (secret key). Se puede correr más de una vez.
+
+create table if not exists public.voz_eventos (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  escucha_id uuid not null,
+  oyente_id uuid not null,
+  producto_slug text not null check (char_length(producto_slug) between 1 and 120),
+  tipo text not null check (tipo in ('inicio', 'p25', 'p50', 'p75', 'completo', 'carrito')),
+  origen text check (origen is null or origen in ('tarjeta', 'foto', 'ficha', 'reproductor', 'sistema'))
+);
+-- Cada momento cuenta una vez por escucha.
+create unique index if not exists voz_eventos_unico on public.voz_eventos (escucha_id, tipo);
+create index if not exists voz_eventos_fecha on public.voz_eventos (created_at);
+alter table public.voz_eventos enable row level security;
+revoke all on public.voz_eventos from anon, authenticated;
 
 notify pgrst, 'reload schema';

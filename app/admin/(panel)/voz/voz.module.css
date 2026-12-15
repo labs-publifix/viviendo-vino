@@ -1,0 +1,9 @@
+/* Panel › La voz de Rafa: tabla por vino. */
+.scroller { overflow-x: auto; margin: 0 -4px; }
+.scroller th.num, .scroller td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scroller .vino { font-weight: 500; text-align: left; min-width: 14rem; }
+.vacio { margin: 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 759px) {
+  .scroller { margin: 0; }
+  .scroller .vino { min-width: 0; }
+}
