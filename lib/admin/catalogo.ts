@@ -7,6 +7,9 @@ import type { AdminUser } from "./session";
 // Catálogo en el panel: lee con la secret key todo lo que la tienda no ve (vinos ocultos, texto del aliado).
 // El rol Aliado solo recibe sus propios vinos.
 
+const COLS_VINO_PANEL =
+  "id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, existencias, activo, orden";
+
 export type VinoPanel = {
   id: string;
   aliadoId: string;
@@ -40,6 +43,8 @@ export type VinoPanel = {
   /** Botellas apartadas en pagos en curso (siguen en bodega, pero no se pueden vender a nadie más). */
   apartadas: number;
   activo: boolean;
+  /** Marcado para "Vinos destacados" de la portada. */
+  destacado: boolean;
   kits: string[];
 };
 export type KitPanel = {
@@ -73,7 +78,7 @@ export async function getCatalogoPanel(user: AdminUser) {
 
   let qp = db
     .from("productos")
-    .select("id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, existencias, activo, orden")
+    .select(`${COLS_VINO_PANEL}, destacado`)
     .order("orden");
   let qk = db.from("kits_prearmados").select("id, aliado_id, slug, nombre, descripcion, activo, orden, imagen_url").order("orden");
   let qa = db.from("aliados").select("id, nombre, nombre_publico, activo").order("nombre");
@@ -83,7 +88,12 @@ export async function getCatalogoPanel(user: AdminUser) {
     qa = qa.eq("id", user.aliadoId!);
   }
   const [p, c, k, i, a, cc, ap] = await Promise.all([
-    qp,
+    // Sin la migración de destacados (20261218000000), se lee sin esa columna.
+    qp.then((r) => {
+      if (r.error?.code !== "42703") return r;
+      const q = db.from("productos").select(COLS_VINO_PANEL).order("orden");
+      return soloSuyos ? q.eq("aliado_id", user.aliadoId!) : q;
+    }),
     db.from("categorias").select("slug, nombre, orden").order("orden"),
     qk,
     db.from("kits_prearmados_items").select("kit_id, producto_id, cantidad"),
@@ -139,6 +149,7 @@ export async function getCatalogoPanel(user: AdminUser) {
       existencias: Number(x.existencias ?? 0),
       apartadas: apartadas.get(x.id) ?? 0,
       activo: x.activo,
+      destacado: (x as { destacado?: boolean | null }).destacado === true,
       kits: kitsDe.get(x.id) ?? [],
     };
   });

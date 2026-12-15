@@ -4,12 +4,14 @@ import { JsonLd } from "@/app/_ui/JsonLd";
 import { grafo, negocio, sitioWeb } from "@/lib/jsonld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import marca from "@/data/catalogo-marca.json";
 import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { WineScanLink } from "@/app/_ui/WineScanLink";
 import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
+import { WineCard } from "@/app/_ui/WineCard";
+import { vinosDestacados } from "@/lib/catalog/destacados";
+import { etiquetaSeleccion } from "@/lib/seleccion";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog } from "@/lib/catalog/repo";
@@ -27,20 +29,12 @@ export const metadata: Metadata = seo({
   tituloSocial: "Viviendo Vino · La selección de Rafa Aguirre",
 });
 
-// Venta por botella (15 dic 2026). El umbral del envío gratis sale de la configuración vigente.
-const pasos = (umbral: string, max: number) => [
-  {
-    title: "Rafa elige",
-    text: "Busca bodegas con identidad y vinos con algo que contar. Cada uno pasa por sus criterios: calidad, autenticidad, origen y personalidad.",
-  },
-  {
-    title: "Tú eliges",
-    text: `Una botella o varias, hasta ${max} por compra. Mezcla tintos, blancos, rosados y espumosos de las selecciones que quieras.`,
-  },
-  {
-    title: "Llega a tu mesa",
-    text: `Pagas en un solo cobro y cada selección viaja en su propio envío, gratis desde ${umbral}. Lo demás es descorchar y compartir.`,
-  },
+// Franja de confianza (reestructura del 16 dic 2026): cómo funciona, en una línea por punto. El umbral y el tope
+// salen de la configuración vigente de envíos.
+const confianza = (umbral: string, max: number) => [
+  { icon: "bottle" as const, title: "Desde 1 botella", text: `Hasta ${max} por compra, de las selecciones que quieras.` },
+  { icon: "truck" as const, title: `Envío gratis desde ${umbral}`, text: "Por selección. Debajo de ese monto, el envío se calcula en tu carrito." },
+  { icon: "box" as const, title: "A todo México", text: "Un solo pago; cada selección llega en su propio envío." },
 ];
 
 export default async function TiendaInicio() {
@@ -49,6 +43,7 @@ export default async function TiendaInicio() {
   const { selections, categories, kits, wines } = catalog;
   const envio = await getEnvioPublico(selections.map((g) => g.id));
   const umbral = formatMXN(envio.umbralCentavos);
+  const destacados = vinosDestacados(wines);
 
   return (
     <>
@@ -70,78 +65,57 @@ export default async function TiendaInicio() {
           <h1 id="hero-title" className={styles.heroTitle}>
             Vinos que vale la pena <em>descubrir.</em>
           </h1>
-          <p className={styles.heroLede}>
-            Rafa lleva más de 20 años recorriendo bodegas en seis países. Esta es su selección para compartir contigo: vinos de
-            distintas regiones, cada uno con algo que contar.
-          </p>
-          <p className={styles.heroNote}>Desde 1 botella · Envío gratis desde {umbral} por selección</p>
+          <p className={styles.heroLede}>Más de 20 años recorriendo bodegas para elegir vinos con algo que contar.</p>
           <div className={styles.heroActions}>
             <ButtonLink href="/vinos" tone="dark" size="lg">
-              Descubre la selección
+              Ver vinos
             </ButtonLink>
-            <ButtonLink href="/vinos#kits" variant="secondary" tone="dark" size="lg">
-              Kits de 6
-            </ButtonLink>
+            <WineScanLink tone="dark" className={styles.heroScan}>
+              ¿Tienes una botella enfrente? Escanéala
+            </WineScanLink>
           </div>
-          <WineScanLink tone="dark" className={styles.heroScan}>
-            ¿Tienes una botella enfrente? Escanea su etiqueta
-          </WineScanLink>
         </div>
       </DarkBlock>
 
-      <section id="como-funciona" className={styles.section} aria-labelledby="como-title">
-        <div className={styles.sectionHead}>
-          <NumberedLabel n={1}>Cómo funciona</NumberedLabel>
-          <Heading id="como-title">Así llega a tu mesa.</Heading>
-          <p className={styles.lede}>Del criterio de Rafa a tu copa, en tres pasos.</p>
-        </div>
-        <ol className={styles.steps}>
-          {pasos(umbral, envio.maxBotellas).map((s, i) => (
-            <li key={s.title} className={styles.step}>
-              <span className={styles.stepNum} aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className={styles.section} aria-labelledby="selecciones-title">
-        <div className={styles.sectionHead}>
-          <NumberedLabel n={2}>{selections.length === 1 ? "La selección" : "Selecciones"}</NumberedLabel>
-          <Heading id="selecciones-title">{selections.length === 1 ? "Nuestra selección." : "Elige por dónde empezar."}</Heading>
-        </div>
-        <ul className={styles.groups}>
-          {selections.map((g) => (
-            <li key={g.id} className={styles.group}>
-              <div className={styles.groupHead}>
-                <h3>{g.name}</h3>
-                <MonoTag>
-                  {g.wineCount} {g.wineCount === 1 ? "etiqueta" : "etiquetas"}
-                </MonoTag>
-              </div>
-              {g.description && <p className={styles.groupDesc}>{g.description}</p>}
-              <div className={styles.groupFoot}>
-                <div>
-                  <MonoTag>Envío gratis desde {umbral}</MonoTag>
-                  <p className={styles.groupInvite}>Desde 1 botella. Mezcla sus vinos como quieras y combínalos con otras selecciones.</p>
-                </div>
-                <Link href="/vinos" className={styles.groupLink}>
-                  Ver sus vinos <Icon name="arrow" size={16} />
-                </Link>
+      <section id="como-funciona" className={styles.trust} aria-label="Cómo funciona">
+        <ul className={styles.trustList}>
+          {confianza(umbral, envio.maxBotellas).map((c) => (
+            <li key={c.title} className={styles.trustItem}>
+              <Icon name={c.icon} size={22} />
+              <div>
+                <p className={styles.trustTitle}>{c.title}</p>
+                <p className={styles.trustText}>{c.text}</p>
               </div>
             </li>
           ))}
         </ul>
       </section>
 
+      {destacados.length > 0 && (
+        <section className={styles.section} aria-labelledby="destacados-title">
+          <div className={styles.sectionHeadRow}>
+            <div className={styles.sectionHead}>
+              <NumberedLabel n={1}>Vinos destacados</NumberedLabel>
+              <Heading id="destacados-title">Para empezar a descubrir.</Heading>
+            </div>
+            <Link href="/vinos" className={styles.groupLink}>
+              Ver todos los vinos <Icon name="arrow" size={16} />
+            </Link>
+          </div>
+          <ul className={styles.wines}>
+            {destacados.map((w) => (
+              <li key={w.slug}>
+                <WineCard wine={w} href={`/vinos/${w.slug}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className={styles.section} aria-labelledby="cat-title">
         <div className={styles.sectionHead}>
-          <NumberedLabel n={3}>El catálogo</NumberedLabel>
-          <Heading id="cat-title">{categories.reduce((s, c) => s + c.wineCount, 0)} vinos para elegir.</Heading>
-          <p className={styles.lede}>{marca.intro_portada}</p>
+          <NumberedLabel n={2}>Por tipo</NumberedLabel>
+          <Heading id="cat-title">Explora por tipo de vino.</Heading>
         </div>
         <ul className={styles.categories}>
           {categories.map((c) => (
@@ -149,9 +123,7 @@ export default async function TiendaInicio() {
               <Link href={`/vinos#${c.slug}`} className={styles.category}>
                 <span className={styles.categoryName}>{c.name}</span>
                 <span className={styles.categoryMeta}>
-                  <MonoTag>
-                    {c.wineCount} {c.wineCount === 1 ? "vino" : "vinos"} · desde {formatMXN(c.minPriceCents)} por botella
-                  </MonoTag>
+                  <MonoTag>Desde {formatMXN(c.minPriceCents)} por botella</MonoTag>
                 </span>
                 <Icon name="arrow" size={20} />
               </Link>
@@ -160,14 +132,44 @@ export default async function TiendaInicio() {
         </ul>
       </section>
 
+      <section className={styles.section} aria-labelledby="selecciones-title">
+        <div className={styles.sectionHead}>
+          <NumberedLabel n={3}>Selecciones</NumberedLabel>
+          <Heading id="selecciones-title">Nuestras selecciones.</Heading>
+          <p className={styles.lede}>
+            Cada selección reúne los vinos de una bodega aliada, elegidos por Rafa. Mezcla las que quieras: cada una
+            llega en su propio envío, gratis desde {umbral}.
+          </p>
+        </div>
+        <ul className={`${styles.groups} ${selections.length === 1 ? styles.groupsUna : ""}`}>
+          {selections.map((g) => (
+            <li key={g.id} className={styles.group}>
+              <div className={styles.groupHead}>
+                <h3>{etiquetaSeleccion(g.name)}</h3>
+                <MonoTag>
+                  {g.wineCount} {g.wineCount === 1 ? "etiqueta" : "etiquetas"}
+                </MonoTag>
+              </div>
+              {g.description && <p className={styles.groupDesc}>{g.description}</p>}
+              <div className={styles.groupFoot}>
+                <MonoTag>Envío gratis desde {umbral}</MonoTag>
+                <Link href={`/vinos?seleccion=${g.id}#vinos`} className={styles.groupLink}>
+                  Ver sus vinos <Icon name="arrow" size={16} />
+                </Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {kits.length > 0 && (
         <section className={styles.section} aria-labelledby="kits-title">
           <div className={styles.sectionHead}>
-            <NumberedLabel n={4}>Kits de 6</NumberedLabel>
-            <Heading id="kits-title">Seis botellas para una buena mesa.</Heading>
+            <NumberedLabel n={4}>Kits con envío gratis</NumberedLabel>
+            <Heading id="kits-title">¿Prefieres que Rafa elija?</Heading>
             <p className={styles.lede}>
-              Combinaciones que Rafa armó para empezar: blancos para el calor, tintos para diario, burbujas para celebrar. Se
-              agregan juntas y puedes sumar más vinos.
+              Seis botellas que Rafa combinó para empezar: blancos para el calor, tintos para diario, burbujas para
+              celebrar. Se agregan juntas y puedes sumar más vinos.
             </p>
           </div>
           <div className={styles.kits}>

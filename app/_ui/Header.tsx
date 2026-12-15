@@ -9,42 +9,49 @@ import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
-// Encabezado (Manual · 10.01): logo a la izquierda, navegación corta, "Ver vinos" y carrito. Wine Scan tiene acceso
-// directo (2 dic 2026): botón secundario "Escanea tu vino" en escritorio y una cámara junto al carrito en pantallas
-// angostas. "Ver vinos" es la única acción principal (botón relleno).
-
-// "Envíos" sale del encabezado (9 dic 2026): queda en el pie, en Información.
-// Venta por botella (15 dic 2026): "Ver vinos" es la acción principal; "Kits" lleva a los kits prearmados.
-const NAV = [
-  { href: "/vinos#kits", label: "Kits" },
-  { href: "/#como-funciona", label: "Cómo funciona" },
-];
-
-// "Descubrir": desplegable en escritorio, sección expandible en el menú móvil.
-// Menús desplegables: en escritorio, panel flotante; en el móvil, sección expandible. Wine Scan solo aparece en el
-// menú móvil (en escritorio tiene su propio botón). Servicios entra al menú el 9 dic 2026 (antes solo en el pie).
-type Item = { href: string; label: string; soloMovil?: boolean; destacado?: boolean };
+// Encabezado (reestructura del 16 dic 2026), ordenado por objetivo: Vinos (comprar), Descubrir (ayuda para elegir)
+// y Nosotros (confianza, con Servicios dentro). A la derecha, "Escanea tu vino" (Wine Scan, acceso directo) y el
+// carrito. En pantallas angostas, Wine Scan queda como cámara junto al carrito y los menús se vuelven secciones
+// expandibles. "Envíos" vive en el pie (9 dic 2026).
+type Item = { href: string; label: string; destacado?: boolean; grupo?: string };
 const MENUS: { id: string; label: string; items: Item[] }[] = [
+  {
+    id: "vinos",
+    label: "Vinos",
+    items: [
+      { href: "/vinos", label: "Todos los vinos", destacado: true },
+      { href: "/vinos#tintos", label: "Tintos" },
+      { href: "/vinos#blancos-rosado", label: "Blancos y rosados" },
+      { href: "/vinos#espumosos", label: "Espumosos" },
+      { href: "/vinos#selecciones", label: "Selecciones" },
+      { href: "/vinos#kits", label: "Kits con envío gratis" },
+    ],
+  },
   {
     id: "descubrir",
     label: "Descubrir",
     items: [
-      { href: "/wine-scan", label: "Wine Scan", soloMovil: true },
+      { href: "/wine-scan", label: "Wine Scan" },
       { href: "/quiz", label: "Quiz IA" },
       { href: "/blog", label: "Blog" },
+      { href: "/#como-funciona", label: "Cómo funciona" },
     ],
   },
   {
-    id: "servicios",
-    label: "Servicios",
-    items: [...SERVICIOS_ENLACES.map((s) => ({ href: s.href, label: s.texto })), { href: "/servicios", label: "Ver todos los servicios", destacado: true }],
+    id: "nosotros",
+    label: "Nosotros",
+    items: [
+      { href: "/nosotros", label: "Nuestra historia" },
+      ...SERVICIOS_ENLACES.map((s, i) => ({ href: s.href, label: s.texto, grupo: i === 0 ? "Servicios" : undefined })),
+      { href: "/servicios", label: "Ver todos los servicios" },
+    ],
   },
 ];
 
 /** `cartCount` solo para la página de componentes; en la tienda se lee del carrito guardado. */
 export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
   const [open, setOpen] = useState(false);
-  // Menú desplegable abierto (uno a la vez): "descubrir", "servicios" o null.
+  // Menú desplegable abierto (uno a la vez): "vinos", "descubrir", "nosotros" o null.
   const [menu, setMenu] = useState<string | null>(null);
   const menuRef = useRef<HTMLLIElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -92,13 +99,6 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
 
         <nav className={`${styles.nav} ${open ? styles.open : ""}`} id="menu-principal" aria-label="Principal">
           <ul>
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={styles.navLink} onClick={closeAll}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
             {MENUS.map((m) => {
               const abierto = menu === m.id;
               return (
@@ -123,8 +123,18 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
                   </button>
                   <ul id={`menu-${m.id}`} className={`${styles.dropdown} ${abierto ? styles.dropdownOpen : ""}`}>
                     {m.items.map((item) => (
-                      <li key={item.href} className={item.soloMovil ? styles.soloMovil : undefined}>
-                        <Link href={item.href} className={`${styles.dropdownLink} ${item.destacado ? styles.dropdownAll : ""}`} onClick={closeAll}>
+                      <li key={item.href}>
+                        {item.grupo && (
+                          <span className={styles.dropdownGrupo} aria-hidden="true">
+                            {item.grupo}
+                          </span>
+                        )}
+                        <Link
+                          href={item.href}
+                          className={`${styles.dropdownLink} ${item.destacado ? styles.dropdownAll : ""}`}
+                          aria-label={item.grupo ? `${item.grupo}: ${item.label}` : undefined}
+                          onClick={closeAll}
+                        >
                           {item.label}
                         </Link>
                       </li>
@@ -133,11 +143,6 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
                 </li>
               );
             })}
-            <li>
-              <Link href="/nosotros" className={styles.navLink} onClick={closeAll}>
-                Nosotros
-              </Link>
-            </li>
           </ul>
           {/* Solo en el menú desplegable del móvil. */}
           <div className={styles.navSocial}>
@@ -152,9 +157,6 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
           <Link href="/wine-scan" className={styles.scanIcon} aria-label="Escanea tu vino con Wine Scan" onClick={closeAll}>
             <Icon name="camera" size={22} />
           </Link>
-          <ButtonLink href="/vinos" className={styles.cta}>
-            Ver vinos
-          </ButtonLink>
           <Link href="/carrito" className={styles.cart} aria-label={`Carrito, ${cartCount} ${cartCount === 1 ? "botella" : "botellas"}`}>
             <Icon name="cart" size={22} />
             {cartCount > 0 && <span className={styles.count}>{cartCount}</span>}

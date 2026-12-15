@@ -73,9 +73,7 @@ export function Showcase() {
     <>
       <AnnouncementBar
         items={[
-          { texto: "Envío incluido en todos los kits", enlace: null },
-          { texto: "Arma tu kit desde $1,800", enlace: null },
-          { texto: "Ver vinos", enlace: "/vinos" },
+          { texto: "Envío gratis desde $2,000 por selección · Desde 1 botella", enlace: null },
         ]}
       />
       <Header cartCount={2} />

@@ -48,7 +48,7 @@ test("validarAnuncio: texto, enlace y fechas", () => {
 });
 
 test("respaldo: los 4 mensajes de siempre y Cómo funciona", () => {
-  assert.equal(ANUNCIOS_RESPALDO.length, 5);
+  assert.equal(ANUNCIOS_RESPALDO.length, 6);
   assert.ok(!ANUNCIOS_RESPALDO.some((x) => /compra mínima/i.test(x.texto)));
 });
 

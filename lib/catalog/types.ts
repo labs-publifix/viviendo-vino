@@ -32,6 +32,8 @@ export type Wine = {
   available: boolean;
   /** Botellas que se pueden vender hoy (existencias − apartados, con tope de 60). null = sin dato (base sin el SQL del inventario). */
   stock?: number | null;
+  /** Marcado en el panel para la portada (Vinos destacados). */
+  featured?: boolean;
 };
 
 export const CATEGORY_LABELS: Record<Category, string> = {

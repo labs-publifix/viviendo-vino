@@ -198,6 +198,23 @@ export async function eliminarVino(id: string): Promise<{ ok?: boolean; error?: 
   return { ok: true, message: `Eliminaste “${antes.nombre_oficial}” del catálogo.` };
 }
 
+/** Marca o desmarca un vino para "Vinos destacados" de la portada (solo admin). La portada muestra hasta 8. */
+export async function marcarDestacado(id: string, destacado: boolean): Promise<{ ok?: boolean; error?: string }> {
+  const user = await requireAdmin(["admin"]);
+  if (!UUID.test(id) || typeof destacado !== "boolean") return { error: "No se pudo guardar. Recarga la página." };
+  const db = supabaseAdmin();
+  const { data: antes } = await db.from("productos").select("id, nombre_oficial, destacado").eq("id", id).maybeSingle();
+  if (!antes) return { error: "Ese vino ya no existe. Recarga la página." };
+  const { error } = await db.from("productos").update({ destacado }).eq("id", id);
+  if (error) {
+    console.error("admin/catalogo: no se marcó el destacado", error.code);
+    return { error: error.code === "42703" ? "Falta correr el SQL de vinos destacados en la base." : SAVE_ERROR };
+  }
+  await audit(user, "editar", "productos", id, { destacado: antes.destacado }, { destacado });
+  done(["/"]);
+  return { ok: true };
+}
+
 // ---------- Kit prearmado (solo admin) ----------
 
 export async function guardarKit(_prev: KitState, form: FormData): Promise<KitState> {

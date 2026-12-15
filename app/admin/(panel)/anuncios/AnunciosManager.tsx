@@ -54,7 +54,7 @@ export function AnunciosManager({ items, preview, max, desde }: { items: Item[];
               Mensajes
             </h2>
             <p className={styles.sub}>
-              Corren en este orden. {items.length} de {max}.
+              La tienda muestra el primero encendido; los demás quedan guardados. {items.length} de {max}.
             </p>
           </div>
           {!adding && items.length < max && (
@@ -231,7 +231,7 @@ function AnuncioForm({ item, desde, onDone }: { item?: Item; desde: number | nul
         required
         autoFocus
         error={e.texto}
-        hint={`${texto.length} de ${TEXTO_MAX} caracteres. Corto y directo: la barra corre. La tienda ya no muestra precios de kit (el cliente ve el total al armar); si aun así escribes {desde}, se cambia por el precio del kit más barato${desdeTexto ? ` (hoy ${desdeTexto})` : ""}.`}
+        hint={`${texto.length} de ${TEXTO_MAX} caracteres. Corto y directo: la franja muestra un solo mensaje fijo (el primero encendido). La tienda ya no muestra precios de kit (el cliente ve el total al armar); si aun así escribes {desde}, se cambia por el precio del kit más barato${desdeTexto ? ` (hoy ${desdeTexto})` : ""}.`}
       />
       <TextField
         name="enlace"

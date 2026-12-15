@@ -20,7 +20,7 @@
 .jump a:hover { border-color: var(--vv-negro); }
 .jump span { font-family: var(--font-label); font-size: 11px; font-weight: 500; color: var(--muted); }
 
-.category { padding-top: var(--s-7); scroll-margin-top: var(--s-4); }
+.category { padding-top: var(--s-7); scroll-margin-top: 180px; }
 .categoryHead {
   display: flex;
   flex-direction: column;
@@ -49,3 +49,42 @@
 @media (max-width: 559px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
 }
+
+/* Filtros (16 dic 2026): chips por tipo y por selección; el conteo se actualiza con cada filtro. */
+.vinos { scroll-margin-top: 72px; }
+.filtros { position: sticky; top: 64px; z-index: 5; display: flex; flex-direction: column; gap: var(--s-2); margin: 0 calc(-1 * var(--gutter)); padding: var(--s-3) var(--gutter); background: rgb(243 236 228 / 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.chips { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--vv-radius-pill);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--vv-dur) var(--vv-ease), background-color var(--vv-dur) var(--vv-ease);
+}
+.chip span { font-family: var(--font-label); font-size: 11px; font-weight: 500; color: var(--muted); }
+.chip:hover { border-color: var(--vv-negro); }
+.chip[aria-pressed="true"] { border-color: var(--vv-negro); background: var(--vv-negro); color: var(--vv-hueso); }
+.chip[aria-pressed="true"] span { color: rgb(243 236 228 / 0.7); }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.resultado { margin: 0; color: var(--muted); font-size: var(--t-small); }
+.vacio { margin: var(--s-7) 0 0; color: var(--muted); }
+
+/* Selecciones */
+.selecciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.seleccion { display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.seleccion h3 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.seleccion p { margin: 0; color: var(--muted); font-size: var(--t-small); }
+.seleccionLink { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; margin-top: auto; color: var(--vv-vino); font-weight: 600; text-decoration: none; }
+.seleccionLink:hover { text-decoration: underline; }

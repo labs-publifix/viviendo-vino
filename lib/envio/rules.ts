@@ -95,6 +95,17 @@ export function envioSeleccion(
   return { ok: true, gratis: false, clienteCentavos: fila.cobroCentavos, aliadoCentavos: fila.cobroCentavos, apoyoCentavos: 0, faltaCentavos: config.umbralCentavos - sel.subtotalCentavos };
 }
 
+/**
+ * Lo que muestra la barra de envío gratis de una selección: cuánto lleva en vinos, cuánto le falta (al centavo) y el
+ * avance de 0 a 1. Es la misma regla que `envioSeleccion`: gratis cuando el subtotal de esa selección llega al umbral.
+ */
+export function progresoEnvioGratis(subtotalCentavos: number, umbralCentavos: number): { gratis: boolean; faltaCentavos: number; avance: number } {
+  const sub = Math.max(0, Math.trunc(subtotalCentavos));
+  const umbral = Math.max(0, Math.trunc(umbralCentavos));
+  const falta = Math.max(0, umbral - sub);
+  return { gratis: falta === 0, faltaCentavos: falta, avance: umbral === 0 ? 1 : Math.min(1, sub / umbral) };
+}
+
 /** Avance hacia el envío gratis, de 0 a 1 (para la barra del carrito). */
 export function avanceEnvioGratis(subtotalCentavos: number, config: ConfigEnvio): number {
   if (config.umbralCentavos <= 0) return 1;

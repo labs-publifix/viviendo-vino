@@ -7,6 +7,14 @@ export function formatMXN(cents: number): string {
   return `$${MXN.format(Math.round(cents / 100))}`;
 }
 
+/**
+ * Para cuentas que el cliente suma a mano (carrito, barra de envío gratis): pesos cerrados sin decimales y, si hay
+ * centavos, con sus dos decimales. Nunca redondea: 150000 → "$1,500"; 129950 → "$1,299.50".
+ */
+export function formatMXNCuenta(cents: number): string {
+  return cents % 100 === 0 ? `${cents < 0 ? "-" : ""}$${MXN.format(Math.abs(cents) / 100)}` : formatMXNExacto(cents);
+}
+
 const MXN_CENTAVOS = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Con centavos, para cuentas (comisiones, transferencias): 71750 → "$717.50"; -500 → "-$5.00". */

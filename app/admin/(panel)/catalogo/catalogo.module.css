@@ -46,6 +46,11 @@
 a.name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .meta { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
 .hidden { color: var(--aviso); font-weight: 600; }
+/* Destacado en portada: botón de texto con estrella (44 px de alto para el dedo). */
+.star { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 4px 0 0 -8px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.star:hover { background: rgb(10 2 6 / 0.05); color: var(--fg); }
+.starOn { color: var(--vv-vino); }
+.starOn svg { fill: currentColor; }
 .price { grid-area: price; display: flex; flex-direction: column; align-items: flex-end; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .price span { color: var(--muted); font-size: 12px; font-weight: 400; }
 .priceBefore { color: var(--muted); font-size: 12px; font-weight: 500; }

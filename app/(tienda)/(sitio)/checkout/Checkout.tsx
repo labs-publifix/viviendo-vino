@@ -23,7 +23,7 @@ import { CONTACTO } from "@/lib/contacto";
 const CONTACTO_CORREO = CONTACTO.correo.texto;
 import { MX_STATES, checkoutSchema, fieldErrors, type CheckoutField, type FieldErrors } from "@/lib/checkout/schema";
 import { APARTADO_MINUTOS, huellaCarrito, textoFaltante, type Faltante } from "@/lib/inventario/rules";
-import { formatMXN } from "@/lib/money";
+import { formatMXNCuenta } from "@/lib/money";
 import { useHydrated } from "@/lib/use-hydrated";
 import { EnvioGratisBarra } from "@/app/_ui/EnvioGratisBarra";
 import { Apartado, type ApartadoVista } from "./Apartado";
@@ -676,7 +676,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
                       {g.selectionName ? etiquetaSeleccion(g.selectionName) : "Tu envío"}
                     </span>
                     <span className={g.envio?.gratis ? styles.included : undefined}>
-                      {g.envio === null ? "—" : g.envio.gratis ? "Envío gratis" : `Envío ${formatMXN(g.envio.clienteCentavos)}`}
+                      {g.envio === null ? "—" : g.envio.gratis ? "Envío gratis" : `Envío ${formatMXNCuenta(g.envio.clienteCentavos)}`}
                     </span>
                   </div>
                   <ul className={styles.lines}>
@@ -685,7 +685,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
                         <span>
                           {l.quantity}× {l.name}
                         </span>
-                        <span>{formatMXN(l.subtotalCents)}</span>
+                        <span>{formatMXNCuenta(l.subtotalCents)}</span>
                       </li>
                     ))}
                   </ul>
@@ -716,16 +716,16 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
               <dt>
                 {botellas} {botellas === 1 ? "botella" : "botellas"}
               </dt>
-              <dd>{ready ? formatMXN(c.subtotalCents) : "—"}</dd>
+              <dd>{ready ? formatMXNCuenta(c.subtotalCents) : "—"}</dd>
             </div>
             <div>
               <dt>Envío{envios > 1 ? ` (${envios} envíos)` : ""}</dt>
-              <dd className={ready && c.envioCents === 0 ? styles.included : undefined}>{ready ? (c.envioCents === 0 ? "Gratis" : formatMXN(c.envioCents)) : "—"}</dd>
+              <dd className={ready && c.envioCents === 0 ? styles.included : undefined}>{ready ? (c.envioCents === 0 ? "Gratis" : formatMXNCuenta(c.envioCents)) : "—"}</dd>
             </div>
             {aplicado && (
               <div>
                 <dt>Descuento ({aplicado.codigo})</dt>
-                <dd className={styles.descuento}>−{formatMXN(aplicado.descuento)}</dd>
+                <dd className={styles.descuento}>−{formatMXNCuenta(aplicado.descuento)}</dd>
               </div>
             )}
           </dl>

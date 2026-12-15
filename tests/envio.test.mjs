@@ -1,7 +1,8 @@
 // Venta por botella (plan del 15 dic 2026): envío por selección, carrito por botella y reparto con envío. `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CONFIG_ENVIO_INICIAL, TARIFA_ESTANDAR, avanceEnvioGratis, cajasPara, cobroPorBotellas, envioSeleccion, validarTarifa } from "../lib/envio/rules.ts";
+import { CONFIG_ENVIO_INICIAL, TARIFA_ESTANDAR, avanceEnvioGratis, cajasPara, cobroPorBotellas, envioSeleccion, progresoEnvioGratis, validarTarifa } from "../lib/envio/rules.ts";
+import { formatMXNCuenta } from "../lib/money.ts";
 import { MAX_BOTELLAS, agregar, desdeKits, fijarCantidad, puedeAgregar, validarLineas } from "../lib/cart/lineas.ts";
 import { comisionMPEstimada, repartirCompra } from "../lib/admin/pedidos-rules.ts";
 import { aplicarDescuento, descuentoNominal, textoMotivo, textoValor } from "../lib/descuentos/rules.ts";
@@ -147,4 +148,46 @@ test("validarConfigEnvio", async () => {
   assert.equal(validarConfigEnvio({ umbral: "dos mil", apoyo: "50", max: "24" }).ok, false);
   assert.equal(validarConfigEnvio({ umbral: "2000", apoyo: "120", max: "24" }).ok, false);
   assert.equal(validarConfigEnvio({ umbral: "2000", apoyo: "50", max: "60" }).ok, false);
+});
+
+// ---------- Barra de envío gratis: cuadra al centavo (16 dic 2026) ----------
+
+test("barra de envío gratis: lo que falta es el umbral menos la suma de las botellas de esa selección, al centavo", () => {
+  assert.deepEqual(progresoEnvioGratis(150000, 200000), { gratis: false, faltaCentavos: 50000, avance: 0.75 });
+  assert.deepEqual(progresoEnvioGratis(199999, 200000), { gratis: false, faltaCentavos: 1, avance: 199999 / 200000 });
+  assert.deepEqual(progresoEnvioGratis(200000, 200000), { gratis: true, faltaCentavos: 0, avance: 1 });
+  assert.deepEqual(progresoEnvioGratis(250000, 200000), { gratis: true, faltaCentavos: 0, avance: 1 });
+  assert.equal(progresoEnvioGratis(0, 0).gratis, true);
+  assert.equal(formatMXNCuenta(150000), "$1,500");
+  assert.equal(formatMXNCuenta(129950), "$1,299.50");
+  assert.equal(formatMXNCuenta(1), "$0.01");
+});
+
+test("barra de envío gratis: en 2,000 carritos al azar coincide con la suma de líneas y con lo que se cobra", () => {
+  // Precios con y sin centavos, dos selecciones; generador determinista para que la prueba sea repetible.
+  const precios = [30000, 31000, 31500, 35200, 40500, 46500, 54500, 67000, 143500, 29999, 41050];
+  const wines = new Map(precios.map((p, i) => [`v${i}`, { slug: `v${i}`, name: `V${i}`, selection: i % 3 === 0 ? "b" : "a", priceCents: p, available: true, stock: null }]));
+  let semilla = 42;
+  const azar = (n) => ((semilla = (semilla * 1103515245 + 12345) % 2147483648) % n);
+  for (let k = 0; k < 2000; k++) {
+    const lineas = [];
+    let total = 0;
+    for (const slug of wines.keys()) {
+      const q = azar(4) === 0 ? 1 + azar(3) : 0;
+      if (q && total + q <= MAX_BOTELLAS) { lineas.push({ slug, quantity: q }); total += q; }
+    }
+    if (!lineas.length) continue;
+    const v = validarLineas(lineas, wines);
+    assert.equal(v.ok, true);
+    for (const g of v.grupos) {
+      const sumaLineas = g.lines.reduce((s, l) => s + l.priceCents * l.quantity, 0);
+      assert.equal(g.subtotalCents, sumaLineas);
+      const barra = progresoEnvioGratis(g.subtotalCents, cfg.umbralCentavos);
+      const cobro = envioSeleccion({ subtotalCentavos: g.subtotalCents, botellas: g.botellas }, cfg, TARIFA_ESTANDAR);
+      assert.equal(cobro.ok, true);
+      assert.equal(barra.gratis, cobro.gratis, "la barra y el cobro deciden igual el envío gratis");
+      assert.equal(barra.faltaCentavos, Math.max(0, cfg.umbralCentavos - sumaLineas));
+      assert.equal(barra.faltaCentavos, cobro.faltaCentavos);
+    }
+  }
 });

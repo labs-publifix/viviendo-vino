@@ -404,7 +404,7 @@ export const SERVICIOS: Servicio[] = [
       },
       {
         tipo: "respaldo",
-        titulo: "Por qué confiar en nuestra selección",
+        titulo: "Por qué confiar en nuestras selecciones",
         rafael: true,
         parrafos: [
           "Rafael Aguirre Palencia lleva más de 20 años dentro de la cultura del vino. Ha participado en numerosas catas y maridajes, ha colaborado con bodegas, restaurantes y tiendas de vino, y ha viajado por regiones productoras de México, Estados Unidos, Francia, España, Alemania y Portugal. De ahí sale el criterio con el que se elige cada vino de nuestros kits: conocer el origen, la bodega y cómo se disfruta cada botella.",

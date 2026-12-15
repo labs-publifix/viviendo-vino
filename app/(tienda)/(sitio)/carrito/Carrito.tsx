@@ -15,7 +15,7 @@ import { cantidadDe } from "@/lib/cart/lineas";
 import { cart, useCart } from "@/lib/cart/store";
 import { useCartValidation } from "@/lib/cart/useCartValidation";
 import { stockMessage } from "@/lib/kit/rules";
-import { formatMXN, kitSavingsCents } from "@/lib/money";
+import { formatMXNCuenta, kitSavingsCents } from "@/lib/money";
 import { useHydrated } from "@/lib/use-hydrated";
 import styles from "./carrito.module.css";
 import { etiquetaSeleccion } from "@/lib/seleccion";
@@ -39,7 +39,8 @@ export type VinoCarrito = {
 type Grupo = {
   selection: string;
   selectionName: string;
-  lineas: { vino: VinoCarrito | undefined; slug: string; quantity: number }[];
+  /** `totalCents`: el del servidor (precio de la base × cantidad) en cuanto responde; mientras, el del catálogo. */
+  lineas: { vino: VinoCarrito | undefined; slug: string; quantity: number; priceCents: number | null; totalCents: number | null }[];
   botellas: number;
   subtotalCents: number;
   envio: { gratis: boolean; clienteCentavos: number; faltaCentavos: number } | null;
@@ -91,12 +92,14 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
       ? c.grupos.map((g) => ({
           selection: g.selection,
           selectionName: g.selectionName ?? bySlug.get(g.lines[0]?.slug ?? "")?.selectionName ?? "",
-          lineas: g.lines.map((l) => ({ vino: bySlug.get(l.slug ?? ""), slug: l.slug ?? "", quantity: l.quantity })),
+          lineas: g.lines.map((l) => ({ vino: bySlug.get(l.slug ?? ""), slug: l.slug ?? "", quantity: l.quantity, priceCents: l.priceCents, totalCents: l.subtotalCents })),
           botellas: g.botellas,
           subtotalCents: g.subtotalCents,
           envio: g.envio,
         }))
       : agrupar(lineas, bySlug);
+  // El umbral con el que se cobra (servidor); el de la página solo mientras responde.
+  const umbral = ready && c ? c.umbralCentavos : umbralCentavos;
   const sinExistencias = ready && c ? c.stockIssues : [];
   const errorCarrito = ready && c && !c.ok ? (c.error ?? null) : null;
   const allValid = ready && !!c && c.ok && sinExistencias.length === 0;
@@ -138,10 +141,10 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
                   </h2>
                 </div>
                 <p className={styles.grupoEnvio}>
-                  {g.envio === null ? "Envío —" : g.envio.gratis ? <span className={styles.gratis}>Envío gratis</span> : `Envío ${formatMXN(g.envio.clienteCentavos)}`}
+                  {g.envio === null ? "Envío —" : g.envio.gratis ? <span className={styles.gratis}>Envío gratis</span> : `Envío ${formatMXNCuenta(g.envio.clienteCentavos)}`}
                 </p>
               </header>
-              <EnvioGratisBarra subtotalCentavos={g.subtotalCents} umbralCentavos={umbralCentavos} />
+              <EnvioGratisBarra subtotalCentavos={g.subtotalCents} umbralCentavos={umbral} />
               <ul className={styles.lineas}>
                 {g.lineas.map((l) => {
                   const w = l.vino;
@@ -166,7 +169,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
                         ) : (
                           <span className={styles.lineaNombre}>{nombre}</span>
                         )}
-                        {w && <span className={styles.lineaPrecio}>{formatMXN(w.priceCents)} por botella</span>}
+                        {(l.priceCents ?? w?.priceCents) != null && <span className={styles.lineaPrecio}>{formatMXNCuenta((l.priceCents ?? w?.priceCents) as number)} por botella</span>}
                         {problema && <span className={styles.lineaAviso}>{stockMessage(problema.name, problema.left)}</span>}
                       </div>
                       <div className={styles.lineaAcciones}>
@@ -182,7 +185,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
                           Quitar
                         </Button>
                       </div>
-                      <span className={styles.lineaTotal}>{w ? formatMXN(w.priceCents * l.quantity) : "—"}</span>
+                      <span className={styles.lineaTotal}>{l.totalCents != null ? formatMXNCuenta(l.totalCents) : "—"}</span>
                     </li>
                   );
                 })}
@@ -234,7 +237,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
             </Button>
           )}
           <p className={styles.fine}>
-            Envío gratis desde {formatMXN(umbralCentavos)} por selección. Hasta {maxBotellas} botellas por compra.
+            Envío gratis desde {formatMXNCuenta(umbralCentavos)} por selección. Hasta {maxBotellas} botellas por compra.
           </p>
           <ButtonLink href="/vinos" variant="secondary" block>
             Seguir comprando
@@ -253,7 +256,7 @@ function agrupar(lineas: readonly { slug: string; quantity: number }[], bySlug: 
     const w = bySlug.get(l.slug);
     const key = w?.selection ?? "";
     const g = out.get(key) ?? { selection: key, selectionName: w?.selectionName ?? "", lineas: [], botellas: 0, subtotalCents: 0, envio: null };
-    g.lineas.push({ vino: w, slug: l.slug, quantity: l.quantity });
+    g.lineas.push({ vino: w, slug: l.slug, quantity: l.quantity, priceCents: w?.priceCents ?? null, totalCents: w ? w.priceCents * l.quantity : null });
     g.botellas += l.quantity;
     g.subtotalCents += (w?.priceCents ?? 0) * l.quantity;
     out.set(key, g);

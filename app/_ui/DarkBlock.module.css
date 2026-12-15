@@ -77,6 +77,12 @@
 }
 /* El texto no cruza el corte. */
 .clean .inner > * { max-width: calc(100% - var(--panel)); }
+/* Hero de la portada: en escritorio, alto de una pantalla de laptop como máximo y texto centrado en vertical, para
+   que la ilustración no se estire al crecer el texto. */
+@media (min-width: 1024px) {
+  .clean { display: flex; align-items: center; min-height: min(560px, calc(100svh - 100px)); }
+  .clean .inner { flex: 1; padding-top: var(--s-8); padding-bottom: var(--s-8); }
+}
 
 /* Tableta y móvil: texto arriba sobre el bloque oscuro e ilustración abajo, a todo el ancho, con el
    mismo corte recto. */
@@ -96,5 +102,5 @@
   }
 }
 @media (max-width: 759px) {
-  .clean .photo { aspect-ratio: 3 / 4; object-position: 50% 0%; }
+  .clean .photo { aspect-ratio: 4 / 3; object-position: 50% 12%; } /* más baja: los vinos destacados quedan cerca */
 }

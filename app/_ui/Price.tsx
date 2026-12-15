@@ -1,4 +1,4 @@
-import { discountPercent, formatMXN } from "@/lib/money";
+import { discountPercent, formatMXNCuenta } from "@/lib/money";
 import styles from "./Price.module.css";
 
 // Cifra con unidad (Manual · 7.06): número en Inter ExtraBold con cifras tabulares, unidad pequeña en vino.
@@ -21,7 +21,7 @@ export function Price({
   if (off === null) {
     return (
       <span className={`${styles.price} ${styles[size]} ${tone === "dark" ? styles.dark : ""}`}>
-        <span className={styles.amount}>{formatMXN(cents)}</span>
+        <span className={styles.amount}>{formatMXNCuenta(cents)}</span>
         {unit && <span className={styles.unit}>{unit}</span>}
       </span>
     );
@@ -30,11 +30,11 @@ export function Price({
     <span className={`${styles.price} ${styles.withCompare} ${styles[size]} ${tone === "dark" ? styles.dark : ""}`}>
       <s className={styles.compare}>
         <span className="vv-sr-only">Antes </span>
-        {formatMXN(compareCents!)}
+        {formatMXNCuenta(compareCents!)}
       </s>
       <span className={styles.amount}>
         <span className="vv-sr-only">Ahora </span>
-        {formatMXN(cents)}
+        {formatMXNCuenta(cents)}
       </span>
       {unit && <span className={styles.unit}>{unit}</span>}
       <span className={styles.off}>{`−${off} %`}</span>

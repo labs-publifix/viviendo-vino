@@ -1,69 +1,22 @@
 .bar {
-  position: relative;
   display: flex;
   align-items: center;
-  min-height: 40px;
+  justify-content: center;
+  min-height: 36px;
+  padding: 8px var(--gutter);
   background: var(--vv-negro);
   color: var(--vv-hueso);
-  overflow: hidden;
 }
-
-/* Marquesina */
-.viewport {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  /* Desvanece los extremos para que el texto entre y salga suave. */
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
-.bar:hover .track,
-.bar:focus-within .track,
-.paused .track { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
-.group { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
-.group li {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
+.mensaje {
+  margin: 0;
   font-family: var(--font-label);
   font-size: 11px;
   font-weight: 500;
+  line-height: 1.5;
   letter-spacing: 0.1em;
+  text-align: center;
   text-transform: uppercase;
+  text-wrap: balance;
 }
-/* Separador: punto carmín entre mensajes. */
-.group li::after {
-  content: "";
-  width: 4px;
-  height: 4px;
-  margin: 0 var(--s-6);
-  border-radius: 50%;
-  background: var(--vv-carmin);
-}
-.group a { display: inline-flex; align-items: center; gap: 4px; color: var(--vv-hueso); text-decoration: underline; }
-.group a:hover { color: var(--vv-orquidea); }
-
-.controls { flex: none; display: flex; align-items: center; padding: 0 var(--s-1); background: var(--vv-negro); }
-.btn {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: var(--vv-radius-pill);
-  background: transparent;
-  color: var(--vv-hueso);
-  cursor: pointer;
-}
-.btn:hover { background: rgb(243 236 228 / 0.1); }
-
-/* Sin movimiento: mensajes fijos, centrados, solo la primera copia; sin botón de pausa. */
-@media (prefers-reduced-motion: reduce) {
-  .track { animation: none; width: auto; justify-content: center; flex-wrap: wrap; }
-  .track > .group + .group { display: none; }
-  .viewport { mask-image: none; padding: 6px var(--s-3); }
-  .group { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
-  .pauseBtn { display: none; }
-}
+.mensaje a { display: inline-flex; align-items: center; gap: 4px; color: var(--vv-hueso); text-decoration: underline; text-underline-offset: 3px; }
+.mensaje a:hover { color: var(--vv-orquidea); }

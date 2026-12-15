@@ -42,6 +42,9 @@ const PRODUCT_COLUMNS =
 // Columna nueva (migración 20261030000000_precio_antes.sql). Si la base aún no la tiene, se lee sin ella y la
 // tienda se ve como antes (sin precio tachado).
 const PRODUCT_COLUMNS_CON_PRECIO_ANTES = `${PRODUCT_COLUMNS}, precio_antes_centavos`;
+// Destacado en la portada (migración 20261218000000_destacados.sql). Sin ella, ningún vino está marcado y la portada
+// elige sola.
+const PRODUCT_COLUMNS_COMPLETAS = `${PRODUCT_COLUMNS_CON_PRECIO_ANTES}, destacado`;
 
 function client() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -83,8 +86,10 @@ export async function getCatalog(): Promise<Catalog> {
   const [productos, aliados, categorias, kits, items, disponibles] = await Promise.all([
     db
       .from("productos")
-      .select(PRODUCT_COLUMNS_CON_PRECIO_ANTES)
+      .select(PRODUCT_COLUMNS_COMPLETAS)
       .order("orden")
+      // 42703: falta la columna; 42501: falta el permiso de lectura de la columna (grant del mismo SQL).
+      .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_PRECIO_ANTES).order("orden") : r))
       .then((r) => (r.error?.code === "42703" ? db.from("productos").select(PRODUCT_COLUMNS).order("orden") : r)),
     // Alias y presentación (migración 20261201000000_kit_por_aliado.sql). Sin esa migración, solo el id.
     db
@@ -132,6 +137,7 @@ export async function getCatalog(): Promise<Catalog> {
       // Con inventario: agotado cuando no quedan botellas para vender; sin él, el interruptor de siempre.
       available: disponibles ? (disponibles.get(p.id as string) ?? 0) > 0 : (p.disponible as boolean),
       stock: disponibles ? (disponibles.get(p.id as string) ?? 0) : null,
+      featured: (p as { destacado?: boolean | null }).destacado === true,
     }));
 
   const selections: SelectionInfo[] = aliadoRows

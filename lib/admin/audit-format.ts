@@ -94,6 +94,7 @@ const CAMPO_LABEL: Record<string, string> = {
   grado_alcohol: "Alcohol (%)",
   precio_centavos: "Precio por botella",
   precio_antes_centavos: "Precio antes (tachado)",
+  destacado: "Destacado en portada",
   premio: "Premio",
   descripcion: "Descripción",
   descripcion_aliado: "Texto del aliado",

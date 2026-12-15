@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { BottlePlaceholder } from "@/app/_ui/BottlePlaceholder";
 import { ButtonLink } from "@/app/_ui/Button";
 import { Icon } from "@/app/_ui/Icon";
@@ -10,6 +10,8 @@ import { estadoInventario } from "@/lib/inventario/rules";
 import styles from "../catalogo.module.css";
 import { Existencias } from "./Existencias";
 import { Select } from "../../_ui/Select";
+import { marcarDestacado } from "../actions";
+import { MAX_DESTACADOS } from "@/lib/catalog/destacados";
 
 type Vino = {
   id: string;
@@ -26,9 +28,10 @@ type Vino = {
   existencias: number;
   apartadas: number;
   activo: boolean;
+  destacado: boolean;
   tipo: string;
 };
-type Filtro = "" | "con" | "pocas" | "agotados" | "ocultos";
+type Filtro = "" | "con" | "pocas" | "agotados" | "ocultos" | "destacados";
 const TIPOS = ["tinto", "blanco", "rosado", "espumoso"] as const;
 const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado", tinto: "Tinto", espumoso: "Espumoso" };
 
@@ -43,10 +46,28 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
   const [aliado, setAliado] = useState("");
   // Existencias que cambiaron en esta pantalla (para que los filtros y cuentas sigan al momento).
   const [vivas, setVivas] = useState<Record<string, number>>({});
+  // Destacados en portada: cambian al momento en pantalla y se guardan en el servidor.
+  const [marcas, setMarcas] = useState<Record<string, boolean>>({});
+  const [errorDestacado, setErrorDestacado] = useState<string | null>(null);
+  const [, startTransition] = useTransition();
+  const esDestacado = (v: Vino) => marcas[v.id] ?? v.destacado;
+  const alternarDestacado = (v: Vino) => {
+    const nuevo = !esDestacado(v);
+    setErrorDestacado(null);
+    setMarcas((m) => ({ ...m, [v.id]: nuevo }));
+    startTransition(async () => {
+      const r = await marcarDestacado(v.id, nuevo);
+      if (r.error) {
+        setMarcas((m) => ({ ...m, [v.id]: !nuevo }));
+        setErrorDestacado(r.error);
+      }
+    });
+  };
   const q = useDeferredValue(query.trim().toLowerCase());
   const stock = (v: Vino) => vivas[v.id] ?? v.existencias;
   const cumple = (v: Vino, f: Filtro) => {
     if (f === "ocultos") return !v.activo;
+    if (f === "destacados") return esDestacado(v);
     if (f === "") return true;
     if (!v.activo) return false;
     const e = estadoInventario(stock(v));
@@ -63,7 +84,7 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
           cumple(v, filtro),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- cumple depende de vivas
-    [vinos, q, tipo, aliado, filtro, vivas],
+    [vinos, q, tipo, aliado, filtro, vivas, marcas],
   );
   const cuenta = (f: Filtro) => vinos.filter((v) => cumple(v, f)).length;
 
@@ -96,7 +117,7 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
             ["con", "Con existencias", cuenta("con")],
             ["pocas", "Pocas (3 o menos)", cuenta("pocas")],
             ["agotados", "Agotados", cuenta("agotados")],
-            ...(editable ? [["ocultos", "Ocultos", cuenta("ocultos")]] : []),
+            ...(editable ? [["ocultos", "Ocultos", cuenta("ocultos")], ["destacados", "Destacados en portada", cuenta("destacados")]] : []),
           ] as [Filtro, string, number][]
         ).map(([f, label, n]) => (
           <button key={f} type="button" className={styles.segment} aria-pressed={filtro === f} onClick={() => setFiltro(f)}>
@@ -110,6 +131,14 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
           {inventario
             ? " Lleva aquí las botellas que tienes de cada vino: con − y + se guarda solo. Los precios, textos y fotos los cambia Viviendo Vino."
             : " Consulta cuántas botellas hay de cada vino. Las cambian el administrador y el aliado."}
+        </p>
+      )}
+
+      {editable && (
+        <p className={styles.lock} role={errorDestacado ? "alert" : undefined}>
+          <Icon name="star" size={16} />
+          {errorDestacado ??
+            ` Marca con la estrella los vinos de "Vinos destacados" en la portada (se muestran hasta ${MAX_DESTACADOS}, solo los que tienen existencias). Sin ninguno marcado, la portada elige uno de cada tipo.`}
         </p>
       )}
 
@@ -137,6 +166,17 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
                 <p className={styles.meta}>
                   {v.productor} · {TIPO_LABEL[v.tipo] ?? v.tipo}
                 </p>
+                {editable && (
+                  <button
+                    type="button"
+                    className={`${styles.star} ${esDestacado(v) ? styles.starOn : ""}`}
+                    aria-pressed={esDestacado(v)}
+                    onClick={() => alternarDestacado(v)}
+                  >
+                    <Icon name="star" size={16} /> {esDestacado(v) ? "Destacado en portada" : "Destacar en portada"}
+                    <span className="vv-sr-only">: {v.nombre}</span>
+                  </button>
+                )}
                 {(verAliado || !v.activo) && (
                   <p className={styles.meta}>
                     {verAliado && <span className={styles.aliado}>Aliado: {v.aliado}</span>}

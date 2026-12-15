@@ -7,8 +7,10 @@ import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { getEnvioPublico } from "@/lib/envio/repo";
-import { WineCard } from "@/app/_ui/WineCard";
-import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
+import { Icon } from "@/app/_ui/Icon";
+import { Heading, NumberedLabel } from "@/app/_ui/Typography";
+import { etiquetaSeleccion } from "@/lib/seleccion";
+import { CatalogoVinos } from "./CatalogoVinos";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog } from "@/lib/catalog/repo";
 import { formatMXN } from "@/lib/money";
@@ -44,75 +46,56 @@ export default async function Vinos() {
           Vinos.
         </Heading>
         <p className={styles.lede}>
-          Cada vino de esta tienda pasó por el criterio de Rafa: calidad, autenticidad, origen y personalidad. Compra
-          desde 1 botella y mezcla selecciones; cada una llega en su propio envío, gratis desde{" "}
-          {formatMXN(envio.umbralCentavos)}.
+          Cada vino pasó por el criterio de Rafa: calidad, autenticidad, origen y personalidad. Compra desde 1 botella;
+          envío gratis desde {formatMXN(envio.umbralCentavos)} por selección.
         </p>
         <WineScanLink>¿No sabes cuál elegir? Escanea un vino que te gustó y te sugerimos uno parecido</WineScanLink>
-        <nav aria-label="Categorías" className={styles.jump}>
-          <ul>
-            {kits.length > 0 && (
-              <li>
-                <a href="#kits">
-                  Kits de 6 <span>{kits.length}</span>
-                </a>
-              </li>
-            )}
-            {categories.map((c) => (
-              <li key={c.slug}>
-                <a href={`#${c.slug}`}>
-                  {c.name} <span>{c.wineCount}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
+
+      <CatalogoVinos
+        wines={wines}
+        categories={categories.map((c) => ({ slug: c.slug, name: c.name, intro: c.intro }))}
+        selections={selections.map((g) => ({ id: g.id, name: g.name }))}
+      />
+
+      <section id="selecciones" className={styles.category} aria-labelledby="selecciones-title">
+        <div className={styles.categoryHead}>
+          <NumberedLabel>Selecciones</NumberedLabel>
+          <h2 id="selecciones-title" className={styles.categoryTitle}>
+            Nuestras selecciones.
+          </h2>
+          <p className={styles.categoryIntro}>
+            Cada selección reúne los vinos de una bodega aliada, elegidos por Rafa. Mézclalas como quieras: cada una
+            llega en su propio envío, gratis desde {formatMXN(envio.umbralCentavos)}.
+          </p>
+        </div>
+        <ul className={styles.selecciones}>
+          {selections.map((g) => (
+            <li key={g.id} className={styles.seleccion}>
+              <h3>{etiquetaSeleccion(g.name)}</h3>
+              {g.description && <p>{g.description}</p>}
+              <a href={`/vinos?seleccion=${g.id}#vinos`} className={styles.seleccionLink}>
+                Ver sus {g.wineCount} {g.wineCount === 1 ? "vino" : "vinos"} <Icon name="arrow" size={16} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {kits.length > 0 && (
         <section id="kits" className={styles.category} aria-labelledby="kits-title">
           <div className={styles.categoryHead}>
-            <NumberedLabel>Kits de 6</NumberedLabel>
+            <NumberedLabel>Kits con envío gratis</NumberedLabel>
             <h2 id="kits-title" className={styles.categoryTitle}>
-              Kits de 6.
+              ¿Prefieres que Rafa elija?
             </h2>
-            <p className={styles.categoryIntro}>Seis botellas de una selección, elegidas para ti. Se agregan juntas y puedes sumar más vinos.</p>
+            <p className={styles.categoryIntro}>Seis botellas de una selección, combinadas por Rafa. Se agregan juntas y puedes sumar más vinos.</p>
           </div>
           <div className={styles.kits}>
             <KitsPrearmados kits={kits} selections={selections} wines={wines} envio={envio} />
           </div>
         </section>
       )}
-
-      {categories.map((c, i) => {
-        const list = wines.filter((w) => w.category === c.slug);
-        if (list.length === 0) return null;
-        return (
-          <section key={c.slug} id={c.slug} className={styles.category} aria-labelledby={`${c.slug}-title`}>
-            <div className={styles.categoryHead}>
-              <NumberedLabel n={i + 1}>{c.name}</NumberedLabel>
-              <h2 id={`${c.slug}-title`} className={styles.categoryTitle}>
-                {c.name}.
-              </h2>
-              <p className={styles.categoryIntro}>{c.intro}</p>
-              <MonoTag>
-                {list.length} {list.length === 1 ? "vino" : "vinos"} · desde {formatMXN(c.minPriceCents)} por botella
-              </MonoTag>
-            </div>
-            <ul className={styles.grid}>
-              {list.map((w) => (
-                <li key={w.slug}>
-                  <WineCard
-                    wine={w}
-                    state={w.available ? "default" : "sold-out"}
-                    href={`/vinos/${w.slug}`}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </div>
   );
 }

@@ -19,6 +19,8 @@ export const MAX_ANUNCIOS = 12;
 
 /** Los mensajes que había fijos en el código (26 oct 2026). Respaldo si la base no responde. */
 export const ANUNCIOS_RESPALDO: AnuncioPublico[] = [
+  // La franja muestra solo el primero (16 dic 2026): es el mensaje de confianza de la compra.
+  { texto: "Envío gratis desde $2,000 por selección · Desde 1 botella", enlace: null },
   { texto: "La selección de vinos de Rafa Aguirre", enlace: null },
   { texto: "Vinos con algo que contar, de distintas regiones", enlace: null },
   { texto: "Envío gratis desde $2,000 por selección", enlace: null },

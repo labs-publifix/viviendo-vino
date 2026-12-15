@@ -73,8 +73,20 @@
   text-decoration: none;
 }
 .dropdownLink:hover { background: rgb(10 2 6 / 0.05); color: var(--vv-vino); }
-/* "Ver todos los servicios": separado del resto y en color vino. */
-.dropdownAll { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--vv-vino); }
+/* "Todos los vinos": primera opción, en color vino. Etiqueta de grupo ("Servicios") en gris, sin enlace. */
+.dropdownAll { color: var(--vv-vino); }
+.dropdownGrupo {
+  display: block;
+  margin-top: 6px;
+  padding: 10px var(--s-3) 4px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 
 .actions { display: flex; align-items: center; gap: var(--s-2); }
 .cart,
@@ -99,8 +111,7 @@
 /* Inter deja más aire arriba de las letras que abajo: sin esto la cámara se ve más alta que el texto. */
 .scan svg { flex: none; transform: translateY(2px); }
 .scanIcon { display: none; color: var(--vv-vino); }
-@media (min-width: 1001px) { .soloMovil { display: none; } }
-@media (max-width: 1199px) {
+@media (max-width: 1099px) {
   .scan { display: none; }
   .scanIcon { display: grid; }
 }
@@ -122,9 +133,7 @@
 }
 .menuBtn { display: none; }
 
-/* "Arma tu kit" se queda a la vista hasta el celular. */
-@media (max-width: 900px) { .cta { display: none; } }
-@media (max-width: 1000px) { /* la barra completa (con Descubrir, Servicios y Nosotros) necesita unos 980 px */
+@media (max-width: 860px) { /* la barra completa (Vinos, Descubrir, Nosotros, Escanea y carrito) cabe desde unos 860 px */
   .menuBtn { display: grid; }
   .actions { margin-left: auto; }
   .nav {
@@ -146,6 +155,8 @@
   .discoverBtn { display: flex; width: 100%; justify-content: space-between; text-align: left; }
   .nav .dropdown {
     position: static;
+    width: auto;
+    max-width: none;
     min-width: 0;
     padding: 0 0 0 var(--s-4);
     border: 0;
@@ -155,4 +166,5 @@
   }
   .dropdownLink { padding: 14px 0; border-radius: 0; font-size: 13px; border-bottom: 1px solid var(--line); }
   .dropdownLink:hover { background: none; }
+  .dropdownGrupo { padding: 16px 0 4px; border-top: 0; }
 }
