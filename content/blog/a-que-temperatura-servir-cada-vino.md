@@ -96,4 +96,4 @@ Cuando vayas a servir el tinto que guardaste, sácalo un rato antes para que no 
 
 Descarga la guía en PDF y tenla en el celular o imprímela para la cocina. Es una sola hoja con la tabla y los trucos para enfriar.
 
-Si todavía estás eligiendo qué abrir, aprende a [leer la etiqueta de un vino](/blog/como-leer-la-etiqueta-de-un-vino), descubre [qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta) o ve directo a [armar tu kit de 6 botellas](/arma-tu-kit).
+Si todavía estás eligiendo qué abrir, aprende a [leer la etiqueta de un vino](/blog/como-leer-la-etiqueta-de-un-vino), descubre [qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta) o ve directo a [los vinos del catálogo](/vinos).

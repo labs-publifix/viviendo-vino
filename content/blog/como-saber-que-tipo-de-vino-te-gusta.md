@@ -89,7 +89,7 @@ La forma más sencilla de saber qué te gusta es comparar. En una caja de 6 pued
 Te dejamos tres caminos:
 
 - Lee [cómo armar tu primera caja de vino](/blog/tu-primera-caja-de-vino) y elige tú.
-- [Haz el quiz](/quiz): contestas unas preguntas y te sugerimos un kit de 6 botellas según tus gustos.
-- Ve directo al [armador](/arma-tu-kit) o recorre los [vinos del catálogo](/vinos).
+- [Haz el quiz](/quiz): contestas unas preguntas y te sugerimos una caja de 6 botellas según tus gustos.
+- Recorre los [vinos del catálogo](/vinos): compras desde 1 botella.
 
 Y cada vez que abras una botella, anota cuál era y si la volverías a abrir. En poco tiempo vas a tener tu propia respuesta a "¿qué vino me gusta?".

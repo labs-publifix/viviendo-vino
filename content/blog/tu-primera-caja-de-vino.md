@@ -1,8 +1,8 @@
 ---
-titulo: "Tu primera caja de vino: cómo armar un kit de 6 botellas que sí vas a disfrutar"
+titulo: "Tu primera caja de vino: cómo elegir 6 botellas que sí vas a disfrutar"
 titulo_seo: "Tu primera caja de vino: arma 6 botellas | Viviendo Vino"
 slug: "tu-primera-caja-de-vino"
-extracto: "Cómo armar tu primera caja de vino de 6 botellas: qué mezclar, cuántos tintos y blancos elegir y cómo ajustar el kit a tu gusto."
+extracto: "Cómo armar tu primera caja de vino de 6 botellas: qué mezclar, cuántos tintos y blancos elegir y cómo ajustarla a tu gusto."
 tipo: "articulo"
 categoria: "Del catálogo"
 color: "claro"
@@ -14,7 +14,7 @@ relacionados:
   - "que-vino-regalar"
 resumen:
   - "Empieza por **lo que ya te gusta** y deja una o dos botellas para probar algo nuevo."
-  - "Cada kit lleva vinos de **una sola selección**, y dentro de ella mezclas blancos, rosados, tintos y espumosos."
+  - "Mezcla blancos, rosados, tintos y espumosos, **de las selecciones que quieras**."
   - "Puedes **repetir** el mismo vino: si ya tienes un favorito, llévalo dos o tres veces."
   - "Si no sabes por dónde empezar, usa un **kit prearmado** o haz el **quiz**."
 vinos:
@@ -26,18 +26,18 @@ vinos:
   - "prosecco-doc-spumante-brut-imperial"
 preguntas:
   - pregunta: "¿Puedo repetir el mismo vino dentro de la caja?"
-    respuesta: "Sí. Puedes llevar las 6 botellas iguales o mezclar como quieras dentro de la selección."
+    respuesta: "Sí. Puedes llevar las 6 botellas iguales o mezclar como quieras."
   - pregunta: "¿Puedo mezclar tintos y blancos en una misma caja?"
-    respuesta: "Sí. Dentro de una selección combinas blancos, rosados, tintos y espumosos como quieras. Cada kit lleva vinos de una sola selección: si quieres vinos de dos selecciones, arma un kit de cada una y llévalos en el mismo carrito."
-  - pregunta: "¿El envío está incluido en el precio?"
-    respuesta: "Sí. Cada kit de 6 botellas incluye su envío desde el primer kit, sin compra mínima y sin cargos al final. En el carrito y en el checkout el envío aparece como incluido."
+    respuesta: "Sí. Combinas blancos, rosados, tintos y espumosos como quieras, incluso de distintas selecciones. Pagas todo junto y recibes un envío por cada selección."
+  - pregunta: "¿Cuánto cuesta el envío?"
+    respuesta: "Se calcula por selección según cuántas botellas pidas, y lo ves en el carrito antes de pagar. A partir de cierto monto por selección, su envío es gratis."
 publicado: true
 ejemplo: false
 ---
 
 Seis botellas suenan a mucho cuando estás empezando. Pero una caja bien pensada no es una apuesta: es tener vino a la mano para una cena entre semana, para cuando llegan amigos sin avisar y para ese domingo que se alarga.
 
-La clave es elegir con un plan sencillo. Aquí te contamos cómo armar tu primer kit en Viviendo Vino para que ninguna botella se quede olvidada en la alacena.
+La clave es elegir con un plan sencillo. Aquí te contamos cómo armar tu primera caja en Viviendo Vino para que ninguna botella se quede olvidada en la alacena.
 
 ## ¿Cómo empezar a armar tu primera caja de vino?
 
@@ -47,9 +47,9 @@ Por ejemplo: cuatro botellas de un estilo que te encanta y dos para probar algo 
 
 ## ¿Qué es una selección?
 
-En Viviendo Vino los vinos están reunidos en selecciones, y **tu kit lleva vinos de una sola selección**. Dentro de ella mezclas como quieras: blancos, rosados, tintos y espumosos en la misma caja. La primera botella que agregas define la selección de tu kit, y el [armador](/arma-tu-kit) te va mostrando cuántas te faltan.
+En Viviendo Vino los vinos están reunidos en **selecciones**: cada una la elige Rafa con un importador aliado, que la prepara y la envía. Puedes mezclar como quieras, blancos, rosados, tintos y espumosos, y también vinos de distintas selecciones en la misma compra.
 
-Si quieres vinos de dos selecciones, arma un kit de cada una: van en el mismo carrito y los pagas juntos.
+Lo pagas todo junto y recibes un envío por cada selección; a partir de cierto monto por selección, su envío es gratis.
 
 ## ¿Cuántos tintos y cuántos blancos elegir?
 
@@ -66,7 +66,7 @@ Sí. No tienes que elegir seis vinos distintos: puedes **repetir** el mismo vino
 
 Dos formas que funcionan bien:
 
-1. **Variedad**: seis etiquetas distintas de la misma selección. Perfecto para descubrir qué te gusta y anotar tus favoritos.
+1. **Variedad**: seis etiquetas distintas. Perfecto para descubrir qué te gusta y anotar tus favoritos.
 2. **Base y prueba**: tres o cuatro botellas de un vino que ya sabes que te gusta y el resto para probar.
 
 Un consejo para tu primera vez: cuando abras cada botella, anota en el celular qué vino era y si lo volverías a pedir. Una línea basta. Para tu segunda caja ya vas a tener una lista con tus favoritos.
@@ -86,13 +86,13 @@ Para una tarde de calor, un blanco o el rosado. Para una comida larga, un tinto.
 
 Tienes dos atajos:
 
-- **Kits prearmados**: selecciones listas que puedes agregar tal cual a tu carrito o ajustar en el armador. Por ejemplo, el kit [Blancos frescos](/arma-tu-kit?kit=blancos-frescos&agregar=1) reúne cuatro blancos del Véneto y Puglia.
-- **El quiz**: contestas unas preguntas y te sugerimos un kit de 6 botellas según lo que te gusta. [Haz el quiz](/quiz).
+- **Kits**: combinaciones de 6 botellas que puedes agregar tal cual a tu carrito y luego cambiar. Por ejemplo, el kit [Blancos frescos](/arma-tu-kit?kit=blancos-frescos&agregar=1) reúne cuatro blancos del Véneto y Puglia.
+- **El quiz**: contestas unas preguntas y te sugerimos una caja de 6 botellas según lo que te gusta. [Haz el quiz](/quiz).
 
 Si te cuesta decidir entre estilos, lee [cómo saber qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta) antes de armar tu caja.
 
 ## Lo que conviene saber antes de pagar
 
-El precio de cada kit ya incluye el envío, sin compra mínima y sin cargos al final. Si quieres más de un kit, puedes agregar los que quieras al carrito; cada uno lleva su envío incluido. Los detalles están en [envíos](/envios) y en [preguntas frecuentes](/preguntas-frecuentes).
+Compras desde 1 botella, sin compra mínima. El envío se calcula por selección y lo ves en el carrito antes de pagar; a partir de cierto monto por selección, es gratis. Los detalles están en [envíos](/envios) y en [preguntas frecuentes](/preguntas-frecuentes).
 
-Tu primera caja es para conocerte. Anota qué te gustó y qué no, y la siguiente será todavía mejor. Cuando estés listo, [arma tu kit](/arma-tu-kit).
+Tu primera caja es para conocerte. Anota qué te gustó y qué no, y la siguiente será todavía mejor. Cuando estés listo, [elige tus vinos](/vinos).

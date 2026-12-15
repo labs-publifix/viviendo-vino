@@ -438,7 +438,7 @@ export const SERVICIOS: Servicio[] = [
                 titulo: "Accesorios y productos gourmet",
                 texto: "Complementa el vino con accesorios para servirlo y disfrutarlo, y con productos gourmet para acompañarlo. Al cotizar te mostramos las opciones disponibles.",
               },
-              { titulo: "Envío incluido", texto: "El precio de cada kit ya incluye el envío." },
+              { titulo: "Envío a todo México", texto: "Cotizamos el envío junto con tu pedido." },
             ],
           },
         ],

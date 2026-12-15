@@ -23,7 +23,7 @@ export function renderQuizProfileEmail(input: {
     highlight: { label: "Perfil", value: input.perfil, sub: input.frase },
     paragraphs: [
       input.kit.length > 0
-        ? `Esta es la caja de 6 que armamos${input.totalCentavos ? ` (${formatMXN(input.totalCentavos)}, envío incluido)` : ""}. En el enlace de tu resultado puedes agregarla al carrito y cambiar las botellas que quieras:`
+        ? `Esta es la caja de 6 que armamos${input.totalCentavos ? ` (${formatMXN(input.totalCentavos)} en vinos; el envío es gratis desde $2,000 por selección)` : ""}. En el enlace de tu resultado puedes agregarla al carrito y cambiar las botellas que quieras:`
         : "En el enlace de tu resultado puedes ver tu perfil y armar tu caja.",
     ],
     items: input.kit.map((l) => `${l.cantidad} × ${l.nombre}`),

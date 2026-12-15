@@ -86,7 +86,7 @@ export const veCorreoCliente = (rol: Rol) => rol === "admin" || rol === "atencio
 
 // ---------- Dinero ----------
 
-// Modelo broker (28 oct 2026): el aliado acuerda un precio por botella (neto, con IVA y envío incluido) y siempre
+// Modelo broker (28 oct 2026): el aliado acuerda un precio por botella (neto, con IVA; el envío se paga aparte desde el 15 dic 2026) y siempre
 // recibe ese monto íntegro. Viviendo Vino fija el precio público; su margen es la diferencia y de ahí paga la comisión
 // de Mercado Pago (también si un pedido pagado se cancela). Descuentos y promociones salen de su margen.
 

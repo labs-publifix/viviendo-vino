@@ -27,7 +27,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
     items: [
       {
         q: "¿Qué es viviendovino.com?",
-        a: <p>Una tienda en línea que reúne vinos de distintos importadores aliados en México. Tú armas tu kit, el importador te lo envía directamente y nosotros te atendemos durante todo el proceso.</p>,
+        a: <p>Una tienda en línea que reúne vinos de distintos importadores aliados en México. Tú eliges tus vinos, desde 1 botella; el importador te los envía directamente y nosotros te atendemos durante todo el proceso.</p>,
       },
       {
         q: "¿Necesito ser mayor de edad para comprar?",
@@ -40,7 +40,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
     ],
   },
   {
-    title: "Kits y productos",
+    title: "Botellas, kits y productos",
     items: [
       { q: "¿Puedo comprar una sola botella?", a: <p>Sí. Compras desde 1 botella y hasta 24 por compra.</p> },
       {
@@ -87,11 +87,11 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
       },
       {
         q: "¿Cuánto tarda mi pedido?",
-        a: <p>Hasta 7 días hábiles a partir de la fecha de compra. Esto incluye de 1 a 2 días hábiles para preparar tu kit y el tiempo de traslado de la paquetería.</p>,
+        a: <p>Hasta 7 días hábiles a partir de la fecha de compra. Esto incluye de 1 a 2 días hábiles para preparar tu pedido y el tiempo de traslado de la paquetería.</p>,
       },
       {
         q: "¿Cómo sé dónde va mi pedido?",
-        a: <p>Al confirmarse tu pago recibes un correo con tu número de pedido. Cuando tu kit sale a ruta, recibes otro correo con el nombre de la paquetería y tu número de guía para rastrearlo.</p>,
+        a: <p>Al confirmarse tu pago recibes un correo con tu número de pedido. Cuando tu envío sale a ruta, recibes otro correo con el nombre de la paquetería y el número de guía para rastrearlo. Si tu compra trae vinos de varias selecciones, recibes un correo por cada envío, y si un envío va en varias cajas, cada caja trae su propia guía.</p>,
       },
       {
         q: "¿Envían a todo México?",
@@ -112,7 +112,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
     items: [
       {
         q: "¿Puedo cancelar mi pedido?",
-        a: <p>Sí, siempre que todavía no hayas recibido el correo de notificación de envío. Escríbenos con tu número de pedido y te reembolsamos el total. Una vez enviado, el pedido ya no puede cancelarse.</p>,
+        a: <p>Sí, siempre que todavía no hayas recibido el correo de notificación de envío. Escríbenos con tu número de pedido y te reembolsamos lo que pagaste por él, envío incluido. Si tu compra trae varias selecciones, cada envío se puede cancelar por separado mientras no haya salido. Una vez enviado, el pedido ya no puede cancelarse.</p>,
       },
       {
         q: "Mi caja llegó golpeada, con botellas rotas o faltantes, ¿qué hago?",
@@ -128,7 +128,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
         a: <p>Escríbenos en cuanto lo detectes y conserva la botella con su corcho y el contenido restante. Revisamos cada caso y, si procede, te reponemos el vino o te reembolsamos.</p>,
       },
       {
-        q: "¿Puedo devolver mi kit si cambié de opinión?",
+        q: "¿Puedo devolver mis vinos si cambié de opinión?",
         a: (
           <p>
             Una vez enviado, no aceptamos devoluciones por cambio de opinión. Sin embargo, la Ley Federal de Protección al Consumidor te permite revocar tu compra dentro de los 5

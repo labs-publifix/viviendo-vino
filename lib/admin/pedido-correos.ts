@@ -14,16 +14,17 @@ export type CorreoPedido = "pagado" | "enviado" | "entregado" | "rechazado";
 
 async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; email: string; telefono: string; pagadoAt: string | null }) | null> {
   const db = supabaseAdmin();
-  const { data: p } = await db
-    .from("pedidos")
-    .select("id, folio, prueba, aliado_id, cliente_nombre, cliente_email, cliente_telefono, factura, total_centavos, descuento_centavos, codigo, calle, colonia, codigo_postal, ciudad, estado_mx, recibe, paqueteria, guia, pagado_at")
-    .eq("id", id)
-    .maybeSingle();
+  // "*": las columnas de envío por botella (venta, botellas, envio_gratis…) existen desde la F1; si faltan, es kits.
+  const { data: p } = await db.from("pedidos").select("*").eq("id", id).maybeSingle();
   if (!p) return null;
-  const [kitsR, plazoR] = await Promise.all([
+  const [kitsR, plazoR, guiasR, compraR] = await Promise.all([
     db.from("pedido_kits").select("id, grupo, posicion").eq("pedido_id", id).order("posicion"),
-    db.from("configuracion_comercial").select("plazo_entrega_texto").eq("aliado_id", p.aliado_id).maybeSingle(),
+    db.from("configuracion_comercial").select("*").eq("aliado_id", p.aliado_id).maybeSingle(),
+    db.from("pedido_guias").select("guia, created_at").eq("pedido_id", id).order("created_at"),
+    p.compra_id ? db.from("pedidos").select("id").eq("compra_id", p.compra_id).order("created_at").order("folio") : Promise.resolve({ data: [{ id }] }),
   ]);
+  const hermanos = (compraR.data ?? []) as { id: string }[];
+  const guias = ((guiasR.data ?? []) as { guia: string }[]).map((g) => g.guia);
   const kits = kitsR.data ?? [];
   const items = kits.length ? ((await db.from("pedido_items").select("kit_id, nombre, cantidad").in("kit_id", kits.map((k) => k.id))).data ?? []) : [];
   return {
@@ -42,8 +43,17 @@ async function leer(id: string): Promise<(PedidoCorreo & { aliadoId: string; ema
     envio: { calle: p.calle, colonia: p.colonia, codigoPostal: p.codigo_postal, ciudad: p.ciudad, estado: p.estado_mx, recibe: p.recibe ?? "" },
     paqueteria: p.paqueteria ?? "",
     guia: p.guia ?? "",
+    guias: guias.length ? guias : p.guia ? [p.guia as string] : [],
     plazo: (plazoR.data?.plazo_entrega_texto as string | null) ?? "",
+    plazoDias: (plazoR.data?.plazo_preparacion_dias as number | null) ?? null,
     pagadoAt: (p.pagado_at as string | null) ?? null,
+    venta: p.venta === "botellas" ? "botellas" : "kits",
+    botellas: Number(p.botellas ?? 0) || items.reduce((t, i) => t + Number(i.cantidad), 0),
+    subtotal: Number(p.subtotal_centavos ?? 0),
+    envioCobro: Number(p.envio_centavos ?? 0),
+    envioGratis: Boolean(p.envio_gratis),
+    envioAliado: Number(p.envio_aliado_centavos ?? 0),
+    envioN: hermanos.length > 1 ? { n: Math.max(1, hermanos.findIndex((h) => h.id === id) + 1), de: hermanos.length } : undefined,
   };
 }
 
@@ -143,10 +153,20 @@ function resumenCompra(pedidos: Leido[]): Leido {
     folio: unirFolios(pedidos.map((x) => x.folio)),
     total: pedidos.reduce((t, x) => t + x.total, 0),
     descuento: pedidos.reduce((t, x) => t + x.descuento, 0),
+    subtotal: pedidos.reduce((t, x) => t + (x.subtotal ?? 0), 0),
+    botellas: pedidos.reduce((t, x) => t + (x.botellas ?? 0), 0),
     kits: pedidos.flatMap((x) => x.kits),
-    // Cada aliado tiene su propio plazo: en el resumen no se promete uno solo.
+    // Cada aliado tiene su propio plazo: en el resumen va el de cada envío, no uno solo.
     plazo: "",
-    selecciones: pedidos.map((x) => ({ nombre: x.kits[0]?.grupo ?? "", folio: x.folio })),
+    selecciones: pedidos.map((x) => ({
+      nombre: x.kits[0]?.grupo ?? "",
+      folio: x.folio,
+      botellas: x.botellas,
+      envioCobro: x.envioCobro,
+      envioGratis: x.envioGratis,
+      plazo: x.plazo,
+      items: x.kits.flatMap((k) => k.items),
+    })),
   };
 }
 

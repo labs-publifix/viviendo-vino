@@ -24,7 +24,7 @@ preguntas:
   - pregunta: "¿Es seguro comprar vino por internet?"
     respuesta: "Sí, si revisas lo básico: que la tienda diga quién vende y quién envía, que el pago sea con una plataforma conocida, que el precio final sea claro y que haya un contacto para cualquier problema."
   - pregunta: "¿Cómo llega el vino cuando se compra en línea?"
-    respuesta: "En Viviendo Vino, tu kit de 6 botellas lo prepara y lo envía nuestro aliado en Córdoba, Veracruz. Cuando tu pedido sale, te enviamos por correo la paquetería y el número de guía."
+    respuesta: "En Viviendo Vino, cada selección la prepara y la envía un importador aliado. Cuando tu envío sale, te enviamos por correo la paquetería y el número de guía."
   - pregunta: "¿Puedo pedir factura de mi compra?"
     respuesta: "Sí. Marca “Necesito factura” en el checkout. La factura la emite el aliado que vende y envía el vino."
 publicado: true
@@ -45,7 +45,7 @@ Vamos uno por uno.
 
 Una tienda seria te dice quién está detrás de la venta y quién se encarga de que el vino llegue. No debería ser un misterio.
 
-En nuestro caso: Viviendo Vino es la tienda, y tu pedido lo prepara y lo envía nuestro aliado en Córdoba, Veracruz. Lo explicamos en la página de [envíos](/envios).
+En nuestro caso: Viviendo Vino es la tienda, y cada selección la prepara y la envía un importador aliado; si mezclas selecciones, recibes un envío por cada una. Lo explicamos en la página de [envíos](/envios).
 
 ## ¿La información de cada vino está completa?
 
@@ -57,7 +57,7 @@ En nuestro [catálogo](/vinos), cada ficha muestra el productor, la región, la 
 
 Mira el precio final, no solo el de la botella. Muchas veces el envío se suma al final, o solo es gratis a partir de cierto monto.
 
-En Viviendo Vino el envío ya va en el precio: cada kit de 6 botellas incluye su envío desde el primer kit, sin compra mínima y sin cargos al final. En el carrito y en el checkout aparece como **incluido**. Si pides más de un kit, cada uno lleva su envío incluido.
+En Viviendo Vino compras desde 1 botella. El envío se calcula por selección, según cuántas botellas pidas, y lo ves en el carrito y en el checkout antes de pagar, sin cargos sorpresa al final. Y a partir de cierto monto por selección, su envío es gratis: lo ves en [envíos](/envios).
 
 Antes de pagar, revisa también que tu código postal tenga cobertura. En nuestro caso, si no la tiene, te lo decimos en el checkout, antes de pagar.
 
@@ -88,4 +88,4 @@ Cuando llegue tu caja, ábrela y revisa las botellas ese mismo día. Si no las v
 5. Me piden confirmar que soy mayor de edad.
 6. Tengo un contacto claro si algo llega mal.
 
-Si todo está en orden, es momento de elegir. Puedes [armar tu kit de 6 botellas](/arma-tu-kit) o, si es tu primera vez, leer antes [cómo armar tu primera caja de vino](/blog/tu-primera-caja-de-vino).
+Si todo está en orden, es momento de elegir. Puedes [recorrer los vinos](/vinos), desde 1 botella, o, si es tu primera vez, leer antes [cómo armar tu primera caja de vino](/blog/tu-primera-caja-de-vino).

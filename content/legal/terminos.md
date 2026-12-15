@@ -1,9 +1,9 @@
 ---
 titulo: "Términos y Condiciones de Uso y Venta"
 etiqueta: "Legal"
-actualizado: "5 de noviembre de 2026"
+actualizado: "15 de diciembre de 2026"
 seo: "Términos y condiciones · Viviendo Vino"
-descripcion: "Términos y condiciones de uso y venta de viviendovino.com: kits de 6 botellas, precios, pago, envíos, cancelaciones, devoluciones y facturación."
+descripcion: "Términos y condiciones de uso y venta de viviendovino.com: venta por botella, precios, pago, envíos, cancelaciones, devoluciones y facturación."
 ---
 
 > El sitio viviendovino.com y todos sus productos están dirigidos exclusivamente a personas mayores de 18 años. Si eres menor de edad, no debes ingresar ni comprar en este sitio.
@@ -36,15 +36,17 @@ La venta de bebidas alcohólicas a menores de 18 años está prohibida por la le
 
 ## 4. Cómo funciona viviendovino.com
 
-viviendovino.com es una tienda en línea que comercializa vinos de distintos importadores aliados. El inventario, la preparación y el envío de los kits los realizan directamente dichos importadores. viviendovino.com es tu único punto de contacto y gestiona por ti, en conjunto con el importador aliado, todo lo relacionado con tu pedido: entrega, facturación, aclaraciones, daños, faltantes y devoluciones.
+viviendovino.com es una tienda en línea que comercializa vinos de distintos importadores aliados. El inventario, la preparación y el envío de los vinos los realizan directamente dichos importadores. viviendovino.com es tu único punto de contacto y gestiona por ti, en conjunto con el importador aliado, todo lo relacionado con tu pedido: entrega, facturación, aclaraciones, daños, faltantes y devoluciones.
 
 No es necesario crear una cuenta para comprar: las compras se realizan como invitado con los datos que proporcionas en cada pedido.
 
-## 5. Productos: venta exclusiva por kits de 6 botellas
+## 5. Productos: venta por botella
 
-- Solo se venden kits de **6 botellas**. No se venden botellas sueltas.
+- Puedes comprar desde **1 botella** y hasta **24 botellas** por compra.
 
-- Cada kit se arma combinando 6 botellas de un mismo **grupo**. Los grupos se definen por la forma de la botella, para que todas encajen perfectamente en la caja y el vino viaje protegido. El Sitio solo permite combinar botellas de un mismo grupo.
+- Los vinos están organizados en **selecciones**; cada selección la prepara y la envía un importador aliado. En una misma compra puedes combinar vinos de distintas selecciones: la pagas en un solo cobro y recibes un envío por cada selección.
+
+- Los **kits** son combinaciones de 6 botellas de una misma selección, armadas por viviendovino.com. Se agregan juntas al carrito y puedes cambiar sus cantidades.
 
 - Las fotografías son ilustrativas. La etiqueta, la añada o el diseño de la botella pueden variar según el lote disponible del importador.
 
@@ -52,7 +54,7 @@ No es necesario crear una cuenta para comprar: las compras se realizan como invi
 
 ## 6. Precios
 
-Todos los precios se muestran en pesos mexicanos (MXN) e incluyen los impuestos aplicables y el costo de envío. El precio aplicable es el vigente al momento de confirmar tu pedido.
+Todos los precios se muestran en pesos mexicanos (MXN) e incluyen los impuestos aplicables. El costo de envío se calcula por selección según el número de botellas, se muestra en el carrito y en el checkout antes de pagar, y es gratis cuando las botellas de una selección suman $2,000 MXN o más. El precio aplicable es el vigente al momento de confirmar tu pedido.
 
 Si por un error evidente se publica un precio notoriamente incorrecto, te contactaremos antes del envío para que decidas si mantienes tu pedido al precio correcto o lo cancelas con reembolso total.
 
@@ -62,7 +64,7 @@ Los pagos se procesan a través de **Mercado Pago**, conforme a sus propios tér
 
 ## 8. Disponibilidad
 
-Los productos están sujetos a la disponibilidad del importador aliado. Si después de tu compra alguna botella no está disponible, te contactaremos para ofrecerte sustituirla por otra del mismo grupo y de precio igual o mayor, o bien cancelar el pedido con reembolso total. Nunca sustituiremos un producto sin tu autorización.
+Los productos están sujetos a la disponibilidad del importador aliado. Si después de tu compra alguna botella no está disponible, te contactaremos para ofrecerte sustituirla por otra de la misma selección y de precio igual o mayor, o bien cancelar ese pedido con reembolso total. Nunca sustituiremos un producto sin tu autorización.
 
 ## 9. Facturación
 

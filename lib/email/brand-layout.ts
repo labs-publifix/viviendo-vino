@@ -24,6 +24,14 @@ export type BrandEmail = {
   cta?: { label: string; url: string };
   /** Lista corta después de los párrafos (por ejemplo, las botellas de una caja). */
   items?: string[];
+  /** Listas por grupo (por ejemplo, un envío por selección): título, una línea de detalle y sus renglones. */
+  groups?: { title: string; meta?: string; items: string[] }[];
+  /** Renglones de importes (subtotal, envío, total); el último va en negritas. */
+  totals?: { label: string; value: string }[];
+  /** Párrafos después de los grupos y los importes (dirección, factura, dudas). */
+  closing?: string[];
+  /** Firma al final del cuerpo, en cursiva (por ejemplo, "Salud, Rafa Aguirre"). */
+  signature?: string;
   /** Enlace de texto bajo el botón, para una segunda acción. */
   secondary?: { label: string; url: string };
   /** Enlace de baja; los correos que no son de la lista (p. ej. una guía pedida) no lo llevan. */
@@ -151,6 +159,72 @@ ${
     : ""
 }
 ${
+  email.groups?.length
+    ? `
+        <!-- Grupos -->
+        <tr>
+          <td class="px" style="padding:12px 40px 0 40px;font-family:${FONT};font-size:15px;line-height:24px;font-weight:400;color:#0a0206;">
+            ${email.groups
+              .map(
+                (g) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;border:1px solid #d7d0c9;border-radius:12px;">
+              <tr><td style="padding:16px 18px;">
+                <p style="margin:0;font-family:${FONT};font-size:15px;line-height:22px;font-weight:700;color:#0a0206;">${escapeHtml(g.title)}</p>${
+                  g.meta ? `
+                <p style="margin:2px 0 10px 0;font-family:${FONT};font-size:13px;line-height:19px;color:#5c5454;">${escapeHtml(g.meta)}</p>` : `
+                <p style="margin:0 0 8px 0;"></p>`
+                }
+                ${g.items.map((i) => `<p style="margin:0 0 4px 0;">·&nbsp; ${escapeHtml(i)}</p>`).join("\n                ")}
+              </td></tr>
+            </table>`,
+              )
+              .join("\n            ")}
+          </td>
+        </tr>
+`
+    : ""
+}
+${
+  email.totals?.length
+    ? `
+        <!-- Importes -->
+        <tr>
+          <td class="px" style="padding:20px 40px 0 40px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-family:${FONT};font-size:15px;line-height:24px;color:#0a0206;">
+              ${email.totals
+                .map((t, i, all) => {
+                  const ultimo = i === all.length - 1;
+                  const estilo = ultimo ? "font-weight:700;border-top:1px solid #d7d0c9;padding-top:8px;" : "color:#5c5454;";
+                  return `<tr><td style="${estilo}">${escapeHtml(t.label)}</td><td align="right" style="${estilo}">${escapeHtml(t.value)}</td></tr>`;
+                })
+                .join("\n              ")}
+            </table>
+          </td>
+        </tr>
+`
+    : ""
+}
+${
+  email.closing?.length
+    ? `
+        <!-- Cierre -->
+        <tr>
+          <td class="px" style="padding:24px 40px 0 40px;font-family:${FONT};font-size:15px;line-height:24px;font-weight:400;color:#0a0206;">
+            ${email.closing.map((t) => `<p style="margin:0 0 12px 0;">${escapeHtml(t)}</p>`).join("\n            ")}
+          </td>
+        </tr>
+`
+    : ""
+}
+${
+  email.signature
+    ? `
+        <tr>
+          <td class="px" style="padding:24px 40px 0 40px;font-family:${FONT};font-size:16px;line-height:24px;font-style:italic;color:#0a0206;">${escapeHtml(email.signature)}</td>
+        </tr>
+`
+    : ""
+}
+${
   email.cta
     ? `
         <!-- Botón -->
@@ -214,6 +288,10 @@ ${
     ...(h ? [[h.label + ":", h.value, h.sub ? `(${h.sub})` : ""].filter(Boolean).join(" "), ...(h.note ? [h.note] : []), ""] : []),
     ...email.paragraphs.flatMap((p) => [p, ""]),
     ...(email.items?.length ? [...email.items.map((i) => `- ${i}`), ""] : []),
+    ...(email.groups ?? []).flatMap((g) => [g.title.toUpperCase(), ...(g.meta ? [g.meta] : []), ...g.items.map((i) => `- ${i}`), ""]),
+    ...(email.totals?.length ? [...email.totals.map((t) => `${t.label}: ${t.value}`), ""] : []),
+    ...(email.closing ?? []).flatMap((t) => [t, ""]),
+    ...(email.signature ? [email.signature, ""] : []),
     ...(email.cta ? [`${email.cta.label}: ${email.cta.url}`] : []),
     ...(email.secondary ? [`${email.secondary.label}: ${email.secondary.url}`] : []),
     "",

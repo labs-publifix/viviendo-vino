@@ -6,5 +6,5 @@ export const contentType = OG_TYPE;
 export const alt = "Envíos de Viviendo Vino";
 
 export default async function Image() {
-  return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Envíos", titulo: "El envío va incluido en el precio.", texto: "Enviamos tu kit a todo México." });
+  return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Envíos", titulo: "Envío gratis desde $2,000.", texto: "Por selección, a todo México, desde 1 botella." });
 }
