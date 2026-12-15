@@ -1,0 +1,60 @@
+/* Guía de cambios 15–16 dic 2026 · complementa ../cierre/cierre.css y ../plan-botellas/plan.css (mismos tokens) */
+.shot { border-radius: 10px; overflow: hidden; border: 1px solid #d7d0c9; box-shadow: 0 1px 2px rgb(10 2 6 / 0.05), 0 8px 22px rgb(10 2 6 / 0.08); background: #fff; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.shot.alto img { object-fit: contain; background: var(--hueso); }
+.cap { font-family: Mono; font-size: 6.6pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris-claro); margin: 5px 0 0; }
+.par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lado { display: grid; grid-template-columns: 2.15in 1fr; gap: 18px; align-items: start; }
+.lado.inv { grid-template-columns: 1fr 2.15in; }
+.lado .txt { font-size: 9pt; }
+.lado .txt h4 { margin-top: 10px; }
+.lado .txt h4:first-child { margin-top: 0; }
+.lado .txt p, .lado .txt li { color: var(--gris); }
+.lado .txt b { color: var(--negro); }
+
+/* Ejemplos prácticos */
+.ej { border: 1px solid var(--linea); border-radius: 12px; background: var(--papel); padding: 10px 12px; font-size: 8.6pt; }
+.ej .t { font-family: Mono; font-size: 6.8pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vino); margin: 0 0 3px; }
+.ej h4 { font-size: 10pt; margin: 0 0 6px; }
+.ej table { width: 100%; border-collapse: collapse; }
+.ej td { padding: 2.5px 0; border-bottom: 1px dotted var(--linea); color: var(--gris); }
+.ej td:last-child { text-align: right; white-space: nowrap; color: var(--negro); font-variant-numeric: tabular-nums; }
+.ej tr.tot td { border-bottom: 0; border-top: 1px solid var(--negro); font-weight: 800; color: var(--negro); padding-top: 4px; }
+.ej tr.al td { color: var(--ciruela); }
+.ej .pie-ej { margin: 6px 0 0; font-size: 7.8pt; color: var(--gris); }
+
+/* Tabla de tarifas */
+.tarifa { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+.tarifa th { text-align: left; font-family: Mono; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); font-weight: 500; padding: 5px 6px; border-bottom: 1px solid var(--negro); }
+.tarifa td { padding: 5px 6px; border-bottom: 1px solid var(--linea); font-variant-numeric: tabular-nums; }
+.tarifa td.d, .tarifa th.d { text-align: right; }
+.tarifa tr.gratis td { color: var(--gris); }
+
+/* Lista de cambios con número */
+.cambios { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.cambios li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; margin: 0; font-size: 8.8pt; color: var(--gris); padding: 8px 10px; border: 1px solid var(--linea); border-radius: 10px; background: var(--papel); }
+.cambios li b { color: var(--negro); display: block; font-size: 9.4pt; margin-bottom: 1px; }
+.cambios .n { font-family: Mono; color: var(--vino); font-size: 8pt; padding-top: 2px; }
+
+/* Pasos numerados */
+.pasos { list-style: none; counter-reset: p; padding: 0; margin: 0 0 8px; }
+.pasos li { counter-increment: p; position: relative; padding: 0 0 7px 26px; font-size: 8.8pt; color: var(--gris); }
+.pasos li b { color: var(--negro); }
+.pasos li::before { content: counter(p); position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 999px; background: var(--vino); color: var(--hueso); font-size: 7.4pt; font-weight: 800; display: grid; place-items: center; }
+
+/* Texto antes / ahora */
+.copy { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+.copy th { text-align: left; font-family: Mono; font-size: 6.6pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); font-weight: 500; padding: 4px 6px; border-bottom: 1px solid var(--negro); }
+.copy td { padding: 5px 6px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.copy td:first-child { font-weight: 700; width: 1.15in; }
+.copy td.antes { color: var(--gris-claro); text-decoration: line-through; text-decoration-color: rgb(154 32 48 / 0.45); width: 2.1in; }
+.copy td.ahora { color: var(--negro); }
+
+.para { display: inline-block; font-family: Mono; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 2px 7px; margin-right: 4px; vertical-align: 2px; }
+.para.rafa { background: var(--vino); color: var(--hueso); }
+.para.aliado { background: var(--ciruela); color: var(--hueso); }
+.para.todos { background: var(--hueso); color: var(--negro); border: 1px solid var(--linea); }
+/* plan.css define .tag como píldora; en las tarjetas de esta guía es una etiqueta de texto. */
+.card .tag { display: block; background: none; color: var(--vino); padding: 0; margin: 0 0 4px; border-radius: 0; font-size: 6.8pt; vertical-align: baseline; }
+.pasos.dos-col { columns: 2; column-gap: 22px; }
+.pasos.dos-col li { break-inside: avoid; }
