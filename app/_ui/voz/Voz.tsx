@@ -65,18 +65,8 @@ export function EscucharRafa({ pista, origen = "tarjeta" }: { pista: Pista; orig
         <IconoEstado estado={estado} size={12} />
       </span>
       <span className={styles.pillTexto} aria-hidden="true">
-        {sonando ? (
-          <>
-            <Ecualizador />
-            <span className={styles.pillLargo}>Escuchando</span>
-            <span className={styles.pillCorto}>Rafa</span>
-          </>
-        ) : (
-          <>
-            <span className={styles.pillLargo}>Escucha a Rafa</span>
-            <span className={styles.pillCorto}>Rafa</span>
-          </>
-        )}
+        {sonando && <Ecualizador />}
+        <span className={styles.pillNombre}>Rafa</span>
       </span>
       <span className={styles.pillTiempo} aria-hidden="true">
         {activa && estado !== "fin" ? tiempo(Math.max(0, pista.segundos - t)) : tiempo(pista.segundos)}

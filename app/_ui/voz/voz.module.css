@@ -23,13 +23,16 @@
   50% { transform: scaleY(1); }
 }
 
-/* ---------- Botón sobre la foto ---------- */
+/* ---------- Botón sobre la foto ----------
+   Compacto ("▶ Rafa 0:45") y arriba a la izquierda: la tapa de la botella queda al centro y la etiqueta abajo, así
+   que el botón no tapa nada importante. La invitación completa ("Rafa te cuenta por qué lo eligió") está en la ficha. */
 
 .pill {
   position: absolute;
   z-index: 2; /* encima del enlace que cubre la tarjeta */
+  /* Arriba a la izquierda: ahí la foto solo tiene fondo y el cuello de la botella; abajo tapaba la etiqueta. */
   left: var(--s-3);
-  bottom: var(--s-3);
+  top: var(--s-3);
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -80,14 +83,18 @@
 }
 .pillTexto { display: inline-flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .pillTexto .eq { color: var(--vv-vino); }
-.pillCorto { display: none; }
 .pillTiempo { font-family: var(--font-label); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
 
-/* Tarjetas angostas (dos columnas en el celular): "Rafa · 0:45". */
+/* El botón nunca pasa del ~40 % del ancho de la foto, para no tocar la tapa de la botella (al centro):
+   foto ancha (ficha) "▶ Rafa 0:45"; tarjeta normal "▶ Rafa"; tarjeta angosta (dos columnas en el celular) solo "▶". */
+@container (max-width: 399px) {
+  .pillTiempo { display: none; }
+}
 @container (max-width: 240px) {
-  .pill { left: var(--s-2); bottom: var(--s-2); gap: 6px; padding-right: 10px; }
-  .pillLargo { display: none; }
-  .pillCorto { display: inline; }
+  .pill { left: var(--s-2); top: var(--s-2); min-height: 0; padding: 4px; }
+  .pill::before { inset: -6px; }
+  .pillIcono { width: 32px; height: 32px; }
+  .pillTexto { display: none; }
 }
 
 /* ---------- Tarjeta de la ficha ---------- */
