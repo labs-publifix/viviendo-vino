@@ -1,36 +1,112 @@
-/* Plan venta por botella · complementa ../cierre/cierre.css (mismos tokens de marca) */
-.dec { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-top: 6px; }
-.dec th { padding: 5px 6px; }
-.dec td { padding: 6px 6px; }
-.dec td.n { font-family: Mono; color: var(--vino); width: 26px; }
-.dec td.q { font-weight: 700; width: 2.05in; }
-.dec td.rec { color: var(--gris); }
-.dec td.rec b { color: var(--negro); }
-.dec td.box { width: 1.15in; white-space: nowrap; font-size: 8pt; color: var(--gris); }
-.cb { display: inline-block; width: 9px; height: 9px; border: 1.3px solid var(--negro); border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-.tag { display: inline-block; font-family: Mono; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 1px 7px; margin-left: 4px; vertical-align: 1px; }
-.tag.alta { background: var(--vino); color: var(--hueso); }
-.tag.media { background: var(--hueso); color: var(--vino); }
-
-.card { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 13px 8px; margin-bottom: 7px; background: #fff; break-inside: avoid; }
-.card .top { display: flex; align-items: baseline; gap: 10px; }
-.card .num { font-family: Mono; font-size: 8pt; color: var(--vino); }
-.card h4 { font-size: 10.6pt; margin: 0; }
-.card .por { font-size: 8.4pt; color: var(--gris); margin: 2px 0 5px; }
-.card .ops { display: grid; gap: 4px; margin: 0 0 6px; }
-.card .op { display: grid; grid-template-columns: 14px 1fr; gap: 6px; font-size: 8.6pt; align-items: start; }
-.card .op .cb { margin-top: 3px; }
-.card .op.reco { background: var(--papel); border-radius: 6px; padding: 2px 4px; margin: 0 -4px; }
-.card .op.reco b::after { content: "Recomendado"; font-family: Mono; font-size: 6pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hueso); background: var(--vino); border-radius: 999px; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
-.card .firma { display: flex; gap: 14px; font-family: Mono; font-size: 6.8pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris-claro); border-top: 1px dashed var(--linea); padding-top: 5px; }
-.card .firma span { flex: 1; border-bottom: 1px solid var(--linea); padding-bottom: 7px; }
-
+/* Plan de ejecución · venta por botella · complementa ../cierre/cierre.css (mismos tokens de marca) */
 .nota { border-left: 3px solid var(--vino); background: var(--papel); border-radius: 0 10px 10px 0; padding: 8px 12px; margin: 6px 0 10px; font-size: 8.8pt; }
 .nota p:last-child { margin: 0; }
-.alerta { border-left-color: var(--carmin); }
 .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.lista-check { list-style: none; padding: 0; margin: 4px 0 8px; }
-.lista-check li { display: grid; grid-template-columns: 15px 1fr; gap: 6px; font-size: 8.8pt; margin-bottom: 4px; }
-.lista-check li .cb { margin-top: 3px; }
+.tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .mini td, .mini th { font-size: 8pt; padding: 4px 6px; }
-.res { background: var(--hueso); }
+.res td { background: var(--hueso); font-weight: 700; }
+.num { font-family: Mono; color: var(--vino); }
+.der { text-align: right; white-space: nowrap; }
+.ok { color: var(--verde); font-weight: 700; }
+
+/* Antes / después */
+.ad { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 12px; }
+.ad > div { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 13px; font-size: 8.8pt; }
+.ad > div.despues { background: var(--negro); color: rgb(243 236 228 / 0.85); border-color: var(--negro); }
+.ad .t { font-family: Mono; font-size: 7pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gris-claro); margin-bottom: 4px; }
+.ad .despues .t { color: var(--orquidea); }
+.ad ul { margin: 0; }
+.ad .despues li::marker { color: var(--carmin); }
+
+/* Decisiones cerradas */
+.dec { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+.dec td { padding: 4.5px 6px; }
+.dec td.n { font-family: Mono; color: var(--vino); width: 24px; }
+.dec td.q { font-weight: 700; width: 2.1in; }
+.dec td.r { color: var(--gris); }
+.dec td.r b { color: var(--negro); }
+.dec tr.nueva td { background: var(--papel); }
+.tag { display: inline-block; font-family: Mono; font-size: 6.2pt; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 999px; padding: 1px 6px; margin-left: 4px; vertical-align: 1px; background: var(--vino); color: var(--hueso); }
+
+/* Quién ve qué */
+.rol { border: 1px solid var(--linea); border-radius: 12px; padding: 10px 12px; font-size: 8.6pt; background: #fff; }
+.rol h4 { font-size: 9.8pt; margin-bottom: 4px; }
+.rol .t { font-family: Mono; font-size: 6.8pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vino); }
+.rol ul { margin: 4px 0 0; }
+
+/* Láminas: marco de pantalla */
+.lamina { display: grid; grid-template-columns: 1fr 2.35in; gap: 18px; align-items: start; }
+.lamina .notas { font-size: 8.5pt; color: var(--gris); }
+.lamina .notas h4 { color: var(--negro); margin-top: 10px; }
+.lamina .notas h4:first-child { margin-top: 0; }
+.marco { border-radius: 12px; overflow: hidden; border: 1px solid #d7d0c9; box-shadow: 0 1px 2px rgb(10 2 6 / 0.05), 0 10px 26px rgb(10 2 6 / 0.09); }
+.barra { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #ece6df; border-bottom: 1px solid #d7d0c9; font-family: Mono; font-size: 6.4pt; color: var(--gris); }
+.barra i { width: 7px; height: 7px; border-radius: 999px; background: #cfc6bd; display: inline-block; }
+
+/* Correo de ejemplo (imita lib/email/brand-layout.ts) */
+.mail { background: #e5ded7; padding: 10px; }
+.mail .hdr { font-size: 7.4pt; color: var(--gris); background: #fff; border-radius: 8px; padding: 7px 10px; margin-bottom: 10px; line-height: 1.45; }
+.mail .hdr b { color: var(--negro); }
+.mail .cont { background: var(--hueso); border: 1px solid #d7d0c9; border-top: 4px solid var(--vino); padding: 13px 18px 11px; }
+.mail .logo { height: 24px; display: block; }
+.mail .raya { width: 24px; height: 2px; background: var(--vino); margin: 9px 0 8px; }
+.mail .eye { font-size: 6.8pt; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 4px; }
+.mail h1 { font-size: 15pt; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 8px; font-weight: 800; }
+.mail p { font-size: 8pt; line-height: 1.45; margin: 0 0 6px; }
+.mail .aviso { background: #fff; border: 1px solid #e1d8ce; border-radius: 8px; padding: 6px 9px; font-size: 8pt; margin: 4px 0 9px; }
+.mail .aviso b { color: var(--vino); }
+.mail .envio { background: #fff; border: 1px solid #e1d8ce; border-radius: 8px; padding: 7px 10px 5px; margin-bottom: 6px; }
+.mail .envio .cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--linea); padding-bottom: 4px; margin-bottom: 3px; }
+.mail .envio .cab span:first-child { font-family: Mono; font-size: 6.4pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--vino); }
+.mail .envio .cab b { font-size: 8.6pt; }
+.mail .envio .cab span:last-child { font-family: Mono; font-size: 6.6pt; color: var(--gris); }
+.mail .fila { display: flex; justify-content: space-between; font-size: 7.9pt; padding: 2px 0; }
+.mail .fila span:first-child { color: var(--negro); }
+.mail .fila.env { border-top: 1px dashed var(--linea); margin-top: 3px; padding-top: 4px; color: var(--gris); }
+.mail .gratis { color: var(--verde); font-weight: 700; }
+.mail .tot { border-top: 1.5px solid var(--negro); margin-top: 8px; padding-top: 5px; }
+.mail .tot .fila { font-size: 8.2pt; }
+.mail .tot .fila.big { font-size: 10pt; font-weight: 800; }
+.mail .sig { font-size: 7.9pt; margin-top: 8px; }
+.mail .sig ol { padding-left: 14px; margin: 2px 0 6px; }
+.mail .btn { display: inline-block; background: var(--vino); color: var(--hueso); border-radius: 999px; padding: 6px 16px; font-size: 8pt; font-weight: 700; margin: 2px 0 6px; }
+.mail .pie-mail { font-size: 6.8pt; color: var(--gris); text-align: center; margin-top: 9px; line-height: 1.45; }
+
+/* Carrito de ejemplo */
+.cart { background: var(--hueso); padding: 14px 16px; }
+.cart h3 { margin: 0 0 2px; font-size: 13pt; font-weight: 900; }
+.cart .sub { font-size: 7.8pt; color: var(--gris); margin: 0 0 8px; }
+.cart .aviso { background: #fff; border: 1px solid #e1d8ce; border-radius: 8px; padding: 6px 9px; font-size: 7.9pt; margin-bottom: 8px; }
+.cart .grupo { background: #fff; border: 1px solid #e1d8ce; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+.cart .gcab { display: flex; justify-content: space-between; align-items: baseline; }
+.cart .gcab b { font-size: 9pt; }
+.cart .gcab span { font-family: Mono; font-size: 6.4pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris); }
+.cart .lin { display: grid; grid-template-columns: 22px 1fr auto auto; gap: 7px; align-items: center; font-size: 7.8pt; padding: 4px 0; border-bottom: 1px solid var(--linea); }
+.cart .bot { width: 14px; height: 22px; border-radius: 4px 4px 2px 2px; background: var(--vino); justify-self: center; }
+.cart .bot.b { background: #d9c27a; }
+.cart .bot.r { background: #e29aa5; }
+.cart .bot.e { background: #c8b98a; }
+.cart .qty { font-family: Mono; font-size: 7pt; border: 1px solid var(--linea); border-radius: 999px; padding: 1px 7px; }
+.cart .progreso { margin-top: 6px; font-size: 7.4pt; color: var(--gris); }
+.cart .track { height: 4px; border-radius: 2px; background: rgb(10 2 6 / 0.08); margin: 3px 0 2px; overflow: hidden; }
+.cart .track i { display: block; height: 100%; background: var(--vino); border-radius: 2px; }
+.cart .track i.full { background: var(--verde); }
+.cart .envl { display: flex; justify-content: space-between; font-size: 7.8pt; margin-top: 4px; }
+.cart .resumen { background: #fff; border: 1px solid #e1d8ce; border-radius: 10px; padding: 8px 10px; }
+.cart .resumen .fila { display: flex; justify-content: space-between; font-size: 7.9pt; padding: 2px 0; }
+.cart .resumen .det { font-size: 7.1pt; color: var(--gris); padding-left: 10px; }
+.cart .resumen .big { font-size: 9.6pt; font-weight: 800; border-top: 1.5px solid var(--negro); margin-top: 4px; padding-top: 4px; }
+.cart .cta { display: block; text-align: center; background: var(--vino); color: var(--hueso); border-radius: 999px; padding: 6px; font-size: 8.2pt; font-weight: 700; margin-top: 8px; }
+
+/* Pasos de ejecución */
+.fase { border: 1px solid var(--linea); border-radius: 12px; padding: 8px 12px 6px; margin-bottom: 7px; break-inside: avoid; }
+.fase .cab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.fase .cab h4 { font-size: 10.2pt; margin: 0; }
+.fase .cab h4 span { font-family: Mono; color: var(--vino); font-size: 8pt; margin-right: 6px; }
+.fase .cab em { font-style: normal; font-family: Mono; font-size: 7pt; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gris-claro); white-space: nowrap; }
+.fase ol { margin: 4px 0 2px; padding-left: 18px; font-size: 8.3pt; columns: 2; column-gap: 20px; }
+.fase ol li { break-inside: avoid; }
+.fase.equipo { background: var(--papel); }
+.lista-check { list-style: none; padding: 0; margin: 4px 0 8px; }
+.lista-check li { display: grid; grid-template-columns: 15px 1fr; gap: 6px; font-size: 8.7pt; margin-bottom: 4px; }
+.cb { display: inline-block; width: 9px; height: 9px; border: 1.3px solid var(--negro); border-radius: 2px; margin-top: 3px; }
