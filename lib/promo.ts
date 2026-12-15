@@ -7,7 +7,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 // el cliente ya ve en el checkout (texto público, tipo de descuento, vigencia y condiciones). En caché unos
 // minutos; al guardar un código en el panel se vence la etiqueta "codigos".
 
-const COLUMNAS = "id, codigo, texto_publico, tipo, valor, tope_centavos, inicia_at, termina_at, usos_max, usos_por_cliente, min_kits, solo_primera_compra";
+// "*": las columnas de la venta por botella (min_botellas) existen solo después de su SQL.
+const COLUMNAS = "*";
 
 export async function promoPorCodigo(raw: string): Promise<Promo | null> {
   "use cache";

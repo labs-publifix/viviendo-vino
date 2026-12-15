@@ -38,7 +38,7 @@ export type CodigoDatosForm = {
 
 type Kit = { nombre: string; subtotal: number; aliado: number };
 
-const TIPO_LABEL: Record<TipoCodigo, string> = { porcentaje: "Porcentaje (%)", monto: "Monto fijo ($)" };
+const TIPO_LABEL: Record<TipoCodigo, string> = { porcentaje: "Porcentaje (%)", monto: "Monto fijo ($)", envio_gratis: "Envío gratis" };
 
 function valorNumerico(tipo: TipoCodigo, valor: string, tope: string) {
   const n = Number(valor.replace(/[$%\s,]/g, ""));

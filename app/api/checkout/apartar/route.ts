@@ -1,6 +1,6 @@
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
-import { cartSchema, validateCart } from "@/lib/cart/validate";
+import { cartSchema, lineasSchema, validarCarritoBotellas, validateCart } from "@/lib/cart/validate";
 import { checkoutSchema, fieldErrors } from "@/lib/checkout/schema";
 import { ipDe, leerJson, NO_STORE } from "@/lib/checkout/request";
 import { apartar, botellasApartadas, previoValido } from "@/lib/inventario/apartado";
@@ -11,7 +11,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 // pedido "Pago pendiente"). Con `previo` (id y llave del apartado anterior) lo conserva, lo renueva o lo suelta.
 // Solo existe con la tienda abierta o en el preview (proxy.ts). No registra datos personales en los logs.
 
-const bodySchema = z.object({ customer: z.unknown(), kits: cartSchema.shape.kits, previo: z.unknown().optional(), codigo: z.string().max(40).nullish(), carrito: z.string().uuid().nullish() });
+// Venta por botella: `lineas` (botellas sueltas) en lugar de `kits`.
+const bodySchema = z.object({ customer: z.unknown(), kits: cartSchema.shape.kits.default([]), lineas: lineasSchema.optional(), previo: z.unknown().optional(), codigo: z.string().max(40).nullish(), carrito: z.string().uuid().nullish() });
 
 export async function POST(request: Request) {
   if (isRateLimited(`apartar:${ipDe(request)}`)) {
@@ -23,11 +24,14 @@ export async function POST(request: Request) {
 
   const customer = checkoutSchema.safeParse(parsed.data.customer);
   try {
-    const cart = await validateCart({ kits: parsed.data.kits }, await botellasApartadas(parsed.data.previo));
+    const lineas = parsed.data.lineas?.length ? parsed.data.lineas : null;
+    const propias = await botellasApartadas(parsed.data.previo);
+    const cart = lineas ? await validarCarritoBotellas(lineas, propias) : await validateCart({ kits: parsed.data.kits }, propias);
     if (!customer.success) return Response.json({ ok: false, fieldErrors: fieldErrors(customer.error), cart }, { headers: NO_STORE });
-    if (!cart.ok || cart.kits.length === 0) return Response.json({ ok: false, cart, cartError: "Tu carrito necesita un cambio antes de pagar." }, { headers: NO_STORE });
+    const vacio = "kits" in cart ? cart.kits.length === 0 : cart.botellas === 0;
+    if (!cart.ok || vacio) return Response.json({ ok: false, cart, cartError: "Tu carrito necesita un cambio antes de pagar." }, { headers: NO_STORE });
 
-    const r = await apartar({ customer: customer.data, kits: parsed.data.kits, previo: previoValido(parsed.data.previo) ? parsed.data.previo : null, codigo: parsed.data.codigo || null });
+    const r = await apartar({ customer: customer.data, kits: parsed.data.kits, lineas, previo: previoValido(parsed.data.previo) ? parsed.data.previo : null, codigo: parsed.data.codigo || null });
     if (!r.ok) return Response.json({ ok: false, cart, cartError: r.error, faltantes: r.faltantes ?? [], codigoError: r.codigo ?? null }, { headers: NO_STORE });
     // Métricas de carrito: el pedido recuerda de qué carrito salió (si falla, la compra sigue igual).
     if (parsed.data.carrito) {

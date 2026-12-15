@@ -2,9 +2,12 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { checkoutSchema, type CheckoutInput } from "@/lib/checkout/schema";
 import { type CartInput } from "@/lib/cart/validate";
-import { aplicarDescuento, normalizarCodigo, textoMotivo, type MotivoCodigo } from "@/lib/descuentos/rules";
+import { descuentoCompra, normalizarCodigo, textoMotivo, type MotivoCodigo, type TipoCodigo } from "@/lib/descuentos/rules";
 import { leerFaltantes, type Faltante } from "@/lib/inventario/rules";
 import { validateKit, type KitWine } from "@/lib/kit/rules";
+import { validarLineas, type Linea } from "@/lib/cart/lineas";
+import { envioSeleccion } from "@/lib/envio/rules";
+import { getDatosEnvio } from "@/lib/envio/repo";
 import type { TipoCorreo } from "@/lib/email/tipos";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { SELECCION_SIN_ALIAS } from "@/lib/catalog/selection";
@@ -34,6 +37,8 @@ function check<T>(r: { data: T[] | null; error: { code?: string } | null }, what
 export type CrearPedido = {
   customer: CheckoutInput;
   kits: CartInput["kits"];
+  /** Venta por botella: el carrito como botellas sueltas. Si viene, se usa en lugar de `kits` y se cobra envío. */
+  lineas?: Linea[] | null;
   estado: Extract<EstadoPedido, "pendiente_pago" | "pagado">;
   prueba: boolean;
   origen?: string | null;
@@ -76,12 +81,13 @@ export function datosCliente(c: CheckoutInput) {
 export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
   const cliente = checkoutSchema.safeParse(input.customer);
   if (!cliente.success) return { ok: false, error: "Los datos del cliente no son válidos." };
-  if (input.kits.length === 0) return { ok: false, error: "El pedido no tiene kits." };
+  const porBotella = !!input.lineas?.length;
+  if (!porBotella && input.kits.length === 0) return { ok: false, error: "El pedido no tiene kits." };
   const c = cliente.data;
   const db = supabaseAdmin();
 
   // Precios del momento, directo de la base.
-  const slugs = [...new Set(input.kits.flatMap((k) => k.items.map((i) => i.slug)))];
+  const slugs = [...new Set(porBotella ? input.lineas!.map((l) => l.slug) : input.kits.flatMap((k) => k.items.map((i) => i.slug)))];
   const productos = check(
     await db.from("productos").select("id, slug, nombre_oficial, precio_centavos, precio_aliado_centavos, disponible, activo, aliado_id").in("slug", slugs),
     "los vinos",
@@ -92,24 +98,33 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
     productos.map((p) => [p.slug, { slug: p.slug, name: p.nombre_oficial, selection: p.aliado_id, priceCents: p.precio_centavos, available: p.activo }]),
   );
 
-  // Cada kit es de un solo aliado (la regla del kit). La compra se parte en un pedido por aliado: cada uno prepara y
-  // envía lo suyo. El cobro es uno solo por toda la compra.
-  const validos: Extract<ReturnType<typeof validateKit>, { ok: true }>[] = [];
-  for (const k of input.kits) {
-    const v = validateKit(k.items, wines);
+  // La compra se parte en un pedido por aliado: cada uno prepara y envía lo suyo. El cobro es uno solo.
+  // Kits: cada kit es de un solo aliado (la regla del kit). Botellas: se agrupan por aliado y cada grupo es un
+  // paquete (un renglón de pedido_kits) con su envío.
+  type Grupo = { selection: string; lines: { slug: string; name: string; quantity: number; priceCents: number }[]; totalCents: number };
+  const grupos: Grupo[] = [];
+  const envios = porBotella ? await getDatosEnvio([...new Set(productos.map((p) => p.aliado_id as string))]) : null;
+  if (porBotella) {
+    const v = validarLineas(input.lineas!, wines, envios!.config.maxBotellas);
     if (!v.ok) return { ok: false, error: v.message };
-    validos.push(v);
+    for (const g of v.grupos) grupos.push({ selection: g.selection, lines: g.lines, totalCents: g.subtotalCents });
+  } else {
+    for (const k of input.kits) {
+      const v = validateKit(k.items, wines);
+      if (!v.ok) return { ok: false, error: v.message };
+      grupos.push(v);
+    }
   }
-  const aliadoIds = [...new Set(validos.map((v) => v.selection))];
+  const aliadoIds = [...new Set(grupos.map((v) => v.selection))];
   const aliadosRes = await db.from("aliados").select("id, activo, nombre_publico").in("id", aliadoIds);
   const aliadosRows = aliadosRes.error?.code === "42703" ? check(await db.from("aliados").select("id, activo").in("id", aliadoIds), "los aliados") : check(aliadosRes, "los aliados");
   const aliadoDe = new Map(aliadosRows.map((a) => [a.id as string, a as { id: string; activo: boolean; nombre_publico?: string | null }]));
   if (aliadoIds.some((id) => !aliadoDe.get(id)?.activo)) return { ok: false, error: "Ese aliado está en pausa." };
 
   const partes = aliadoIds.map((aliadoId) => {
-    // Cada kit guarda el alias de su selección (lo que vio el cliente), nunca el nombre real del aliado.
+    // Cada paquete guarda el alias de su selección (lo que vio el cliente), nunca el nombre real del aliado.
     const seleccion = (aliadoDe.get(aliadoId)?.nombre_publico ?? "").trim() || SELECCION_SIN_ALIAS;
-    const kits = validos
+    const kits = grupos
       .filter((v) => v.selection === aliadoId)
       .map((v) => ({
         grupo: seleccion,
@@ -129,44 +144,65 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
   // Modelo broker: sin precio acordado no se puede saber cuánto le toca al aliado, así que no se vende.
   const lineas = partes.flatMap((p) => p.kits.flatMap((k) => k.items));
   if (lineas.some((l) => l.precio_aliado_centavos === null)) return { ok: false, error: "Un vino del pedido no tiene precio acordado con el aliado." };
-  const sumas = partes.map((p) => {
+  const sumas: { subtotal: number; aliado: number; botellas: number; envioCliente: number; envioAliado: number; apoyo: number; gratis: boolean }[] = [];
+  for (const p of partes) {
     const ls = p.kits.flatMap((k) => k.items);
-    return { subtotal: ls.reduce((s, l) => s + l.precio_centavos * l.cantidad, 0), aliado: ls.reduce((s, l) => s + l.precio_aliado_centavos! * l.cantidad, 0) };
-  });
-  const subtotalCompra = sumas.reduce((s, x) => s + x.subtotal, 0);
-  const aliadoCompra = sumas.reduce((s, x) => s + x.aliado, 0);
+    const subtotal = ls.reduce((s, l) => s + l.precio_centavos * l.cantidad, 0);
+    const botellas = ls.reduce((s, l) => s + l.cantidad, 0);
+    let envio = { gratis: false, clienteCentavos: 0, aliadoCentavos: 0, apoyoCentavos: 0 };
+    if (porBotella) {
+      const e = envioSeleccion({ subtotalCentavos: subtotal, botellas }, envios!.config, envios!.tablaDe(p.aliadoId));
+      if (!e.ok) return { ok: false, error: "No pudimos calcular el envío de tu compra. Escríbenos a hola@viviendovino.com." };
+      envio = e;
+    }
+    sumas.push({
+      subtotal,
+      aliado: ls.reduce((s, l) => s + l.precio_aliado_centavos! * l.cantidad, 0),
+      botellas,
+      envioCliente: envio.clienteCentavos,
+      envioAliado: envio.aliadoCentavos,
+      apoyo: envio.apoyoCentavos,
+      gratis: envio.gratis,
+    });
+  }
 
   // Código de descuento: uno por compra. Sale del margen de Viviendo Vino y nunca baja de "acordado + comisión de MP".
   let codigo: { id: string; codigo: string } | null = null;
   let descuento = 0;
+  let porParte: number[] | undefined;
   if (input.codigo) {
     const texto = normalizarCodigo(input.codigo);
-    const { data: cd, error: ce } = await db.from("codigos_descuento").select("id, codigo, tipo, valor, tope_centavos, min_kits").eq("codigo", texto).maybeSingle();
-    fallo(ce, "el código de descuento");
+    const cols = "id, codigo, tipo, valor, tope_centavos, min_kits, min_botellas, min_subtotal_centavos";
+    let res = await db.from("codigos_descuento").select(cols).eq("codigo", texto).maybeSingle();
+    // Base sin el SQL de venta por botella: sin mínimos en botellas ni en pesos.
+    if (res.error?.code === "42703") res = (await db.from("codigos_descuento").select("id, codigo, tipo, valor, tope_centavos, min_kits").eq("codigo", texto).maybeSingle()) as typeof res;
+    fallo(res.error, "el código de descuento");
+    const cd = res.data as { id: string; codigo: string; tipo: TipoCodigo; valor: number; tope_centavos: number | null; min_kits: number | null; min_botellas?: number | null; min_subtotal_centavos?: number | null } | null;
     if (!cd) return { ok: false, error: textoMotivo("no_existe"), codigo: "no_existe" };
-    if (cd.min_kits && input.kits.length < cd.min_kits) return { ok: false, error: textoMotivo("min_kits", { minKits: cd.min_kits }), codigo: "min_kits" };
-    descuento = aplicarDescuento({ tipo: cd.tipo, valor: cd.valor, topeCentavos: cd.tope_centavos }, subtotalCompra, aliadoCompra).descuento;
-    if (descuento <= 0) return { ok: false, error: textoMotivo("sin_margen"), codigo: "sin_margen" };
+    const regla = { tipo: cd.tipo, valor: cd.valor, topeCentavos: cd.tope_centavos, minKits: cd.min_kits, minBotellas: cd.min_botellas ?? null, minSubtotalCentavos: cd.min_subtotal_centavos ?? null };
+    const d = descuentoCompra(regla, sumas, porBotella ? null : input.kits.length);
+    if (!d.ok) return { ok: false, error: textoMotivo(d.motivo, regla), codigo: d.motivo };
+    descuento = d.descuento;
+    porParte = d.porParte;
     codigo = { id: cd.id, codigo: cd.codigo };
   }
-  const reparto = repartirCompra(sumas, descuento);
+  const reparto = repartirCompra(sumas, descuento, porParte);
   const compraId = randomUUID();
-  const envio = 0; // Envío incluido en el precio (lo cubre el aliado dentro del precio acordado).
 
   const pedidos = partes.map((parte, n) => {
     const r = reparto[n];
     return {
       pedido: {
         compra_id: compraId,
-        compra_kits: input.kits.length,
+        compra_kits: porBotella ? 0 : input.kits.length,
         aliado_id: parte.aliadoId,
         estado: input.estado,
         prueba: input.prueba,
         ...datosCliente(c),
         origen: input.origen ?? null,
         subtotal_centavos: r.subtotal,
-        envio_centavos: envio,
-        total_centavos: r.total + envio,
+        envio_centavos: r.envio,
+        total_centavos: r.total,
         modelo: "broker",
         comision_bps: null,
         // En el modelo broker comision_centavos guarda el margen bruto de Viviendo Vino.
@@ -178,6 +214,10 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
         descuento_centavos: r.descuento,
         reserva_minutos: input.reserva?.minutos ?? null,
         reserva_token_hash: input.reserva?.tokenHash ?? null,
+        // Venta por botella: el envío de este pedido (crear_compra lo guarda). Los kits no llevan envío.
+        ...(porBotella
+          ? { venta: "botellas", envio_gratis: sumas[n].gratis, envio_aliado_centavos: r.envioAliado, apoyo_envio_centavos: sumas[n].apoyo }
+          : {}),
       },
       kits: parte.kits,
     };
@@ -201,7 +241,7 @@ export async function crearPedido(input: CrearPedido): Promise<CrearResultado> {
     console.error("admin/pedidos: no se pudo crear el pedido", error?.code);
     return { ok: false, error: "No se pudo crear el pedido. Intenta otra vez." };
   }
-  const total = reparto.reduce((s, r) => s + r.total, 0) + envio * pedidos.length;
+  const total = reparto.reduce((s, r) => s + r.total, 0);
   const expiras = rows.map((r) => r.reserva_expira_at).filter((x): x is string => !!x);
   return {
     ok: true,

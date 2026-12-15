@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { crearPedido, datosCliente, leerCambios, unirFolios, type CambioInventario } from "@/lib/admin/pedidos";
 import type { CartInput } from "@/lib/cart/validate";
+import type { Linea } from "@/lib/cart/lineas";
 import type { CheckoutInput } from "@/lib/checkout/schema";
 import { normalizarCodigo, textoMotivo, type MotivoCodigo } from "@/lib/descuentos/rules";
 import { supabaseAdmin } from "@/lib/supabase-admin";
@@ -90,12 +91,15 @@ export async function leerApartado(previo: Previo): Promise<Fila | null> {
   return c && c.pedidos.every((x) => x.reserva_token_hash === hash) ? c : null;
 }
 
-async function huellaPedido(c: Fila): Promise<string> {
+/** `plano`: venta por botella; todas las botellas de la compra cuentan como un solo carrito. */
+async function huellaPedido(c: Fila, plano = false): Promise<string> {
   const db = supabaseAdmin();
   const { data: kits } = await db.from("pedido_kits").select("id, posicion").in("pedido_id", c.pedidos.map((x) => x.id)).order("posicion");
   if (!kits?.length) return "";
   const { data: items } = await db.from("pedido_items").select("kit_id, slug, cantidad").in("kit_id", kits.map((k) => k.id));
-  return huellaCarrito(kits.map((k) => ({ items: (items ?? []).filter((i) => i.kit_id === k.id).map((i) => ({ slug: i.slug as string, quantity: Number(i.cantidad) })) })));
+  const de = (ids: string[]) => (items ?? []).filter((i) => ids.includes(i.kit_id as string)).map((i) => ({ slug: i.slug as string, quantity: Number(i.cantidad) }));
+  if (plano) return huellaCarrito([{ items: de(kits.map((k) => k.id)) }]);
+  return huellaCarrito(kits.map((k) => ({ items: de([k.id]) })));
 }
 
 const info = (p: Fila, extra: Partial<Apartado> = {}): Apartado => ({
@@ -111,12 +115,14 @@ const info = (p: Fila, extra: Partial<Apartado> = {}): Apartado => ({
   ...extra,
 });
 
-export async function apartar(input: { customer: CheckoutInput; kits: CartInput["kits"]; previo: Previo | null; codigo?: string | null }): Promise<ApartarResultado> {
+export async function apartar(input: { customer: CheckoutInput; kits: CartInput["kits"]; lineas?: Linea[] | null; previo: Previo | null; codigo?: string | null }): Promise<ApartarResultado> {
   const db = supabaseAdmin();
+  const plano = !!input.lineas?.length;
+  const huella = plano ? huellaCarrito([{ items: input.lineas! }]) : huellaCarrito(input.kits);
   const codigo = input.codigo ? normalizarCodigo(input.codigo) : null;
   const p = input.previo ? await leerApartado(input.previo) : null;
   if (p && p.estado === "pendiente_pago") {
-    if (p.pedidos.every((x) => x.estado === "pendiente_pago") && (await huellaPedido(p)) === huellaCarrito(input.kits) && (p.codigo ?? null) === codigo) {
+    if (p.pedidos.every((x) => x.estado === "pendiente_pago") && (await huellaPedido(p, plano)) === huella && (p.codigo ?? null) === codigo) {
       // Mismo carrito: los datos del cliente pueden haber cambiado (dirección, teléfono).
       await db.from("pedidos").update({ ...datosCliente(input.customer), updated_at: new Date().toISOString() }).eq("compra_id", p.id);
       if (p.reserva_expira_at && Date.parse(p.reserva_expira_at) > Date.now()) return { ok: true, apartado: info(p) };
@@ -151,7 +157,7 @@ export async function apartar(input: { customer: CheckoutInput; kits: CartInput[
     }
   }
   const token = nuevoToken();
-  const r = await crearPedido({ customer: input.customer, kits: input.kits, estado: "pendiente_pago", prueba: false, origen: "tienda", reserva: { minutos: APARTADO_MINUTOS, tokenHash: hashToken(token) }, codigo });
+  const r = await crearPedido({ customer: input.customer, kits: plano ? [] : input.kits, lineas: plano ? input.lineas : null, estado: "pendiente_pago", prueba: false, origen: "tienda", reserva: { minutos: APARTADO_MINUTOS, tokenHash: hashToken(token) }, codigo });
   if (!r.ok) return r;
   return {
     ok: true,

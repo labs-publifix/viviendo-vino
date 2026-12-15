@@ -5,7 +5,8 @@
 
 import { comisionMPEstimada } from "../admin/pedidos-rules.ts";
 
-export const TIPOS_CODIGO = ["porcentaje", "monto"] as const;
+/** envio_gratis: el código paga el envío de la compra (lo que el cliente pagaría de envío); no lleva valor. */
+export const TIPOS_CODIGO = ["porcentaje", "monto", "envio_gratis"] as const;
 export type TipoCodigo = (typeof TIPOS_CODIGO)[number];
 
 /** Código: letras y números, sin espacios, de 3 a 20; sin distinguir mayúsculas. */
@@ -30,11 +31,15 @@ export type Codigo = {
   /** Solo porcentaje: descuento máximo en centavos. */
   topeCentavos: number | null;
   minKits: number | null;
+  /** Venta por botella: compra mínima en botellas o en pesos (precio público, antes del descuento). */
+  minBotellas?: number | null;
+  minSubtotalCentavos?: number | null;
 };
 
 /** Descuento que el código daría sin el piso, redondeado al peso. */
-export function descuentoNominal(c: Pick<Codigo, "tipo" | "valor" | "topeCentavos">, subtotalCentavos: number): number {
+export function descuentoNominal(c: Pick<Codigo, "tipo" | "valor" | "topeCentavos">, subtotalCentavos: number, envioCentavos = 0): number {
   if (subtotalCentavos <= 0) return 0;
+  if (c.tipo === "envio_gratis") return Math.max(0, Math.min(envioCentavos, subtotalCentavos));
   let d = c.tipo === "porcentaje" ? Math.round((subtotalCentavos * c.valor) / 10000 / 100) * 100 : c.valor;
   if (c.tipo === "porcentaje" && c.topeCentavos) d = Math.min(d, c.topeCentavos);
   return Math.max(0, Math.min(d, subtotalCentavos));
@@ -53,10 +58,17 @@ export function totalMinimo(aliadoCentavos: number): number {
 /**
  * Descuento real de un pedido: el nominal, recortado al piso. Se redondea hacia abajo al peso para que el total
  * quede en pesos cerrados cuando se puede. `recortado`: el código pedía más de lo que el margen permite.
+ * `envio`: lo que paga el cliente de envío y lo que recibe el aliado por él (con el apoyo de los envíos gratis). El
+ * envío entra al piso: el cobro tiene que cubrir botellas + envío del aliado + comisión de Mercado Pago.
  */
-export function aplicarDescuento(c: Pick<Codigo, "tipo" | "valor" | "topeCentavos">, subtotalCentavos: number, aliadoCentavos: number): { descuento: number; recortado: boolean; nominal: number } {
-  const nominal = descuentoNominal(c, subtotalCentavos);
-  const maximo = Math.max(0, subtotalCentavos - totalMinimo(aliadoCentavos));
+export function aplicarDescuento(
+  c: Pick<Codigo, "tipo" | "valor" | "topeCentavos">,
+  subtotalCentavos: number,
+  aliadoCentavos: number,
+  envio: { cliente: number; aliado: number } = { cliente: 0, aliado: 0 },
+): { descuento: number; recortado: boolean; nominal: number } {
+  const nominal = descuentoNominal(c, subtotalCentavos, envio.cliente);
+  const maximo = Math.max(0, Math.min(subtotalCentavos, subtotalCentavos + envio.cliente - totalMinimo(aliadoCentavos + envio.aliado)));
   if (nominal <= maximo) return { descuento: nominal, recortado: false, nominal };
   const redondeado = Math.floor(maximo / 100) * 100;
   return { descuento: redondeado, recortado: true, nominal };
@@ -82,11 +94,17 @@ export function estadoCodigo(c: { activo: boolean; iniciaAt: string; terminaAt: 
 }
 
 /** Motivos de la base (_codigo_motivo) y del servidor. */
-export type MotivoCodigo = "no_existe" | "pausado" | "programado" | "vencido" | "agotado" | "usado" | "primera_compra" | "min_kits" | "sin_margen";
+export type MotivoCodigo = "no_existe" | "pausado" | "programado" | "vencido" | "agotado" | "usado" | "primera_compra" | "min_kits" | "min_botellas" | "min_subtotal" | "sin_envio" | "sin_margen";
 
 /** Lo que se le dice al cliente. Lo que no le ayuda a corregir nada se responde igual ("no es válido o ya venció"). */
-export function textoMotivo(m: MotivoCodigo | string, c?: { minKits: number | null }): string {
+export function textoMotivo(m: MotivoCodigo | string, c?: { minKits?: number | null; minBotellas?: number | null; minSubtotalCentavos?: number | null }): string {
   switch (m) {
+    case "min_botellas":
+      return `Este código aplica en compras desde ${c?.minBotellas ?? 2} botellas.`;
+    case "min_subtotal":
+      return `Este código aplica en compras desde $${((c?.minSubtotalCentavos ?? 0) / 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })}.`;
+    case "sin_envio":
+      return "Tu envío ya es gratis: este código no tiene nada que descontar.";
     case "min_kits":
       return `Este código aplica en compras desde ${c?.minKits ?? 2} kits.`;
     case "usado":
@@ -130,7 +148,9 @@ export type CodigoDatos = {
   termina_at: string | null;
   usos_max: number | null;
   usos_por_cliente: number | null;
-  min_kits: number | null;
+  /** Ya no se guarda: "desde N kits" se guarda como min_botellas = N × 6 (sirve para kits y para botellas). */
+  min_kits: null;
+  min_botellas: number | null;
   solo_primera_compra: boolean;
 };
 
@@ -216,7 +236,8 @@ export function validarCodigo(input: CodigoInput, ahora: number): { ok: true; da
       termina_at: termina,
       usos_max: usosMax ?? null,
       usos_por_cliente: porCliente ?? null,
-      min_kits: minKits && minKits > 1 ? minKits : null,
+      min_kits: null,
+      min_botellas: minKits && minKits > 1 ? minKits * 6 : null,
       solo_primera_compra: input.solo_primera_compra,
     },
   };
@@ -225,7 +246,39 @@ export function validarCodigo(input: CodigoInput, ahora: number): { ok: true; da
 /** "10 %", "12.5 % (hasta $300)", "$200". */
 export function textoValor(c: Pick<Codigo, "tipo" | "valor" | "topeCentavos">): string {
   const pesosTxt = (x: number) => `$${(x / 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })}`;
+  if (c.tipo === "envio_gratis") return "Envío gratis";
   if (c.tipo === "monto") return pesosTxt(c.valor);
   const pct = `${(c.valor / 100).toLocaleString("es-MX", { maximumFractionDigits: 2 })} %`;
   return c.topeCentavos ? `${pct} (hasta ${pesosTxt(c.topeCentavos)})` : pct;
+}
+
+// ---------- Descuento de una compra (venta por botella y kits) ----------
+
+export type ParteDescuento = { subtotal: number; aliado: number; botellas: number; envioCliente: number; envioAliado: number };
+export type CodigoCompra = Pick<Codigo, "tipo" | "valor" | "topeCentavos" | "minKits" | "minBotellas" | "minSubtotalCentavos">;
+
+/**
+ * Descuento de un código para una compra (todas sus partes). Revisa los mínimos (kits, botellas, pesos) y el piso de
+ * cada caso. Envío gratis: a cada pedido le toca su propio envío (`porParte`), hasta lo que permita su margen. Los
+ * demás tipos se calculan sobre toda la compra y luego se reparten (repartirCompra).
+ */
+export function descuentoCompra(
+  c: CodigoCompra,
+  partes: readonly ParteDescuento[],
+  kits: number | null,
+): { ok: true; descuento: number; porParte?: number[]; recortado: boolean } | { ok: false; motivo: MotivoCodigo } {
+  const suma = (f: (p: ParteDescuento) => number) => partes.reduce((s, p) => s + f(p), 0);
+  if (c.minKits && kits !== null && kits < c.minKits) return { ok: false, motivo: "min_kits" };
+  if (c.minBotellas && suma((p) => p.botellas) < c.minBotellas) return { ok: false, motivo: "min_botellas" };
+  if (c.minSubtotalCentavos && suma((p) => p.subtotal) < c.minSubtotalCentavos) return { ok: false, motivo: "min_subtotal" };
+  if (c.tipo === "envio_gratis") {
+    if (suma((p) => p.envioCliente) <= 0) return { ok: false, motivo: "sin_envio" };
+    const rs = partes.map((p) => aplicarDescuento(c, p.subtotal, p.aliado, { cliente: p.envioCliente, aliado: p.envioAliado }));
+    const descuento = rs.reduce((s, r) => s + r.descuento, 0);
+    if (descuento <= 0) return { ok: false, motivo: "sin_margen" };
+    return { ok: true, descuento, porParte: rs.map((r) => r.descuento), recortado: rs.some((r) => r.recortado) };
+  }
+  const r = aplicarDescuento(c, suma((p) => p.subtotal), suma((p) => p.aliado), { cliente: suma((p) => p.envioCliente), aliado: suma((p) => p.envioAliado) });
+  if (r.descuento <= 0) return { ok: false, motivo: "sin_margen" };
+  return { ok: true, descuento: r.descuento, recortado: r.recortado };
 }

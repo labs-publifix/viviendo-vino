@@ -277,22 +277,31 @@ export function lineaDeTiempo(eventos: EventoLinea[], correos: CorreoLinea[]): L
   return lineas.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
-export type ParteCompra = { subtotal: number; aliado: number };
-export type RepartoParte = { subtotal: number; descuento: number; total: number; aliado: number; mp: number; margen: number };
+/**
+ * Una parte (pedido) de la compra. envioCliente: lo que paga el cliente de envío por esta parte; envioAliado: lo que
+ * recibe el aliado por el envío (lo mismo que pagó el cliente, o el apoyo de Viviendo Vino si es gratis).
+ */
+export type ParteCompra = { subtotal: number; aliado: number; envioCliente?: number; envioAliado?: number };
+/** aliado: lo que recibe el aliado en total (botellas + envío). envio: lo que pagó el cliente de envío. */
+export type RepartoParte = { subtotal: number; descuento: number; total: number; aliado: number; mp: number; margen: number; envio: number; envioAliado: number };
 
 /**
  * Reparte una compra de varios aliados (un solo cobro) entre sus pedidos. El descuento (ya calculado sobre toda la
  * compra) y la comisión de Mercado Pago (una sola, sobre el total cobrado) se reparten según el margen bruto de cada
  * pedido: así ninguno queda por debajo de lo del aliado más su parte de la comisión, y las sumas cuadran al centavo.
- * Con un solo pedido es lo mismo que repartoBroker.
+ * Con un solo pedido es lo mismo que repartoBroker. `porParte`: descuento ya decidido por pedido (código de envío
+ * gratis: a cada pedido le toca su propio envío); si se da, se usa en lugar de repartir `descuento`.
+ * El envío no lleva margen: el cliente lo paga y el aliado lo recibe; el apoyo de un envío gratis sale del margen.
  */
-export function repartirCompra(partes: ParteCompra[], descuento = 0): RepartoParte[] {
+export function repartirCompra(partes: ParteCompra[], descuento = 0, porParte?: number[]): RepartoParte[] {
   const n = partes.length;
   if (n === 0) return [];
-  const subtotal = partes.reduce((s, p) => s + p.subtotal, 0);
-  const total = subtotal - descuento;
+  const envioC = partes.map((p) => p.envioCliente ?? 0);
+  const envioA = partes.map((p) => p.envioAliado ?? p.envioCliente ?? 0);
+  const desc = porParte ? porParte.reduce((s, x) => s + x, 0) : descuento;
+  const total = partes.reduce((s, p, i) => s + p.subtotal + envioC[i], 0) - desc;
   const mp = comisionMPEstimada(total);
-  const pesos = partes.map((p) => Math.max(0, p.subtotal - p.aliado));
+  const pesos = partes.map((p, i) => Math.max(0, p.subtotal - p.aliado - (envioA[i] - envioC[i])));
   const repartir = (monto: number, tope: (i: number) => number) => {
     const suma = pesos.reduce((s, x) => s + x, 0);
     const out = pesos.map((w, i) => Math.min(tope(i), suma > 0 ? Math.floor((monto * w) / suma) : Math.floor(monto / n)));
@@ -308,10 +317,11 @@ export function repartirCompra(partes: ParteCompra[], descuento = 0): RepartoPar
     }
     return out;
   };
-  const descuentos = repartir(descuento, (i) => partes[i].subtotal);
+  const descuentos = porParte ? porParte.map((d, i) => Math.max(0, Math.min(d, partes[i].subtotal))) : repartir(descuento, (i) => partes[i].subtotal);
   const comisiones = repartir(mp, () => Number.MAX_SAFE_INTEGER);
   return partes.map((p, i) => {
-    const t = p.subtotal - descuentos[i];
-    return { subtotal: p.subtotal, descuento: descuentos[i], total: t, aliado: p.aliado, mp: comisiones[i], margen: t - p.aliado };
+    const t = p.subtotal - descuentos[i] + envioC[i];
+    const aliado = p.aliado + envioA[i];
+    return { subtotal: p.subtotal, descuento: descuentos[i], total: t, aliado, mp: comisiones[i], margen: t - aliado, envio: envioC[i], envioAliado: envioA[i] };
   });
 }

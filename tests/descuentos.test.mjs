@@ -87,11 +87,13 @@ test("formulario del panel", () => {
   assert.equal(ok.data.inicia_at, new Date(ahora).toISOString());
   assert.equal(ok.data.termina_at, "2026-12-01T05:59:00.000Z");
   assert.equal(ok.data.min_kits, null);
+  assert.equal(ok.data.min_botellas, null);
   const monto = validarCodigo({ codigo: "BIENVENIDA", descripcion: "", texto_publico: "$200 en tu primera compra", tipo: "monto", valor: "200", tope: "999", inicia: "", termina: "", usos_max: "", usos_por_cliente: "", min_kits: "2", solo_primera_compra: true }, ahora);
   assert.equal(monto.ok, true);
   assert.equal(monto.data.valor, 20000);
   assert.equal(monto.data.tope_centavos, null);
-  assert.equal(monto.data.min_kits, 2);
+  assert.equal(monto.data.min_kits, null, "los kits se guardan como botellas");
+  assert.equal(monto.data.min_botellas, 12);
   assert.equal(monto.data.usos_por_cliente, null);
   const bad = validarCodigo({ codigo: "a", descripcion: "", texto_publico: "x", tipo: "porcentaje", valor: "95", tope: "abc", inicia: "2026-11-20T10:00", termina: "2026-11-19T10:00", usos_max: "0", usos_por_cliente: "-1", min_kits: "20", solo_primera_compra: false }, ahora);
   assert.deepEqual(Object.keys(bad.errors).sort(), ["codigo", "min_kits", "termina", "texto_publico", "tope", "usos_max", "usos_por_cliente", "valor"]);

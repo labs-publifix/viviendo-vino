@@ -12,6 +12,7 @@ export type CodigoFila = {
   usos_max: number | null;
   usos_por_cliente: number | null;
   min_kits: number | null;
+  min_botellas?: number | null;
   solo_primera_compra: boolean;
 };
 
@@ -68,13 +69,15 @@ export function armarPromo(c: CodigoFila, motivo: string | null): Promo {
   if (c.tipo === "porcentaje" && c.tope_centavos) condiciones.push(`Hasta ${pesos(c.tope_centavos)} de descuento.`);
   if (c.termina_at) condiciones.push(`Válido hasta el ${hasta(c.termina_at)} (hora del centro de México).`);
   if (c.min_kits && c.min_kits > 1) condiciones.push(`En compras de ${c.min_kits} kits o más.`);
+  else if (c.min_botellas && c.min_botellas % 6 === 0) condiciones.push(`En compras de ${c.min_botellas / 6} kits o más.`);
+  else if (c.min_botellas) condiciones.push(`En compras de ${c.min_botellas} botellas o más.`);
   if (c.usos_por_cliente === 1) condiciones.push("Un uso por persona.");
   if (c.solo_primera_compra) condiciones.push("Solo en tu primera compra.");
   if (c.usos_max) condiciones.push("Cupo limitado.");
   condiciones.push("Se aplica al pagar; el envío ya va incluido en el precio.");
 
   const estado: EstadoPromo =
-    motivo === null || motivo === "min_kits" ? "vigente" : (["programado", "vencido", "agotado", "pausado", "no_existe"] as const).find((e) => e === motivo) ?? "vencido";
+    motivo === null || motivo === "min_kits" || motivo === "min_botellas" || motivo === "min_subtotal" ? "vigente" : (["programado", "vencido", "agotado", "pausado", "no_existe"] as const).find((e) => e === motivo) ?? "vencido";
   return {
     codigo: c.codigo,
     textoPublico: c.texto_publico,

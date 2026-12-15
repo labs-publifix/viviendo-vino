@@ -138,7 +138,7 @@ test("correos: el historial junta los avisos al equipo de un mismo momento", asy
 test("repartirCompra: un pedido es igual que repartoBroker", () => {
   const b = repartoBroker([{ precio: 45000, acordado: 30000, cantidad: 6 }], 5000);
   const [r] = repartirCompra([{ subtotal: 270000, aliado: 180000 }], 5000);
-  assert.deepEqual(r, { subtotal: b.subtotal, descuento: b.descuento, total: b.total, aliado: b.aliado, mp: b.mp, margen: b.margen });
+  assert.deepEqual(r, { subtotal: b.subtotal, descuento: b.descuento, total: b.total, aliado: b.aliado, mp: b.mp, margen: b.margen, envio: 0, envioAliado: 0 });
 });
 
 test("repartirCompra: dos aliados, un cobro; descuento y comisión cuadran al centavo y ninguno queda en negativo", () => {
