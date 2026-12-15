@@ -68,8 +68,8 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
         <Intro />
         <div className={styles.empty}>
           <Icon name="cart" size={32} />
-          <p className={styles.emptyTitle}>Tu carrito está vacío.</p>
-          <p className={styles.emptyText}>Compra desde 1 botella o empieza con uno de nuestros kits de 6.</p>
+          <p className={styles.emptyTitle}>Tu mesa todavía está vacía.</p>
+          <p className={styles.emptyText}>Empieza por la selección de Rafa: desde 1 botella, o con uno de sus kits de 6.</p>
           <div className={styles.emptyActions}>
             <ButtonLink href="/vinos" size="lg">
               Ver vinos

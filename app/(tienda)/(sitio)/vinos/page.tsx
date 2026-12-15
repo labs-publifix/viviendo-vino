@@ -44,8 +44,9 @@ export default async function Vinos() {
           Vinos.
         </Heading>
         <p className={styles.lede}>
-          Todos los vinos de la tienda, por tipo. Compra desde 1 botella y mezcla las selecciones que quieras: cada
-          selección llega en su propio envío, gratis desde {formatMXN(envio.umbralCentavos)}.
+          Cada vino de esta tienda pasó por el criterio de Rafa: calidad, autenticidad, origen y personalidad. Compra
+          desde 1 botella y mezcla selecciones; cada una llega en su propio envío, gratis desde{" "}
+          {formatMXN(envio.umbralCentavos)}.
         </p>
         <WineScanLink>¿No sabes cuál elegir? Escanea un vino que te gustó y te sugerimos uno parecido</WineScanLink>
         <nav aria-label="Categorías" className={styles.jump}>

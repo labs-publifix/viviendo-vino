@@ -21,25 +21,25 @@ import styles from "./inicio.module.css";
 
 // Portada de la tienda. Con STORE_OPEN=true, proxy.ts la muestra en "/".
 export const metadata: Metadata = seo({
-  titulo: "Vino en línea, desde 1 botella · Viviendo Vino",
-  descripcion: "Vinos de distintas regiones desde 1 botella: blancos, rosados, tintos y espumosos. Envío a todo México, gratis desde $2,000 por selección.",
+  titulo: "La selección de vinos de Rafa Aguirre · Viviendo Vino",
+  descripcion: "Vinos de distintas regiones elegidos por Rafa Aguirre, con más de 20 años en el mundo del vino. Desde 1 botella, con envío a todo México.",
   ruta: "/",
-  tituloSocial: "Viviendo Vino · Vino en línea, desde 1 botella",
+  tituloSocial: "Viviendo Vino · La selección de Rafa Aguirre",
 });
 
 // Venta por botella (15 dic 2026). El umbral del envío gratis sale de la configuración vigente.
 const pasos = (umbral: string, max: number) => [
   {
-    title: "Elige tus vinos",
-    text: `Agrega las botellas que quieras, desde 1 y hasta ${max} por compra. Mezcla tintos, blancos, rosados y espumosos de las selecciones que quieras.`,
+    title: "Rafa elige",
+    text: "Busca bodegas con identidad y vinos con algo que contar. Cada uno pasa por sus criterios: calidad, autenticidad, origen y personalidad.",
   },
   {
-    title: "Envío gratis por selección",
-    text: `Cada selección se envía por separado. Con ${umbral} o más de una misma selección, su envío es gratis; si no, ves el costo antes de pagar.`,
+    title: "Tú eliges",
+    text: `Una botella o varias, hasta ${max} por compra. Mezcla tintos, blancos, rosados y espumosos de las selecciones que quieras.`,
   },
   {
-    title: "Recíbelo en casa",
-    text: "Pagas todo en un solo cobro y te mandamos por correo la guía de cada envío.",
+    title: "Llega a tu mesa",
+    text: `Pagas en un solo cobro y cada selección viaja en su propio envío, gratis desde ${umbral}. Lo demás es descorchar y compartir.`,
   },
 ];
 
@@ -66,16 +66,18 @@ export default async function TiendaInicio() {
           sizes: "(max-width: 1023px) 100vw, 42vw",
         }}>
         <div className={styles.hero}>
-          <NumberedLabel tone="dark">Vinos exclusivos de Viviendo Vino</NumberedLabel>
+          <NumberedLabel tone="dark">La selección de Rafa Aguirre</NumberedLabel>
           <h1 id="hero-title" className={styles.heroTitle}>
-            Elige tus <em>vinos.</em>
+            Vinos que vale la pena <em>descubrir.</em>
           </h1>
           <p className={styles.heroLede}>
-            Desde una botella, de las selecciones que quieras. Envío a todo México, gratis desde {umbral} por selección.
+            Rafa lleva más de 20 años recorriendo bodegas en seis países. Esta es su selección para compartir contigo: vinos de
+            distintas regiones, cada uno con algo que contar.
           </p>
+          <p className={styles.heroNote}>Desde 1 botella · Envío gratis desde {umbral} por selección</p>
           <div className={styles.heroActions}>
             <ButtonLink href="/vinos" tone="dark" size="lg">
-              Ver vinos
+              Descubre la selección
             </ButtonLink>
             <ButtonLink href="/vinos#kits" variant="secondary" tone="dark" size="lg">
               Kits de 6
@@ -90,8 +92,8 @@ export default async function TiendaInicio() {
       <section id="como-funciona" className={styles.section} aria-labelledby="como-title">
         <div className={styles.sectionHead}>
           <NumberedLabel n={1}>Cómo funciona</NumberedLabel>
-          <Heading id="como-title">Desde una botella.</Heading>
-          <p className={styles.lede}>Mezcla vinos de distintas selecciones; cada una llega en su propio envío.</p>
+          <Heading id="como-title">Así llega a tu mesa.</Heading>
+          <p className={styles.lede}>Del criterio de Rafa a tu copa, en tres pasos.</p>
         </div>
         <ol className={styles.steps}>
           {pasos(umbral, envio.maxBotellas).map((s, i) => (
@@ -162,10 +164,10 @@ export default async function TiendaInicio() {
         <section className={styles.section} aria-labelledby="kits-title">
           <div className={styles.sectionHead}>
             <NumberedLabel n={4}>Kits de 6</NumberedLabel>
-            <Heading id="kits-title">¿Sin tiempo?</Heading>
+            <Heading id="kits-title">Seis botellas para una buena mesa.</Heading>
             <p className={styles.lede}>
-              Seis botellas de una selección, elegidas por Viviendo Vino. Se agregan juntas a tu carrito y puedes sumar más
-              vinos.
+              Combinaciones que Rafa armó para empezar: blancos para el calor, tintos para diario, burbujas para celebrar. Se
+              agregan juntas y puedes sumar más vinos.
             </p>
           </div>
           <div className={styles.kits}>
@@ -180,7 +182,7 @@ export default async function TiendaInicio() {
       <DarkBlock aria-labelledby="cierre-title">
         <div className={styles.closing}>
           <h2 id="cierre-title" className={styles.closingTitle}>
-            Tu caja, a tu <em>gusto.</em>
+            El vino se disfruta más cuando se <em>comparte.</em>
           </h2>
           <ButtonLink href="/vinos" tone="dark" size="lg">
             Ver vinos

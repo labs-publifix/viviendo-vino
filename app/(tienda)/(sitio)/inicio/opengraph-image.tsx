@@ -6,5 +6,5 @@ export const contentType = OG_TYPE;
 export const alt = "Viviendo Vino: vino en línea desde 1 botella, con envío a todo México";
 
 export default async function Image() {
-  return imagenOg({ variante: "foto", foto: await fotoOg("inicio.jpg"), etiqueta: "Vino en línea", titulo: "Elige tus vinos, desde 1 botella.", texto: "De las selecciones que quieras, con envío a todo México." });
+  return imagenOg({ variante: "foto", foto: await fotoOg("inicio.jpg"), etiqueta: "La selección de Rafa Aguirre", titulo: "Vinos que vale la pena descubrir.", texto: "De distintas regiones, desde 1 botella, con envío a todo México." });
 }

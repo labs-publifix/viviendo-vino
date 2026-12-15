@@ -25,7 +25,7 @@
     { "slug": "espumosos", "nombre": "Espumosos", "orden": 3,
       "intro": "Burbuja fina, fruta y flores, para celebrar o para la mesa. Combínalos con cualquier otro vino de su selección." }
   ],
-  "intro_portada": "Vinos de distintas regiones, reunidos en selecciones. Mezcla tintos, blancos, rosados y espumosos como quieras, desde una botella.",
+  "intro_portada": "Rafa elige con cuatro criterios: calidad, autenticidad, origen y personalidad. Aquí están sus vinos, reunidos por selección; mezcla los que quieras, desde una botella.",
   "intro_catalogo": "Todos los vinos de la tienda, por tipo. Compra desde una botella y mezcla las selecciones que quieras.",
   "vinos": {
     "Chardonnay Vento IGT 2024": {

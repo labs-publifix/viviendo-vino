@@ -54,7 +54,7 @@ export default function Nosotros() {
         <div className={styles.copy}>
           <NumberedLabel>Nosotros</NumberedLabel>
           <Heading level={1} size="section" id="nosotros-title">
-            Conoce a quien está detrás de cada kit.
+            Conoce a quien elige cada vino.
           </Heading>
           <p className={styles.lede}>Viviendo Vino es una forma directa de comprar buen vino. Él es quien lo elige.</p>
         </div>
@@ -118,7 +118,7 @@ export default function Nosotros() {
       <section className={styles.section} aria-labelledby="criterios-title">
         <div className={styles.copy}>
           <Heading id="criterios-title">Cómo elegimos cada vino</Heading>
-          <p className={styles.lede}>Pocos vinos, bien elegidos y con algo único que contar.</p>
+          <p className={styles.lede}>Vinos bien elegidos y con algo único que contar.</p>
         </div>
         <ol className={styles.columns}>
           {RAFA_CRITERIA.map((c, i) => (

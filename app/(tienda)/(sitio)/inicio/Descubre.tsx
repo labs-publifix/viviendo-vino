@@ -80,7 +80,7 @@ export async function Descubre() {
         <img src={RAFA_PHOTO.src} alt="Rafa Aguirre, fundador de Viviendo Vino" width={RAFA_PHOTO.width} height={RAFA_PHOTO.height} loading="lazy" className={styles.aboutPhoto} />
         <div className={styles.copy}>
           <NumberedLabel>Nosotros</NumberedLabel>
-          <Heading id="nosotros-title">Conoce a quien está detrás de cada botella.</Heading>
+          <Heading id="nosotros-title">Conoce a quien elige cada vino.</Heading>
           <p className={styles.lede}>
             Rafa Aguirre es el fundador de Viviendo Vino. Conoce quién es y cómo elegimos cada botella.
           </p>
