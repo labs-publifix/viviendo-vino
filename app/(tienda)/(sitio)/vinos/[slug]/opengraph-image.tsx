@@ -22,7 +22,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const { slug } = await params;
   const wine = storeEnabled() && slug !== CLOSED ? (await getWine(slug)).wine : null;
   if (!wine) {
-    return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Los vinos", titulo: "Vinos para tu kit." });
+    return imagenOg({ variante: "letras", tono: "vino", etiqueta: "Los vinos", titulo: "Vinos por botella." });
   }
   const foto = await fotoOg(`vinos/${wine.slug}.jpg`);
   return imagenOg({
@@ -31,6 +31,6 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     ancho: 480,
     etiqueta: [TYPE_LABELS[wine.type], wine.region].filter(Boolean).join(" · "),
     titulo: wine.name,
-    texto: `${wine.producer}. En kits de 6 botellas con envío incluido.`,
+    texto: `${wine.producer}. Desde 1 botella, con envío a todo México.`,
   });
 }

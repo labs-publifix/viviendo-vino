@@ -110,7 +110,7 @@ async function recommendation(g: Guide) {
     similitud: rec.score,
     estilo_distinto: rec.estiloDistinto,
     aviso_nobile: rec.avisoNobile,
-    enlace: `/arma-tu-kit?vino=${rec.slug}`,
+    enlace: `/vinos/${rec.slug}`,
   };
 }
 

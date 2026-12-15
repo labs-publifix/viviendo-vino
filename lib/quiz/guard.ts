@@ -5,7 +5,7 @@ import "server-only";
 
 export { hashIp } from "@/lib/wine-scan/guard";
 
-export const PAUSED_MESSAGE = "El quiz está en pausa por un momento. Mientras, puedes armar tu caja en el armador.";
+export const PAUSED_MESSAGE = "El quiz está en pausa por un momento. Mientras, puedes elegir tus vinos en el catálogo.";
 export const TOO_MANY_MESSAGE = "Hiciste el quiz muchas veces seguidas. Espera un rato y vuelve a intentarlo.";
 
 export const quizEnabled = () => process.env.QUIZ_ENABLED?.trim().toLowerCase() !== "false";

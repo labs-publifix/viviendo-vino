@@ -23,7 +23,7 @@ export const metadata: Metadata = seo({
   ruta: "/nosotros",
 });
 
-const PASOS = ["Armas tu kit de 6 botellas.", "Pagas en línea.", "Lo recibes en tu casa, con envío incluido."];
+const PASOS = ["Eliges tus vinos, desde 1 botella.", "Pagas en línea.", "Lo recibes en tu casa. Con $2,000 o más de una selección, el envío es gratis."];
 const INSTAGRAM = SOCIAL.find((s) => s.id === "instagram")!;
 
 export default function Nosotros() {
@@ -183,12 +183,12 @@ export default function Nosotros() {
               Tu selección, tus reglas
             </h2>
             <p className={styles.closingText}>
-              Seis vinos, infinitas formas de disfrutar. Elige las etiquetas que van contigo, combina nuevos descubrimientos con tus favoritos y crea un kit tan único como tu paladar.
+              Una botella o muchas, infinitas formas de disfrutar. Elige las etiquetas que van contigo y combina nuevos descubrimientos con tus favoritos.
             </p>
           </div>
           <div className={styles.closingActions}>
-            <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
-              Arma tu kit de 6 vinos →
+            <ButtonLink href="/vinos" tone="dark" size="lg">
+              Ver vinos →
             </ButtonLink>
             <p className={styles.closingNote}>Explora nuevos estilos y crea una experiencia hecha a tu gusto.</p>
           </div>

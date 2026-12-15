@@ -1,51 +1,50 @@
 import { useSyncExternalStore } from "react";
 import { evento } from "@/lib/analytics";
 import { olvidarCarrito } from "./medicion";
-import { MAX_KITS, type KitItem } from "@/lib/kit/rules";
+import { botellas, cantidadDe, desdeKits, fijarCantidad, juntar, MAX_BOTELLAS, type Linea } from "./lineas";
 
-// Carrito y kit en curso, guardados en el navegador (localStorage). Si el navegador no deja guardar
-// (modo privado, almacenamiento lleno o bloqueado), siguen en memoria mientras la pestaña esté abierta.
-// Aquí solo viven slugs y cantidades: los precios siempre los pone el servidor.
+// Carrito por botella (15 dic 2026), guardado en el navegador (localStorage). Si el navegador no deja guardar (modo
+// privado, almacenamiento lleno o bloqueado), sigue en memoria mientras la pestaña esté abierta. Aquí solo viven slugs
+// y cantidades: precios, envíos y existencias los pone siempre el servidor.
+// Los carritos guardados con el formato de kits (vv_carrito_v1) se convierten solos, sin perder botellas.
 
-export type CartKit = { id: string; items: KitItem[]; preset?: string };
-export type Draft = { items: KitItem[]; editing?: string; preset?: string };
-type State = { kits: CartKit[]; draft: Draft };
+export type { Linea };
+type State = { lineas: Linea[] };
 
-const KEY = "vv_carrito_v1";
-const EMPTY: State = { kits: [], draft: { items: [] } };
+const KEY = "vv_carrito_v2";
+const KEY_KITS = "vv_carrito_v1";
+const EMPTY: State = { lineas: [] };
+/** Una sola línea puede llevar hasta el tope de la compra; el servidor revisa el total y las existencias. */
+const MAX_LINEA = MAX_BOTELLAS;
 
 let state: State = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function isItems(v: unknown): v is KitItem[] {
-  return (
-    Array.isArray(v) &&
-    v.every((i) => i && typeof i.slug === "string" && Number.isInteger(i.quantity) && i.quantity > 0 && i.quantity <= 6)
-  );
-}
+const esLinea = (i: unknown): i is Linea =>
+  !!i && typeof (i as Linea).slug === "string" && /^[a-z0-9-]{1,120}$/.test((i as Linea).slug) && Number.isInteger((i as Linea).quantity) && (i as Linea).quantity > 0;
 
 function parse(raw: string | null): State {
   if (!raw) return EMPTY;
   try {
     const data = JSON.parse(raw);
-    const kits = Array.isArray(data?.kits)
-      ? data.kits
-          .filter((k: CartKit) => k && typeof k.id === "string" && isItems(k.items))
-          .slice(0, MAX_KITS)
-          .map((k: CartKit) => ({ id: k.id, items: k.items, ...(typeof k.preset === "string" ? { preset: k.preset } : {}) }))
-      : [];
-    const d = data?.draft;
-    const draft: Draft = d && isItems(d.items)
-      ? {
-          items: d.items,
-          ...(typeof d.editing === "string" ? { editing: d.editing } : {}),
-          ...(typeof d.preset === "string" ? { preset: d.preset } : {}),
-        }
-      : { items: [] };
-    return { kits, draft };
+    const lineas = Array.isArray(data?.lineas) ? data.lineas.filter(esLinea).map((l: Linea) => ({ slug: l.slug, quantity: Math.min(l.quantity, MAX_LINEA) })) : [];
+    return { lineas: juntar(lineas).slice(0, 48) };
   } catch {
     return EMPTY;
+  }
+}
+
+/** Carrito viejo (kits de 6) → botellas sueltas. Los kits a medio armar no estaban en el carrito y no se pasan. */
+function desdeFormatoKits(raw: string | null): State | null {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    const kits = Array.isArray(data?.kits) ? data.kits.filter((k: { items?: unknown }) => Array.isArray(k?.items)) : [];
+    const lineas = desdeKits(kits.map((k: { items: unknown[] }) => ({ items: k.items.filter(esLinea) })));
+    return { lineas };
+  } catch {
+    return null;
   }
 }
 
@@ -53,7 +52,17 @@ function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
-    state = parse(window.localStorage.getItem(KEY));
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) {
+      state = parse(raw);
+      return;
+    }
+    const viejo = desdeFormatoKits(window.localStorage.getItem(KEY_KITS));
+    if (viejo) {
+      state = viejo;
+      window.localStorage.setItem(KEY, JSON.stringify(viejo));
+      window.localStorage.removeItem(KEY_KITS);
+    }
   } catch {
     state = EMPTY;
   }
@@ -92,74 +101,69 @@ function getSnapshot() {
 const getServerSnapshot = () => EMPTY;
 
 /** Estado del carrito; en el servidor y en el primer render es el carrito vacío. */
-export function useCart(): State {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function useCart(): State & { botellas: number } {
+  const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return { ...s, botellas: botellas(s.lineas) };
 }
 
-function newId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+export type Agregado = { ok: true; botellas: number } | { ok: false; reason: "full"; caben: number } | { ok: false; reason: "no-stock"; left: number };
+
+/** Aviso "Agregaste…" (AvisoCarrito). Lo escucha el aviso flotante de la tienda. */
+export const EVENTO_AGREGADO = "vv:agregado";
+export type DetalleAgregado = { nombre: string; cantidad: number; botellas: number };
+
+function avisar(detalle: DetalleAgregado) {
+  try {
+    window.dispatchEvent(new CustomEvent<DetalleAgregado>(EVENTO_AGREGADO, { detail: detalle }));
+  } catch {
+    // Sin aviso: el contador del carrito ya cambió.
+  }
 }
 
 export const cart = {
   getState(): State {
     return getSnapshot();
   },
-  setDraft(draft: Draft) {
-    save({ ...getSnapshot(), draft });
-  },
-  /** Vacía el kit en curso; si se estaba editando un kit del carrito, se sigue editando ese. */
-  clearDraft() {
+  /**
+   * Agrega `n` botellas de un vino. `stock`: botellas disponibles que conoce la página (si las conoce). El tope de la
+   * compra y las existencias los vuelve a revisar el servidor.
+   */
+  agregar(slug: string, n: number, info: { nombre: string; stock?: number | null }): Agregado {
     const s = getSnapshot();
-    save({ ...s, draft: { items: [], ...(s.draft.editing ? { editing: s.draft.editing } : {}) } });
+    const total = botellas(s.lineas);
+    if (total + n > MAX_BOTELLAS) return { ok: false, reason: "full", caben: Math.max(0, MAX_BOTELLAS - total) };
+    const ya = cantidadDe(s.lineas, slug);
+    if (typeof info.stock === "number" && ya + n > info.stock) return { ok: false, reason: "no-stock", left: info.stock };
+    save({ lineas: fijarCantidad(s.lineas, slug, ya + n) });
+    evento("add_to_cart", { currency: "MXN", items: [{ item_id: slug, quantity: n }] });
+    avisar({ nombre: info.nombre, cantidad: n, botellas: total + n });
+    return { ok: true, botellas: total + n };
   },
-  /** Deja de editar: el kit del carrito queda como estaba y el armador vuelve a vacío. */
-  cancelEdit() {
-    save({ ...getSnapshot(), draft: { items: [] } });
-  },
-  /** Guarda el kit en curso en el carrito (nuevo o reemplazando el que se editaba) y vacía el armador. */
-  commitDraft(): { ok: true } | { ok: false; reason: "max-kits" } {
+  /** Agrega varias botellas juntas (un kit prearmado o la caja del quiz). Todo o nada, respetando el tope. */
+  agregarVarias(items: readonly Linea[], info: { nombre: string; origen: string }): Agregado {
     const s = getSnapshot();
-    const { items, editing, preset } = s.draft;
-    const kit: CartKit = { id: editing ?? newId(), items, ...(preset ? { preset } : {}) };
-    const exists = editing && s.kits.some((k) => k.id === editing);
-    if (!exists && s.kits.length >= MAX_KITS) return { ok: false, reason: "max-kits" };
-    const kits = exists ? s.kits.map((k) => (k.id === editing ? kit : k)) : [...s.kits, kit];
-    save({ kits, draft: { items: [] } });
-    if (!exists) evento("add_to_cart", { currency: "MXN", items: items.map((i) => ({ item_id: i.slug, quantity: i.quantity })), kit: preset ?? "armado" });
-    return { ok: true };
+    const n = botellas(items);
+    const total = botellas(s.lineas);
+    if (total + n > MAX_BOTELLAS) return { ok: false, reason: "full", caben: Math.max(0, MAX_BOTELLAS - total) };
+    save({ lineas: juntar([...s.lineas, ...items]) });
+    evento("add_to_cart", { currency: "MXN", items: items.map((i) => ({ item_id: i.slug, quantity: i.quantity })), kit: info.origen });
+    avisar({ nombre: info.nombre, cantidad: n, botellas: total + n });
+    return { ok: true, botellas: total + n };
   },
-  /** Agrega un kit directo al carrito (kit prearmado) sin tocar el kit que se esté armando. */
-  addKit(items: KitItem[], preset?: string): { ok: true } | { ok: false; reason: "max-kits" } {
+  /** Cambia la cantidad de un vino del carrito (0 lo quita). */
+  fijar(slug: string, cantidad: number) {
     const s = getSnapshot();
-    if (s.kits.length >= MAX_KITS) return { ok: false, reason: "max-kits" };
-    save({ ...s, kits: [...s.kits, { id: newId(), items, ...(preset ? { preset } : {}) }] });
-    evento("add_to_cart", { currency: "MXN", items: items.map((i) => ({ item_id: i.slug, quantity: i.quantity })), kit: preset ?? "armado" });
-    return { ok: true };
+    const otras = botellas(s.lineas) - cantidadDe(s.lineas, slug);
+    const q = Math.max(0, Math.min(cantidad, MAX_BOTELLAS - otras));
+    save({ lineas: fijarCantidad(s.lineas, slug, q) });
   },
-  removeKit(id: string) {
+  quitar(slug: string) {
     const s = getSnapshot();
-    save({ ...s, kits: s.kits.filter((k) => k.id !== id) });
-  },
-  duplicateKit(id: string): boolean {
-    const s = getSnapshot();
-    const kit = s.kits.find((k) => k.id === id);
-    if (!kit || s.kits.length >= MAX_KITS) return false;
-    save({ ...s, kits: [...s.kits, { ...kit, id: newId() }] });
-    return true;
+    save({ lineas: s.lineas.filter((l) => l.slug !== slug) });
   },
   /** Vacía el carrito (después de un pago aprobado). El siguiente carrito se mide como uno nuevo. */
   clear() {
     save(EMPTY);
     olvidarCarrito();
-  },
-  /** Carga un kit del carrito en el armador para editarlo. */
-  editKit(id: string): boolean {
-    const s = getSnapshot();
-    const kit = s.kits.find((k) => k.id === id);
-    if (!kit) return false;
-    save({ ...s, draft: { items: kit.items, editing: kit.id } });
-    return true;
   },
 };

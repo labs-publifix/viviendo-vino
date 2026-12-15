@@ -195,7 +195,6 @@ async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
                       wine={w}
                       state={w.available ? "default" : "sold-out"}
                       href={`/vinos/${w.slug}`}
-                      addHref={`/arma-tu-kit?vino=${w.slug}`}
                     />
                   </li>
                 ))}
@@ -263,10 +262,10 @@ async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
       <DarkBlock aria-labelledby="articulo-cierre">
         <div className={styles.closing}>
           <h2 id="articulo-cierre" className={styles.closingTitle}>
-            Arma tu caja de 6.
+            Elige tus botellas.
           </h2>
-          <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
-            Armar mi kit
+          <ButtonLink href="/vinos" tone="dark" size="lg">
+            Ver vinos
           </ButtonLink>
         </div>
       </DarkBlock>

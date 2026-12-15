@@ -16,7 +16,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { ...home, images: [`${SITE_URL}/img/hero-rafa.webp`] },
     { url: `${SITE_URL}/vinos`, changeFrequency: "weekly", priority: 0.9 },
-    { url: `${SITE_URL}/arma-tu-kit`, changeFrequency: "weekly", priority: 0.9 },
     ...wines.map((w) => ({
       url: `${SITE_URL}/vinos/${w.slug}`,
       changeFrequency: "weekly" as const,

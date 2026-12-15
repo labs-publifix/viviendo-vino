@@ -39,11 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<{ codigo: s
   const base = usable
     ? seo({
         titulo: `${p.titular} · Código ${p.codigo} · Viviendo Vino`,
-        descripcion: `${p.textoPublico.trim().replace(/([^.!?])$/, "$1.")} Arma tu kit de 6 botellas de vino con envío incluido.`,
+        descripcion: `${p.textoPublico.trim().replace(/([^.!?])$/, "$1.")} Elige tus vinos desde 1 botella; envío gratis desde $2,000 por selección.`,
         ruta: `/promo/${p.codigo}`,
         tituloSocial: `${p.titular} · Código ${p.codigo}`,
       })
-    : seo({ titulo: "Arma tu kit de 6 botellas · Viviendo Vino", descripcion: "Elige 6 botellas de vino y arma tu kit. El envío va incluido en el precio.", ruta: await rutaPromo(params) });
+    : seo({ titulo: "Vino por botella · Viviendo Vino", descripcion: "Elige tus vinos desde 1 botella. Envío gratis desde $2,000 por selección.", ruta: await rutaPromo(params) });
   return { ...base, robots: { index: false, follow: true } };
 }
 
@@ -68,11 +68,11 @@ function Vigente({ p }: { p: Promo }) {
         ))}
       </ul>
       <div className={styles.acciones}>
-        <ButtonLink href="/arma-tu-kit" size="lg">
-          Arma tu kit
+        <ButtonLink href="/vinos" size="lg">
+          Ver vinos
         </ButtonLink>
-        <ButtonLink href="/vinos" variant="secondary" size="lg">
-          Ver los vinos
+        <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
+          Kits de 6
         </ButtonLink>
       </div>
     </>
@@ -87,14 +87,14 @@ function NoDisponible({ codigo }: { codigo: string | null }) {
         Este código ya no está disponible.
       </Heading>
       <p className={styles.lede}>
-        {codigo ? `${codigo} venció o ya no se puede usar.` : "No encontramos ese código."} Aun así, puedes armar tu kit de 6 botellas con el envío incluido en el precio.
+        {codigo ? `${codigo} venció o ya no se puede usar.` : "No encontramos ese código."} Aun así, puedes comprar desde 1 botella, con envío gratis desde $2,000 por selección.
       </p>
       <div className={styles.acciones}>
-        <ButtonLink href="/arma-tu-kit" size="lg">
-          Arma tu kit
+        <ButtonLink href="/vinos" size="lg">
+          Ver vinos
         </ButtonLink>
-        <ButtonLink href="/vinos" variant="secondary" size="lg">
-          Ver los vinos
+        <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
+          Kits de 6
         </ButtonLink>
       </div>
     </>

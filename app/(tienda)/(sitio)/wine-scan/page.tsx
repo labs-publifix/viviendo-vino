@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import QRCode from "qrcode";
+import { AgregarVino } from "@/app/_ui/AgregarVino";
 import { ButtonLink } from "@/app/_ui/Button";
 import { Icon, type IconName } from "@/app/_ui/Icon";
 import { Price } from "@/app/_ui/Price";
@@ -178,9 +179,7 @@ function Parecido({ vino }: { vino: Wine }) {
         <p className={styles.recPrice}>
           <Price cents={vino.priceCents} size="sm" /> <span>por botella</span>
         </p>
-        <ButtonLink href={`/arma-tu-kit?vino=${vino.slug}`} variant="secondary">
-          Agregar a mi kit
-        </ButtonLink>
+        <AgregarVino slug={vino.slug} nombre={vino.name} stock={vino.stock} />
       </div>
     </article>
   );
@@ -411,8 +410,8 @@ export default function WineScanPage() {
             <div className={styles.desktop}>
               <QrCard titleId="qr-title-final" nivel={3} />
             </div>
-            <ButtonLink href="/arma-tu-kit" variant="link">
-              ¿Prefieres elegir ya? Arma tu kit
+            <ButtonLink href="/vinos" variant="link">
+              ¿Prefieres elegir ya? Ver vinos
             </ButtonLink>
             <p className={styles.fine}>Disfruta con moderación. Este contenido es solo para mayores de edad.</p>
           </div>

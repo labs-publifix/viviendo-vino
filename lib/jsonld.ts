@@ -68,6 +68,18 @@ export function migas(pasos: [nombre: string, ruta: string][]): Json {
 }
 
 /** Envío incluido a todo México; entrega en hasta 7 días hábiles (Términos §10). */
+/** Envío de una botella sola a todo México (venta por botella, 15 dic 2026): el costo de la tabla vigente. */
+export const envioOferta = (centavos: number): Json => ({
+  "@type": "OfferShippingDetails",
+  shippingRate: { "@type": "MonetaryAmount", value: (centavos / 100).toFixed(2), currency: "MXN" },
+  shippingDestination: { "@type": "DefinedRegion", addressCountry: "MX" },
+  deliveryTime: {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" },
+    transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 5, unitCode: "DAY" },
+  },
+});
+
 export const ENVIO_INCLUIDO: Json = {
   "@type": "OfferShippingDetails",
   shippingRate: { "@type": "MonetaryAmount", value: 0, currency: "MXN" },

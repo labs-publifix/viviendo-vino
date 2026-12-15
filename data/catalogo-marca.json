@@ -25,8 +25,8 @@
     { "slug": "espumosos", "nombre": "Espumosos", "orden": 3,
       "intro": "Burbuja fina, fruta y flores, para celebrar o para la mesa. Combínalos con cualquier otro vino de su selección." }
   ],
-  "intro_portada": "Vinos de distintas regiones, reunidos en selecciones. Dentro de cada una mezclas tintos, blancos, rosados y espumosos como quieras, y repites los que más te gusten.",
-  "intro_catalogo": "Todos los vinos de la tienda, por tipo. Cada uno pertenece a una selección: tu kit lleva vinos de una misma selección, mezclados como quieras.",
+  "intro_portada": "Vinos de distintas regiones, reunidos en selecciones. Mezcla tintos, blancos, rosados y espumosos como quieras, desde una botella.",
+  "intro_catalogo": "Todos los vinos de la tienda, por tipo. Compra desde una botella y mezcla las selecciones que quieras.",
   "vinos": {
     "Chardonnay Vento IGT 2024": {
       "tipo": "blanco", "uva": "Chardonnay", "region": "Véneto", "denominacion": "IGT", "anada": 2024,

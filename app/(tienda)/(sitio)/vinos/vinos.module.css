@@ -41,6 +41,7 @@
   padding: 0;
   list-style: none;
 }
+.kits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s-4); }
 .grid li { display: flex; }
 .grid li > * { flex: 1; }
 

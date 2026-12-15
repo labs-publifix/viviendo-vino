@@ -5,7 +5,8 @@ import { JsonLd } from "@/app/_ui/JsonLd";
 import { grafo, migas } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
-import marca from "@/data/catalogo-marca.json";
+import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
+import { getEnvioPublico } from "@/lib/envio/repo";
 import { WineCard } from "@/app/_ui/WineCard";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { storeEnabled } from "@/lib/catalog/enabled";
@@ -15,13 +16,14 @@ import styles from "./vinos.module.css";
 
 export const metadata: Metadata = seo({
   titulo: "Vinos de distintas regiones: blancos, tintos y espumosos · Viviendo Vino",
-  descripcion: "Blancos, rosados, tintos y espumosos de distintas regiones para armar tu kit de 6 botellas. El envío a todo México va incluido en el precio.",
+  descripcion: "Blancos, rosados, tintos y espumosos de distintas regiones. Compra desde 1 botella, con envío a todo México y envío gratis desde $2,000 por selección.",
   ruta: "/vinos",
 });
 
 export default async function Vinos() {
   if (!storeEnabled()) notFound();
-  const { wines, categories } = await getCatalog();
+  const { wines, categories, kits, selections } = await getCatalog();
+  const envio = await getEnvioPublico(selections.map((g) => g.id));
 
   const listado = {
     "@type": "CollectionPage",
@@ -41,10 +43,20 @@ export default async function Vinos() {
         <Heading level={1} size="section">
           Vinos.
         </Heading>
-        <p className={styles.lede}>{marca.intro_catalogo}</p>
+        <p className={styles.lede}>
+          Todos los vinos de la tienda, por tipo. Compra desde 1 botella y mezcla las selecciones que quieras: cada
+          selección llega en su propio envío, gratis desde {formatMXN(envio.umbralCentavos)}.
+        </p>
         <WineScanLink>¿No sabes cuál elegir? Escanea un vino que te gustó y te sugerimos uno parecido</WineScanLink>
         <nav aria-label="Categorías" className={styles.jump}>
           <ul>
+            {kits.length > 0 && (
+              <li>
+                <a href="#kits">
+                  Kits de 6 <span>{kits.length}</span>
+                </a>
+              </li>
+            )}
             {categories.map((c) => (
               <li key={c.slug}>
                 <a href={`#${c.slug}`}>
@@ -55,6 +67,21 @@ export default async function Vinos() {
           </ul>
         </nav>
       </header>
+
+      {kits.length > 0 && (
+        <section id="kits" className={styles.category} aria-labelledby="kits-title">
+          <div className={styles.categoryHead}>
+            <NumberedLabel>Kits de 6</NumberedLabel>
+            <h2 id="kits-title" className={styles.categoryTitle}>
+              Kits de 6.
+            </h2>
+            <p className={styles.categoryIntro}>Seis botellas de una selección, elegidas para ti. Se agregan juntas y puedes sumar más vinos.</p>
+          </div>
+          <div className={styles.kits}>
+            <KitsPrearmados kits={kits} selections={selections} wines={wines} envio={envio} />
+          </div>
+        </section>
+      )}
 
       {categories.map((c, i) => {
         const list = wines.filter((w) => w.category === c.slug);
@@ -78,7 +105,6 @@ export default async function Vinos() {
                     wine={w}
                     state={w.available ? "default" : "sold-out"}
                     href={`/vinos/${w.slug}`}
-                    addHref={`/arma-tu-kit?vino=${w.slug}`}
                   />
                 </li>
               ))}

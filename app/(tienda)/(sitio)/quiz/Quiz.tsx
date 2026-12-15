@@ -182,8 +182,8 @@ export function Quiz({ presupuesto }: { presupuesto?: { id: string; texto: strin
         <Button type="button" size="lg" block onClick={() => submit(true)}>
           <Icon name="refresh" size={18} /> Intentar de nuevo
         </Button>
-        <ButtonLink href="/arma-tu-kit" variant="secondary" block>
-          Armar mi caja yo mismo
+        <ButtonLink href="/vinos" variant="secondary" block>
+          Elegir mis vinos yo mismo
         </ButtonLink>
       </div>
     );
@@ -368,7 +368,7 @@ function Intro({ saved, onStart }: { saved: SavedProfile | null; onStart: (repea
           <li>
             <span className={styles.pasoNum}>03</span>
             <p className={styles.pasoTitulo}>Agrégala o ajústala</p>
-            <p className={styles.pasoTexto}>Llévala al carrito tal cual o cambia botellas en el armador. La próxima vez solo son dos preguntas.</p>
+            <p className={styles.pasoTexto}>Llévala al carrito tal cual y cambia las cantidades que quieras. La próxima vez solo son dos preguntas.</p>
           </li>
         </ol>
       </section>

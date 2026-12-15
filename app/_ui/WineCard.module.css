@@ -10,8 +10,6 @@
   transition: border-color var(--vv-dur) var(--vv-ease), opacity var(--vv-dur) var(--vv-ease);
 }
 .card:hover { border-color: rgb(10 2 6 / 0.3); }
-.inKit { border-color: var(--vv-vino); }
-.inKit:hover { border-color: var(--vv-vino); }
 
 .media { position: relative; background: var(--surface); border-bottom: 1px solid var(--line); }
 .photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; }

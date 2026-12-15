@@ -60,7 +60,7 @@ export async function Descubre() {
         <div className={styles.copy}>
           <NumberedLabel n={6}>Quiz IA</NumberedLabel>
           <Heading id="quiz-title">¿No sabes cuál elegir? Te ayudamos.</Heading>
-          <p className={styles.lede}>Contesta unas preguntas y te sugerimos un kit de 6 botellas, según lo que te gusta.</p>
+          <p className={styles.lede}>Contesta unas preguntas y te sugerimos 6 botellas, según lo que te gusta.</p>
           <p className={styles.detail}>
             <Icon name="clock" size={16} /> Toma unos 90 segundos.
           </p>
@@ -80,7 +80,7 @@ export async function Descubre() {
         <img src={RAFA_PHOTO.src} alt="Rafa Aguirre, fundador de Viviendo Vino" width={RAFA_PHOTO.width} height={RAFA_PHOTO.height} loading="lazy" className={styles.aboutPhoto} />
         <div className={styles.copy}>
           <NumberedLabel>Nosotros</NumberedLabel>
-          <Heading id="nosotros-title">Conoce a quien está detrás de cada kit.</Heading>
+          <Heading id="nosotros-title">Conoce a quien está detrás de cada botella.</Heading>
           <p className={styles.lede}>
             Rafa Aguirre es el fundador de Viviendo Vino. Conoce quién es y cómo elegimos cada botella.
           </p>

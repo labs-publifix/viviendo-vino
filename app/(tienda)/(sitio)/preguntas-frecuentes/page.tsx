@@ -15,7 +15,7 @@ import styles from "../_info/info.module.css";
 
 export const metadata: Metadata = seo({
   titulo: "Preguntas frecuentes · Viviendo Vino",
-  descripcion: "Kits de 6 botellas, precios con envío incluido, pagos con Mercado Pago, facturas, tiempos de entrega, cancelaciones, devoluciones y privacidad.",
+  descripcion: "Compra desde 1 botella, costo de envío y envío gratis, pagos con Mercado Pago, facturas, tiempos de entrega, cancelaciones, devoluciones y privacidad.",
   ruta: "/preguntas-frecuentes",
 });
 
@@ -42,14 +42,14 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
   {
     title: "Kits y productos",
     items: [
-      { q: "¿Puedo comprar una sola botella?", a: <p>No. Vendemos únicamente kits de 6 botellas.</p> },
+      { q: "¿Puedo comprar una sola botella?", a: <p>Sí. Compras desde 1 botella y hasta 24 por compra.</p> },
       {
-        q: "¿Cómo armo mi kit?",
-        a: <p>Eliges 6 botellas de una misma selección y las combinas como quieras: tintos, blancos, rosados y espumosos. Puedes repetir las que más te gusten. El armador te dice cuántas te faltan.</p>,
+        q: "¿Qué son los kits de 6?",
+        a: <p>Seis botellas de una misma selección, elegidas por Viviendo Vino. Se agregan juntas a tu carrito y puedes sumar más vinos o cambiar las cantidades.</p>,
       },
       {
-        q: "¿Puedo mezclar vinos de distintas selecciones en un kit?",
-        a: <p>No. Cada selección la prepara y la envía un aliado distinto, así que un kit lleva vinos de una sola selección. Si quieres vinos de dos selecciones, arma un kit de cada una: van en el mismo carrito, se pagan juntos y llegan en cajas separadas.</p>,
+        q: "¿Puedo mezclar vinos de distintas selecciones?",
+        a: <p>Sí. Cada selección la prepara y la envía un aliado distinto, así que tu compra llega en un envío por selección, cada uno con su guía. Pagas todo en un solo cobro.</p>,
       },
       {
         q: "¿Qué es el quiz de IA?",
@@ -64,7 +64,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
   {
     title: "Precios, pagos y facturas",
     items: [
-      { q: "¿Los precios incluyen impuestos y envío?", a: <p>Sí. Todos los precios están en pesos mexicanos e incluyen impuestos y envío a todo México.</p> },
+      { q: "¿Los precios incluyen impuestos y envío?", a: <p>Todos los precios están en pesos mexicanos e incluyen impuestos. El envío se calcula en tu carrito, antes de pagar, y es gratis cuando una selección suma $2,000 o más.</p> },
       { q: "¿Qué formas de pago aceptan?", a: <p>Todas las que ofrece Mercado Pago al momento de pagar.</p> },
       { q: "¿Es seguro pagar?", a: <p>Sí. El pago se procesa directamente en Mercado Pago. Nosotros nunca vemos ni guardamos los datos de tu tarjeta.</p> },
       {
@@ -81,7 +81,10 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
   {
     title: "Envíos",
     items: [
-      { q: "¿Cuánto cuesta el envío?", a: <p>Nada adicional. Todos los kits incluyen envío nacional.</p> },
+      {
+        q: "¿Cuánto cuesta el envío?",
+        a: <p>Depende de cuántas botellas pidas de cada selección, y lo ves en tu carrito antes de pagar. Cuando una selección suma $2,000 o más, su envío es gratis.</p>,
+      },
       {
         q: "¿Cuánto tarda mi pedido?",
         a: <p>Hasta 7 días hábiles a partir de la fecha de compra. Esto incluye de 1 a 2 días hábiles para preparar tu kit y el tiempo de traslado de la paquetería.</p>,

@@ -4,7 +4,7 @@
 export type Anuncio = {
   id: string;
   texto: string;
-  /** Ruta de la tienda ("/arma-tu-kit") o enlace https. Opcional. */
+  /** Ruta de la tienda ("/vinos") o enlace https. Opcional. */
   enlace: string | null;
   orden: number;
   activo: boolean;
@@ -144,7 +144,7 @@ export function validarAnuncio(input: AnuncioInput): { ok: true; data: AnuncioLi
   else if (texto.length > TEXTO_MAX) errors.texto = `Usa máximo ${TEXTO_MAX} caracteres; en la barra se lee mejor corto.`;
 
   const enlace = limpiarEnlace(input.enlace);
-  if (enlace === "invalido") errors.enlace = "Usa una ruta de la tienda que empiece con / (por ejemplo /arma-tu-kit) o un enlace https.";
+  if (enlace === "invalido") errors.enlace = "Usa una ruta de la tienda que empiece con / (por ejemplo /vinos) o un enlace https.";
 
   const iniciaAt = input.inicia ? cdmxAIso(input.inicia) : null;
   const terminaAt = input.termina ? cdmxAIso(input.termina) : null;

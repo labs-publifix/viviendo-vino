@@ -119,7 +119,7 @@ export function renderPedidoEntregado(p: PedidoCorreo) {
       `Si algo llegó mal, escríbenos a ${CONTACTO} con tu número de pedido y una foto de la caja y las botellas.`,
       "Evita el exceso. Venta solo a mayores de 18 años.",
     ],
-    cta: { label: "Arma tu próximo kit", url: `${SITE_URL}/arma-tu-kit` },
+    cta: { label: "Elige tus próximos vinos", url: `${SITE_URL}/vinos` },
     reason: RAZON_CLIENTE,
   });
   return { subject, html, text };

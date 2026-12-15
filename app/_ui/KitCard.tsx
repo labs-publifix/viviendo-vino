@@ -1,11 +1,12 @@
-import { Button, ButtonLink } from "./Button";
+import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 import { Price } from "./Price";
 import { Savings } from "./Savings";
 import { MonoTag } from "./Typography";
 import styles from "./KitCard.module.css";
 
-// Tarjeta de kit (Manual · 12): kit prearmado o renglón del carrito, con sus 6 botellas desglosadas.
+// Tarjeta de kit prearmado (Manual · 12) con sus 6 botellas desglosadas. Venta por botella (15 dic 2026): son los
+// "Kits con envío gratis"; el botón (accion) pone sus 6 botellas en el carrito.
 
 export type KitLine = { name: string; quantity: number; priceCents: number };
 
@@ -15,13 +16,9 @@ export function KitCard({
   lines,
   totalCents,
   savingsCents,
-  variant = "preset",
   imageUrl,
-  href,
-  customizeHref,
-  onPrimary,
-  onRemove,
-  onDuplicate,
+  accion,
+  envio = "Envío gratis",
 }: {
   name: string;
   /** Alias de la selección (aliado) a la que pertenece el kit. */
@@ -31,16 +28,12 @@ export function KitCard({
   totalCents: number | null;
   /** "Ahorras $X" bajo el total si alguna botella tiene precio antes. */
   savingsCents?: number;
-  variant?: "preset" | "cart";
-  /** Foto del kit (solo prearmados). */
+  /** Foto del kit. */
   imageUrl?: string;
-  /** Kit prearmado fuera del armador: "Agregar este kit" lo pone en el carrito. */
-  href?: string;
-  /** Abre el kit en el armador para cambiar botellas. */
-  customizeHref?: string;
-  onPrimary?: () => void;
-  onRemove?: () => void;
-  onDuplicate?: () => void;
+  /** Botón para agregar el kit (AgregarVarias). */
+  accion?: ReactNode;
+  /** Nota de envío bajo las botellas. */
+  envio?: string;
 }) {
   return (
     <article className={`${styles.card} ${imageUrl ? styles.withImage : ""}`}>
@@ -77,31 +70,8 @@ export function KitCard({
       </ul>
 
       <footer className={styles.foot}>
-        <span className={styles.shipping}>Envío incluido</span>
-        <div className={styles.actions}>
-          {variant === "cart" && (
-            <Button variant="link" onClick={onRemove}>
-              Quitar
-            </Button>
-          )}
-          {variant === "cart" && onDuplicate && (
-            <Button variant="link" onClick={onDuplicate}>
-              Duplicar
-            </Button>
-          )}
-          {customizeHref && (
-            <ButtonLink href={customizeHref} variant="link">
-              Personalizar
-            </ButtonLink>
-          )}
-          {href ? (
-            <ButtonLink href={href}>Agregar este kit</ButtonLink>
-          ) : (
-            <Button variant={variant === "cart" ? "secondary" : "primary"} onClick={onPrimary}>
-              {variant === "cart" ? "Editar" : "Agregar este kit"}
-            </Button>
-          )}
-        </div>
+        <span className={styles.shipping}>{envio}</span>
+        {accion && <div className={styles.actions}>{accion}</div>}
       </footer>
     </article>
   );

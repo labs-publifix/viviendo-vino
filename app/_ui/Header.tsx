@@ -9,13 +9,14 @@ import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./Icon";
 import styles from "./Header.module.css";
 
-// Encabezado (Manual · 10.01): logo a la izquierda, navegación corta, "Arma tu kit" y carrito. Wine Scan tiene acceso
+// Encabezado (Manual · 10.01): logo a la izquierda, navegación corta, "Ver vinos" y carrito. Wine Scan tiene acceso
 // directo (2 dic 2026): botón secundario "Escanea tu vino" en escritorio y una cámara junto al carrito en pantallas
-// angostas. "Arma tu kit" sigue siendo la única acción principal (botón relleno).
+// angostas. "Ver vinos" es la única acción principal (botón relleno).
 
 // "Envíos" sale del encabezado (9 dic 2026): queda en el pie, en Información.
+// Venta por botella (15 dic 2026): "Ver vinos" es la acción principal; "Kits" lleva a los kits prearmados.
 const NAV = [
-  { href: "/vinos", label: "Vinos" },
+  { href: "/vinos#kits", label: "Kits" },
   { href: "/#como-funciona", label: "Cómo funciona" },
 ];
 
@@ -47,8 +48,8 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
   const [menu, setMenu] = useState<string | null>(null);
   const menuRef = useRef<HTMLLIElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { kits } = useCart();
-  const cartCount = forcedCount ?? kits.length;
+  const { botellas } = useCart();
+  const cartCount = forcedCount ?? botellas;
 
   // Desplegable: se cierra con Escape (el foco vuelve al botón) o al hacer clic fuera.
   useEffect(() => {
@@ -151,10 +152,10 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
           <Link href="/wine-scan" className={styles.scanIcon} aria-label="Escanea tu vino con Wine Scan" onClick={closeAll}>
             <Icon name="camera" size={22} />
           </Link>
-          <ButtonLink href="/arma-tu-kit" className={styles.cta}>
-            Arma tu kit
+          <ButtonLink href="/vinos" className={styles.cta}>
+            Ver vinos
           </ButtonLink>
-          <Link href="/carrito" className={styles.cart} aria-label={`Carrito, ${cartCount} ${cartCount === 1 ? "kit" : "kits"}`}>
+          <Link href="/carrito" className={styles.cart} aria-label={`Carrito, ${cartCount} ${cartCount === 1 ? "botella" : "botellas"}`}>
             <Icon name="cart" size={22} />
             {cartCount > 0 && <span className={styles.count}>{cartCount}</span>}
           </Link>

@@ -3,22 +3,24 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BottlePlaceholder } from "@/app/_ui/BottlePlaceholder";
-import { ButtonLink } from "@/app/_ui/Button";
+import { AgregarVinoFicha } from "@/app/_ui/AgregarVino";
 import { Icon } from "@/app/_ui/Icon";
-import { KitCard } from "@/app/_ui/KitCard";
+import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { Price } from "@/app/_ui/Price";
 import { MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { WineCard } from "@/app/_ui/WineCard";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog, getWine } from "@/lib/catalog/repo";
 import { CATEGORY_LABELS, TYPE_LABELS } from "@/lib/catalog/types";
-import { KIT_IMAGES } from "@/lib/catalog/media";
+import { getEnvioPublico } from "@/lib/envio/repo";
+import { notaEnvio } from "@/lib/envio/rules";
 import { formatMXN } from "@/lib/money";
 import { recortar, seo, urlAbsoluta } from "@/lib/seo";
 import { JsonLd } from "@/app/_ui/JsonLd";
-import { ENVIO_INCLUIDO, grafo, ID_NEGOCIO, migas, POLITICA_DEVOLUCION } from "@/lib/jsonld";
+import { envioOferta, grafo, ID_NEGOCIO, migas, POLITICA_DEVOLUCION } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/site";
 import styles from "./ficha.module.css";
+import { etiquetaSeleccion } from "@/lib/seleccion";
 
 // Ficha de vino (Fundamentos §3, 03): dato, opinión y con qué vinos de su selección se puede mezclar.
 
@@ -43,10 +45,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { wine } = await load(params);
   return seo({
     titulo: `${wine.name} · Viviendo Vino`,
-    descripcion: `${recortar(wine.description, 100)} ${formatMXN(wine.priceCents)} por botella, en kits de 6 con envío incluido.`,
+    descripcion: `${recortar(wine.description, 100)} ${formatMXN(wine.priceCents)} por botella. Compra desde 1 botella, con envío a todo México.`,
     ruta: `/vinos/${wine.slug}`,
     // Para compartir, sin precio: las redes guardan la tarjeta por semanas.
-    descripcionSocial: recortar(`${wine.description} En kits de 6 botellas con envío incluido a todo México.`, 200),
+    descripcionSocial: recortar(`${wine.description} Desde 1 botella, con envío a todo México.`, 200),
   });
 }
 
@@ -62,10 +64,12 @@ export default function Page({ params }: { params: Promise<{ slug: string }> }) 
 
 async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
   const { catalog, wine } = await load(params);
-  // Los que caben en su kit: de su misma selección. Primero los de su mismo tipo; se muestran 4.
+  // Más de su misma selección (llegan en el mismo envío). Primero los de su mismo tipo; se muestran 4.
   const sameSelection = catalog.wines.filter((w) => w.selection === wine.selection && w.slug !== wine.slug);
   const related = [...sameSelection.filter((w) => w.category === wine.category), ...sameSelection.filter((w) => w.category !== wine.category)].slice(0, 4);
   const kits = catalog.kits.filter((k) => k.items.some((i) => i.slug === wine.slug));
+  const envio = await getEnvioPublico(catalog.selections.map((g) => g.id));
+  const envioUna = notaEnvio({ subtotalCentavos: wine.priceCents, botellas: 1 }, envio.umbralCentavos, envio.tablas[wine.selection] ?? []);
 
   const facts = [
     { label: "Tipo", value: TYPE_LABELS[wine.type] },
@@ -99,10 +103,10 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
         priceCurrency: "MXN",
         availability: wine.available ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
         itemCondition: "https://schema.org/NewCondition",
-        // Se vende en kits de 6 botellas de una misma selección (el precio es por botella, igual que en la ficha).
+        // Se vende por botella, desde 1 (el envío de una botella sola es el de la tabla vigente).
         eligibleQuantity: { "@type": "QuantitativeValue", minValue: 1, unitText: "botella" },
         seller: { "@id": ID_NEGOCIO },
-        shippingDetails: ENVIO_INCLUIDO,
+        ...(envioUna.cobroCentavos !== null ? { shippingDetails: envioOferta(envioUna.cobroCentavos) } : {}),
         hasMerchantReturnPolicy: POLITICA_DEVOLUCION,
       },
     },
@@ -141,7 +145,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
 
         <div className={styles.info}>
           <MonoTag>
-            {wine.producer} · {TYPE_LABELS[wine.type]} · Selección {wine.selectionName}
+            {wine.producer} · {TYPE_LABELS[wine.type]} · {etiquetaSeleccion(wine.selectionName)}
           </MonoTag>
           <h1 className={styles.title}>{wine.name}</h1>
           {wine.award && (
@@ -157,24 +161,20 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
               <span className={styles.per}>por botella</span>
             </div>
             <p className={styles.compat}>
-              Es de la selección <strong>{wine.selectionName}</strong>.{" "}
-              {sameSelection.length > 0
-                ? `Mézclalo con ${sameSelection.length} ${sameSelection.length === 1 ? "etiqueta más" : "etiquetas más"} de su selección o repítelo las veces que quieras.`
-                : "Repítelo las veces que quieras en tu kit de 6."}
+              Es de la selección <strong>{wine.selectionName}</strong>. Lleva desde 1 botella; con {formatMXN(envio.umbralCentavos)} o más de esta selección,
+              el envío es gratis.
             </p>
             {wine.available ? (
-              <ButtonLink href={`/arma-tu-kit?vino=${wine.slug}`} size="lg" block>
-                Agregar a mi kit
-              </ButtonLink>
+              <AgregarVinoFicha slug={wine.slug} nombre={wine.name} stock={wine.stock} />
             ) : (
-              <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino para tu kit.</p>
+              <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino de la selección.</p>
             )}
             <ul className={styles.perks}>
               <li>
-                <Icon name="truck" size={18} /> Envío incluido en el precio
+                <Icon name="truck" size={18} /> Envío gratis desde {formatMXN(envio.umbralCentavos)} por selección
               </li>
               <li>
-                <Icon name="box" size={18} /> Kits de {catalog.kitSize} botellas
+                <Icon name="box" size={18} /> Desde 1 botella, hasta {envio.maxBotellas} por compra
               </li>
             </ul>
           </div>
@@ -194,7 +194,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
         <section className={styles.related} aria-labelledby="mismo-kit">
           <NumberedLabel>{wine.selectionName}</NumberedLabel>
           <h2 id="mismo-kit" className={styles.relatedTitle}>
-            Caben en el mismo kit.
+            De la misma selección.
           </h2>
           <ul className={styles.grid}>
             {related.map((w) => (
@@ -203,7 +203,6 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
                   wine={w}
                   state={w.available ? "default" : "sold-out"}
                   href={`/vinos/${w.slug}`}
-                  addHref={`/arma-tu-kit?vino=${w.slug}`}
                 />
               </li>
             ))}
@@ -218,19 +217,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             Viene en {kits.length === 1 ? "este kit" : "estos kits"}.
           </h2>
           <div className={styles.kits}>
-            {kits.map((k) => (
-              <KitCard
-                key={k.slug}
-                name={k.name}
-                selectionName={catalog.selections.find((g) => g.id === k.selection)?.name}
-                lines={k.items}
-                totalCents={k.totalCents}
-                savingsCents={k.savingsCents}
-                imageUrl={k.imageUrl ?? KIT_IMAGES[k.slug]}
-                href={`/arma-tu-kit?kit=${k.slug}&agregar=1`}
-                customizeHref={`/arma-tu-kit?kit=${k.slug}`}
-              />
-            ))}
+            <KitsPrearmados kits={kits} selections={catalog.selections} wines={catalog.wines} envio={envio} />
           </div>
         </section>
       )}

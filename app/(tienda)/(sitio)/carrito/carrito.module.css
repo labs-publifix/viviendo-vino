@@ -16,8 +16,49 @@
 .emptyText { margin: 0 0 var(--s-3); color: var(--muted); }
 
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: start; }
-.kits { display: flex; flex-direction: column; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-.kitItem { display: flex; flex-direction: column; gap: var(--s-3); }
+.emptyActions { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+
+.grupos { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
+.envios { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--t-small); color: var(--muted); }
+.grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.grupoHead { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+.grupoTitulo { margin: 4px 0 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+.grupoEnvio { margin: 0; font-size: var(--t-small); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gratis { color: var(--ok); }
+
+.lineas { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.linea {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-areas: "foto info total" "foto acciones acciones";
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--line);
+}
+.foto { grid-area: foto; align-self: start; width: 56px; aspect-ratio: 880 / 1184; border-radius: 8px; overflow: hidden; background: var(--bg); }
+.foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lineaInfo { grid-area: info; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lineaNombre { font-weight: 600; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+a.lineaNombre:hover { text-decoration: underline; }
+.lineaPrecio { font-size: var(--t-small); color: var(--muted); }
+.lineaAviso { font-size: var(--t-small); color: var(--aviso); font-weight: 600; }
+.lineaAcciones { grid-area: acciones; display: flex; align-items: center; gap: var(--s-3); }
+.lineaTotal { grid-area: total; align-self: start; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 640px) {
+  .linea { grid-template-columns: 64px minmax(0, 1fr) auto auto; grid-template-areas: "foto info acciones total"; }
+  .foto { width: 64px; align-self: center; }
+  .lineaTotal { align-self: center; min-width: 6.5ch; text-align: right; }
+}
 
 .summary {
   display: flex;

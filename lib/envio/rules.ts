@@ -101,6 +101,12 @@ export function avanceEnvioGratis(subtotalCentavos: number, config: ConfigEnvio)
   return Math.max(0, Math.min(1, subtotalCentavos / config.umbralCentavos));
 }
 
+/** Nota de envío de un grupo de botellas de una selección (kits prearmados): "Envío gratis" o su costo. */
+export function notaEnvio(sel: { subtotalCentavos: number; botellas: number }, umbralCentavos: number, tabla: readonly Tarifa[]): { gratis: boolean; cobroCentavos: number | null } {
+  if (sel.subtotalCentavos >= umbralCentavos) return { gratis: true, cobroCentavos: 0 };
+  return { gratis: false, cobroCentavos: escalon(sel.botellas, tabla.length ? tabla : TARIFA_ESTANDAR)?.cobroCentavos ?? null };
+}
+
 // ---------- Panel: validar una tabla capturada ----------
 
 export type TarifaInput = { hasta: string; cobro: string; costo: string };

@@ -75,7 +75,7 @@ export function Showcase() {
         items={[
           { texto: "Envío incluido en todos los kits", enlace: null },
           { texto: "Arma tu kit desde $1,800", enlace: null },
-          { texto: "Arma el tuyo", enlace: "/arma-tu-kit" },
+          { texto: "Ver vinos", enlace: "/vinos" },
         ]}
       />
       <Header cartCount={2} />
@@ -175,11 +175,10 @@ export function Showcase() {
           </div>
         </Section>
 
-        <Section n={6} label="Tarjeta de vino" title="Normal, en tu kit, no cabe y agotado.">
+        <Section n={6} label="Tarjeta de vino" title="Normal y agotado.">
           <div className={styles.cards}>
             <WineCard wine={bySlug("pinot-grigio-delle-venezie-doc-2024")} />
-            <WineCard wine={bySlug("chardonnay-vento-igt-2024")} state="in-kit" quantity={2} />
-            <WineCard wine={bySlug("amarone-della-valpolicella-classico-docg-2017")} state="incompatible" />
+            <WineCard wine={bySlug("chardonnay-vento-igt-2024")} />
             <WineCard wine={{ ...bySlug("rose-extra-dry-921"), available: false }} state="sold-out" />
             <WineCardSkeleton />
           </div>
@@ -206,7 +205,7 @@ export function Showcase() {
           <div className={styles.kits}>
             <KitCard name="Blancos frescos" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} />
             <KitCard name="Burbujas" selectionName="Selección de ejemplo" lines={BURBUJAS.lines} totalCents={BURBUJAS.totalCents} />
-            <KitCard name="Para la parrillada" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} variant="cart" />
+            <KitCard name="Para la parrillada" lines={BLANCOS.lines} totalCents={BLANCOS.totalCents} />
           </div>
         </Section>
 
@@ -239,7 +238,7 @@ export function Showcase() {
           </Heading>
           <p className={styles.darkLede}>Elige seis botellas. Te decimos qué es cada una y para qué sirve.</p>
           <div className={styles.row}>
-            <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
+            <ButtonLink href="/vinos" tone="dark" size="lg">
               Empezar
             </ButtonLink>
             <ButtonLink href="/vinos" variant="secondary" tone="dark" size="lg">

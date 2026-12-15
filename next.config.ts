@@ -24,6 +24,22 @@ const nextConfig: NextConfig = {
     "/quiz/og/*": ["./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff", "./node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff", "./public/brand/logo-fondo-oscuro.svg"],
     "/blog/*/opengraph-image*": ["./content/blog/**/*", "./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff", "./public/img/rafa-avatar.png"],
   },
+  // Venta por botella (15 dic 2026): el armador de kits se quitó. Sus direcciones van al catálogo y a cada ficha; las
+  // que agregaban botellas (?kit=…&agregar=1, ?vinos=) las atiende la página /arma-tu-kit.
+  async redirects() {
+    return [
+      { source: "/arma-tu-kit", has: [{ type: "query", key: "vino", value: "(?<vino>[a-z0-9-]{1,120})" }], destination: "/vinos/:vino", permanent: true },
+      {
+        source: "/arma-tu-kit",
+        missing: [
+          { type: "query", key: "vinos" },
+          { type: "query", key: "agregar" },
+        ],
+        destination: "/vinos",
+        permanent: true,
+      },
+    ];
+  },
   // El preview (dev.viviendovino.com y despliegues de Preview) nunca se indexa,
   // incluidos los archivos estáticos que no pasan por proxy.ts.
   async headers() {

@@ -24,8 +24,11 @@
 }
 .summaryTitle { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
 .kits { display: flex; flex-direction: column; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.kits > li { display: flex; flex-direction: column; gap: var(--s-2); }
 .kitHead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); font-weight: 700; font-size: var(--t-small); }
 .lines { margin: var(--s-1) 0 0; padding: 0; list-style: none; font-size: var(--t-small); color: var(--muted); }
+.lines li { display: flex; justify-content: space-between; gap: var(--s-3); }
+.lines li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .rows { margin: 0; padding-top: var(--s-3); border-top: 1px solid var(--line); }
 .rows div { display: flex; justify-content: space-between; font-size: var(--t-small); }
 .rows dt { color: var(--muted); }

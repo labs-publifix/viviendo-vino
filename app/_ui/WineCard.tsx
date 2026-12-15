@@ -1,40 +1,18 @@
 import Link from "next/link";
 import type { Wine } from "@/lib/catalog/types";
+import { AgregarVino } from "./AgregarVino";
 import { BottlePlaceholder } from "./BottlePlaceholder";
-import { Button, ButtonLink } from "./Button";
-import { Icon } from "./Icon";
 import { Price } from "./Price";
-import { QuantityStepper } from "./QuantityStepper";
 import { MonoTag } from "./Typography";
 import styles from "./WineCard.module.css";
 
-// Tarjeta de vino (Manual · 12). Estados: normal, en tu kit, no cabe en este kit, agotado.
+// Tarjeta de vino (Manual · 12). Venta por botella (15 dic 2026): "Agregar" pone una botella en el carrito. Agotado:
+// atenuada y sin botón.
 
-export type WineCardState = "default" | "in-kit" | "incompatible" | "sold-out";
+export type WineCardState = "default" | "sold-out";
 
-export function WineCard({
-  wine,
-  state = "default",
-  quantity = 0,
-  canAdd = true,
-  href,
-  addHref,
-  onAdd,
-  onIncrement,
-  onDecrement,
-}: {
-  wine: Wine;
-  state?: WineCardState;
-  quantity?: number;
-  canAdd?: boolean;
-  href?: string;
-  /** Sin armador en la página (catálogo, ficha): "Agregar" lleva al armador con el vino elegido. */
-  addHref?: string;
-  onAdd?: () => void;
-  onIncrement?: () => void;
-  onDecrement?: () => void;
-}) {
-  const dimmed = state === "incompatible" || state === "sold-out";
+export function WineCard({ wine, state = wine.available ? "default" : "sold-out", href }: { wine: Wine; state?: WineCardState; href?: string }) {
+  const dimmed = state === "sold-out";
   const title = href ? (
     <Link href={href} className={styles.titleLink}>
       {wine.name}
@@ -44,18 +22,13 @@ export function WineCard({
   );
 
   return (
-    <article className={`${styles.card} ${dimmed ? styles.dimmed : ""} ${state === "in-kit" ? styles.inKit : ""}`}>
+    <article className={`${styles.card} ${dimmed ? styles.dimmed : ""}`}>
       <div className={styles.media}>
         {wine.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- fotos ya optimizadas (scripts/build-photos.mjs)
           <img src={wine.imageUrl} alt={wine.name} width={880} height={1184} loading="lazy" decoding="async" className={styles.photo} />
         ) : (
           <BottlePlaceholder kind={wine.category === "espumosos" ? "sparkling" : "still"} label={wine.name} />
-        )}
-        {state === "in-kit" && (
-          <span className={styles.badge}>
-            <Icon name="check" size={14} /> {quantity} en tu kit
-          </span>
         )}
       </div>
 
@@ -68,27 +41,7 @@ export function WineCard({
 
         <div className={styles.foot}>
           <Price cents={wine.priceCents} compareCents={wine.compareAtCents} size="sm" />
-          {state === "sold-out" ? (
-            <p className={styles.note}>Agotado por ahora</p>
-          ) : state === "incompatible" ? (
-            <p className={styles.note}>No cabe en este kit</p>
-          ) : state === "in-kit" ? (
-            <QuantityStepper
-              value={quantity}
-              label={wine.name}
-              canIncrement={canAdd}
-              onIncrement={onIncrement}
-              onDecrement={onDecrement}
-            />
-          ) : addHref ? (
-            <ButtonLink variant="secondary" href={addHref} aria-label={`Agregar ${wine.name} a mi kit`}>
-              Agregar
-            </ButtonLink>
-          ) : (
-            <Button variant="secondary" onClick={onAdd} disabled={!canAdd} aria-label={`Agregar ${wine.name} a mi kit`}>
-              Agregar
-            </Button>
-          )}
+          {state === "sold-out" ? <p className={styles.note}>Agotado por ahora</p> : <AgregarVino slug={wine.slug} nombre={wine.name} stock={wine.stock} />}
         </div>
       </div>
     </article>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { AgregarVarias } from "@/app/_ui/AgregarVino";
 import { Button, ButtonLink } from "@/app/_ui/Button";
 import { Icon } from "@/app/_ui/Icon";
 import { WineScanLink } from "@/app/_ui/WineScanLink";
@@ -71,7 +72,7 @@ export function Result({
               <Price cents={kit.totalCentavos} size="md" />
               <Savings cents={kit.ahorroCentavos} />
             </div>
-            <p className={styles.small}>6 botellas, envío incluido. En el armador puedes cambiar las que quieras.</p>
+            <p className={styles.small}>6 botellas de una selección. Agrégalas juntas y, en el carrito, cambia las cantidades que quieras.</p>
           </div>
           {own && result.notaOcasion && <p className={styles.occasion}>{result.notaOcasion}</p>}
 
@@ -85,12 +86,14 @@ export function Result({
           )}
 
           {!kit.disponible && (
-            <Notice kind="aviso">Una de estas botellas se agotó desde que se armó la caja. En el armador puedes cambiarla por otra.</Notice>
+            <Notice kind="aviso">Una de estas botellas se agotó desde que se armó la caja. Agrega las demás desde su ficha o elige otra en el catálogo.</Notice>
           )}
           <div className={styles.actions}>
-            <ButtonLink href={kit.armadorUrl} size="lg" block onClick={() => track("carrito", { quiz_id: quizId })}>
-              <Icon name="cart" size={20} /> {own ? "Agregar mi kit al carrito" : "Agregar este kit al carrito"}
-            </ButtonLink>
+            {kit.disponible && (
+              <AgregarVarias items={lineasDe(kit)} nombre={own ? "Tu caja del quiz" : "Caja del quiz"} origen="quiz" size="lg" block onAgregado={() => track("carrito", { quiz_id: quizId })}>
+                <Icon name="cart" size={20} /> Agregar las 6 al carrito
+              </AgregarVarias>
+            )}
             {!own && (
               <ButtonLink href="/quiz?origen=compartido" variant="secondary" size="lg" block>
                 Haz el quiz y descubre tu perfil
@@ -100,8 +103,8 @@ export function Result({
         </section>
       ) : (
         <div className={styles.actions}>
-          <ButtonLink href="/arma-tu-kit" size="lg" block>
-            Armar mi caja en el armador
+          <ButtonLink href="/vinos" size="lg" block>
+            Elegir mis vinos en el catálogo
           </ButtonLink>
         </div>
       )}
@@ -176,6 +179,9 @@ function KitLines({ kit, withReasons }: { kit: ResultKit; withReasons: boolean }
   );
 }
 
+/** Botellas de una caja del quiz, para agregarlas al carrito. */
+const lineasDe = (kit: ResultKit) => kit.lineas.map((l) => ({ slug: l.slug, quantity: l.cantidad }));
+
 function SecondKit({ kit, quizId }: { kit: ResultKit; quizId?: string }) {
   const [open, setOpen] = useState(false);
   const name = TEXTOS.familias[kit.familia];
@@ -203,9 +209,11 @@ function SecondKit({ kit, quizId }: { kit: ResultKit; quizId?: string }) {
       {open && (
         <>
           <KitLines kit={kit} withReasons={false} />
-          <ButtonLink href={kit.armadorUrl} variant="secondary" block onClick={() => track("carrito", { quiz_id: quizId })}>
-            Agregar esta caja al carrito
-          </ButtonLink>
+          {kit.disponible && (
+            <AgregarVarias items={lineasDe(kit)} nombre={`Caja de ${name}`} origen="quiz" variant="secondary" block onAgregado={() => track("carrito", { quiz_id: quizId })}>
+              Agregar las 6 al carrito
+            </AgregarVarias>
+          )}
         </>
       )}
     </section>

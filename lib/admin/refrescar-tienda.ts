@@ -8,7 +8,7 @@ import { siteOrigin } from "./invite";
 // cambio, el servidor visita él mismo las páginas afectadas al terminar la respuesta (after: no hace esperar a
 // quien guardó). En dev pasa la contraseña del preview; con la tienda cerrada las visitas reciben 404 y no pasa nada.
 
-export const PAGINAS_CATALOGO = ["/inicio", "/vinos", "/arma-tu-kit"];
+export const PAGINAS_CATALOGO = ["/inicio", "/vinos"];
 
 export function refrescarTienda(paths: string[]) {
   after(async () => {

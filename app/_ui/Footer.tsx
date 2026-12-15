@@ -83,7 +83,7 @@ export function Footer() {
         <div className={styles.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element -- SVG maestro del logotipo */}
           <img src="/brand/logo-color.svg" alt="Viviendo Vino" width={786} height={250} />
-          <p>Kits de 6 botellas de vino de distintas regiones. Envío incluido.</p>
+          <p>Vino de distintas regiones, desde 1 botella. Envío gratis desde $2,000 por selección.</p>
           <a href={instagram.href} target="_blank" rel="noopener noreferrer" className={styles.instagram}>
             <Icon name="instagram" size={22} />
             {instagram.handle}

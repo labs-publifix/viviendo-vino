@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AgregarVino } from "@/app/_ui/AgregarVino";
 import { Button, ButtonLink } from "@/app/_ui/Button";
 import { Icon } from "@/app/_ui/Icon";
 import { Price } from "@/app/_ui/Price";
@@ -216,9 +217,12 @@ export function ScanResult({ data, preview, onScanAgain }: { data: Data; preview
               )}
             </div>
           </div>
-          <ButtonLink href={rec.enlace} variant="secondary" block>
-            Agregar a mi kit
-          </ButtonLink>
+          <div className={styles.recAcciones}>
+            <ButtonLink href={rec.enlace} variant="link">
+              Ver el vino
+            </ButtonLink>
+            <AgregarVino slug={rec.slug} nombre={rec.nombre} />
+          </div>
         </section>
       )}
 

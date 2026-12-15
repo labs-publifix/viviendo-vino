@@ -1,0 +1,43 @@
+.compacto {
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+.bloque {
+  display: grid;
+  gap: 6px;
+}
+.ficha {
+  display: grid;
+  gap: 10px;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fila > :last-child {
+  flex: 1;
+}
+.error {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--error);
+  text-align: right;
+}
+.ficha .error,
+.bloque .error {
+  text-align: left;
+}
+.ya {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+.ya a {
+  color: var(--accent);
+  font-weight: 600;
+}

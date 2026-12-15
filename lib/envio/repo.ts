@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { CONFIG_ENVIO_INICIAL, TARIFA_ESTANDAR, ordenarTarifa, type ConfigEnvio, type Tarifa } from "./rules";
 
@@ -45,4 +46,19 @@ export async function getDatosEnvio(aliadoIds: readonly string[] = []): Promise<
     config,
     tablaDe: (aliadoId) => (por.get(aliadoId)?.length ? ordenarTarifa(por.get(aliadoId)!) : estandar),
   };
+}
+
+/** Lo que la tienda muestra del envío (umbral y tablas de cobro), con caché: portada, catálogo y fichas. */
+export type EnvioPublico = { umbralCentavos: number; maxBotellas: number; tablas: Record<string, Tarifa[]> };
+
+export async function getEnvioPublico(aliadoIds: readonly string[]): Promise<EnvioPublico> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo", "envios");
+  try {
+    const d = await getDatosEnvio(aliadoIds);
+    return { umbralCentavos: d.config.umbralCentavos, maxBotellas: d.config.maxBotellas, tablas: Object.fromEntries(aliadoIds.map((id) => [id, d.tablaDe(id)])) };
+  } catch {
+    return { umbralCentavos: CONFIG_ENVIO_INICIAL.umbralCentavos, maxBotellas: CONFIG_ENVIO_INICIAL.maxBotellas, tablas: {} };
+  }
 }

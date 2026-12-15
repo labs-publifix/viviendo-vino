@@ -9,11 +9,11 @@ import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { WineScanLink } from "@/app/_ui/WineScanLink";
-import { KitCard } from "@/app/_ui/KitCard";
+import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { Heading, MonoTag, NumberedLabel } from "@/app/_ui/Typography";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog } from "@/lib/catalog/repo";
-import { KIT_IMAGES } from "@/lib/catalog/media";
+import { getEnvioPublico } from "@/lib/envio/repo";
 import { formatMXN } from "@/lib/money";
 import { SOCIAL } from "@/lib/social";
 import { Descubre } from "./Descubre";
@@ -21,31 +21,34 @@ import styles from "./inicio.module.css";
 
 // Portada de la tienda. Con STORE_OPEN=true, proxy.ts la muestra en "/".
 export const metadata: Metadata = seo({
-  titulo: "Vino en línea: arma tu kit de 6 botellas · Viviendo Vino",
-  descripcion: "Arma tu kit de 6 botellas con vinos de distintas regiones: blancos, rosados, tintos y espumosos. El envío a todo México va incluido en el precio.",
+  titulo: "Vino en línea, desde 1 botella · Viviendo Vino",
+  descripcion: "Vinos de distintas regiones desde 1 botella: blancos, rosados, tintos y espumosos. Envío a todo México, gratis desde $2,000 por selección.",
   ruta: "/",
-  tituloSocial: "Viviendo Vino · Arma tu kit de 6 botellas de vino",
+  tituloSocial: "Viviendo Vino · Vino en línea, desde 1 botella",
 });
 
-const STEPS = [
+// Venta por botella (15 dic 2026). El umbral del envío gratis sale de la configuración vigente.
+const pasos = (umbral: string, max: number) => [
   {
     title: "Elige tus vinos",
-    text: "Cada vino es parte de una selección. La primera botella que agregas define la selección de tu kit.",
+    text: `Agrega las botellas que quieras, desde 1 y hasta ${max} por compra. Mezcla tintos, blancos, rosados y espumosos de las selecciones que quieras.`,
   },
   {
-    title: "Llena tus 6 lugares",
-    text: "Mezcla tintos, blancos, rosados y espumosos de la misma selección, y repite los que quieras. El armador te dice cuántas te faltan.",
+    title: "Envío gratis por selección",
+    text: `Cada selección se envía por separado. Con ${umbral} o más de una misma selección, su envío es gratis; si no, ves el costo antes de pagar.`,
   },
   {
     title: "Recíbelo en casa",
-    text: "El precio que ves ya incluye el envío. Sin mínimos de compra y sin cargos al final.",
+    text: "Pagas todo en un solo cobro y te mandamos por correo la guía de cada envío.",
   },
 ];
 
 export default async function TiendaInicio() {
   if (!storeEnabled()) notFound();
   const catalog = await getCatalog();
-  const { selections, categories, kits } = catalog;
+  const { selections, categories, kits, wines } = catalog;
+  const envio = await getEnvioPublico(selections.map((g) => g.id));
+  const umbral = formatMXN(envio.umbralCentavos);
 
   return (
     <>
@@ -65,17 +68,17 @@ export default async function TiendaInicio() {
         <div className={styles.hero}>
           <NumberedLabel tone="dark">Vinos exclusivos de Viviendo Vino</NumberedLabel>
           <h1 id="hero-title" className={styles.heroTitle}>
-            Arma tu <em>kit.</em>
+            Elige tus <em>vinos.</em>
           </h1>
           <p className={styles.heroLede}>
-            Seis botellas elegidas por ti, mezcladas como quieras y con el envío incluido en el precio.
+            Desde una botella, de las selecciones que quieras. Envío a todo México, gratis desde {umbral} por selección.
           </p>
           <div className={styles.heroActions}>
-            <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
-              Arma tu kit
+            <ButtonLink href="/vinos" tone="dark" size="lg">
+              Ver vinos
             </ButtonLink>
-            <ButtonLink href="/vinos" variant="secondary" tone="dark" size="lg">
-              Ver los vinos
+            <ButtonLink href="/vinos#kits" variant="secondary" tone="dark" size="lg">
+              Kits de 6
             </ButtonLink>
           </div>
           <WineScanLink tone="dark" className={styles.heroScan}>
@@ -87,11 +90,11 @@ export default async function TiendaInicio() {
       <section id="como-funciona" className={styles.section} aria-labelledby="como-title">
         <div className={styles.sectionHead}>
           <NumberedLabel n={1}>Cómo funciona</NumberedLabel>
-          <Heading id="como-title">Seis botellas, una regla.</Heading>
-          <p className={styles.lede}>Tu kit lleva vinos de una sola selección. Dentro de ella, mezclas como quieras.</p>
+          <Heading id="como-title">Desde una botella.</Heading>
+          <p className={styles.lede}>Mezcla vinos de distintas selecciones; cada una llega en su propio envío.</p>
         </div>
         <ol className={styles.steps}>
-          {STEPS.map((s, i) => (
+          {pasos(umbral, envio.maxBotellas).map((s, i) => (
             <li key={s.title} className={styles.step}>
               <span className={styles.stepNum} aria-hidden="true">
                 {String(i + 1).padStart(2, "0")}
@@ -120,12 +123,11 @@ export default async function TiendaInicio() {
               {g.description && <p className={styles.groupDesc}>{g.description}</p>}
               <div className={styles.groupFoot}>
                 <div>
-                  <MonoTag>Kit de 6 · envío incluido</MonoTag>
-                  {/* Sin rango de precios (9 dic 2026): el precio del kit se ve al armarlo, botella por botella. */}
-                  <p className={styles.groupInvite}>Tú eliges las 6 botellas y ves el total mientras armas.</p>
+                  <MonoTag>Envío gratis desde {umbral}</MonoTag>
+                  <p className={styles.groupInvite}>Desde 1 botella. Mezcla sus vinos como quieras y combínalos con otras selecciones.</p>
                 </div>
-                <Link href={selections.length > 1 ? `/arma-tu-kit?seleccion=${g.id}` : "/arma-tu-kit"} className={styles.groupLink}>
-                  Armar con {g.name} <Icon name="arrow" size={16} />
+                <Link href="/vinos" className={styles.groupLink}>
+                  Ver sus vinos <Icon name="arrow" size={16} />
                 </Link>
               </div>
             </li>
@@ -159,27 +161,15 @@ export default async function TiendaInicio() {
       {kits.length > 0 && (
         <section className={styles.section} aria-labelledby="kits-title">
           <div className={styles.sectionHead}>
-            <NumberedLabel n={4}>Kits prearmados</NumberedLabel>
+            <NumberedLabel n={4}>Kits de 6</NumberedLabel>
             <Heading id="kits-title">¿Sin tiempo?</Heading>
             <p className={styles.lede}>
-              Elige entre las selecciones recomendadas por Viviendo Vino. Agrégala tal cual a tu carrito o personalízala en el
-              armador.
+              Seis botellas de una selección, elegidas por Viviendo Vino. Se agregan juntas a tu carrito y puedes sumar más
+              vinos.
             </p>
           </div>
           <div className={styles.kits}>
-            {kits.map((k) => (
-              <KitCard
-                key={k.slug}
-                name={k.name}
-                selectionName={selections.find((g) => g.id === k.selection)?.name}
-                lines={k.items}
-                totalCents={k.totalCents}
-                savingsCents={k.savingsCents}
-                imageUrl={k.imageUrl ?? KIT_IMAGES[k.slug]}
-                href={`/arma-tu-kit?kit=${k.slug}&agregar=1`}
-                customizeHref={`/arma-tu-kit?kit=${k.slug}`}
-              />
-            ))}
+            <KitsPrearmados kits={kits} selections={selections} wines={wines} envio={envio} />
           </div>
         </section>
       )}
@@ -192,8 +182,8 @@ export default async function TiendaInicio() {
           <h2 id="cierre-title" className={styles.closingTitle}>
             Tu caja, a tu <em>gusto.</em>
           </h2>
-          <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
-            Empieza tu kit
+          <ButtonLink href="/vinos" tone="dark" size="lg">
+            Ver vinos
           </ButtonLink>
         </div>
 

@@ -24,9 +24,9 @@ const STORE_OPEN = process.env.STORE_OPEN === "true";
 // content="…" que da Google, capturado en Vercel. Es público (va en el HTML); se valida para no inyectar nada más.
 const GOOGLE_VERIFICATION = (process.env.GOOGLE_SITE_VERIFICATION ?? "").trim();
 const VERIFICATION = /^[A-Za-z0-9_-]{20,100}$/.test(GOOGLE_VERIFICATION) ? { google: GOOGLE_VERIFICATION } : undefined;
-const title = STORE_OPEN ? "Viviendo Vino · Vino en kits de 6 botellas" : "Viviendo Vino · Lista de espera";
+const title = STORE_OPEN ? "Viviendo Vino · Vino por botella, de distintas regiones" : "Viviendo Vino · Lista de espera";
 const description = STORE_OPEN
-  ? "Arma tu kit de 6 botellas con vinos de distintas regiones. El envío a todo México va incluido en el precio."
+  ? "Vinos de distintas regiones, desde 1 botella. Envío a todo México, gratis desde $2,000 por selección."
   : `Tienda en línea de kits de 6 botellas de vino, armados por ti. Abrimos el ${launch.day}. Apúntate y llévate un descorchador Viviendo Vino con tu primer kit.`;
 
 export const metadata: Metadata = {

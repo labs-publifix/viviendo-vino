@@ -23,14 +23,15 @@ import { CONTACTO } from "@/lib/contacto";
 const CONTACTO_CORREO = CONTACTO.correo.texto;
 import { MX_STATES, checkoutSchema, fieldErrors, type CheckoutField, type FieldErrors } from "@/lib/checkout/schema";
 import { APARTADO_MINUTOS, huellaCarrito, textoFaltante, type Faltante } from "@/lib/inventario/rules";
-import { KIT_SIZE } from "@/lib/kit/rules";
 import { formatMXN } from "@/lib/money";
 import { useHydrated } from "@/lib/use-hydrated";
+import { EnvioGratisBarra } from "@/app/_ui/EnvioGratisBarra";
 import { Apartado, type ApartadoVista } from "./Apartado";
 import { CodigoDescuento, type CodigoAplicado } from "./CodigoDescuento";
 import { FechaNacimiento } from "./FechaNacimiento";
 import { PagoTarjeta, Reto3DS, type DatosBrick } from "./PagoTarjeta";
 import styles from "./checkout.module.css";
+import { etiquetaSeleccion } from "@/lib/seleccion";
 
 // Checkout en dos pasos. 1) Datos de contacto, envío y mayoría de edad. 2) "Continuar al pago": el servidor revisa
 // todo, aparta las botellas 30 minutos (/api/checkout/apartar) y aparece la cuenta regresiva junto al pago. Si el
@@ -73,8 +74,9 @@ function readForm(form: HTMLFormElement) {
 
 export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpPublicKey: string | null }) {
   const hydrated = useHydrated();
-  const { kits } = useCart();
-  const validation = useCartValidation(kits, hydrated);
+  const { lineas, botellas } = useCart();
+  const validation = useCartValidation(lineas, hydrated);
+  const c = validation.carrito;
   const [errors, setErrors] = useState<FieldErrors>({});
   const [result, setResult] = useState<Result>(null);
   const [checking, setChecking] = useState(false);
@@ -93,7 +95,8 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
   const [confirmando, setConfirmando] = useState(false);
   const [vencido, setVencido] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const huella = huellaCarrito(kits);
+  // Mismo cálculo que el servidor para un carrito por botella (lib/inventario/apartado.ts).
+  const huella = huellaCarrito([{ items: lineas }]);
   // Código de descuento: el campo solo existe si hay campañas activas; el descuento lo calcula el servidor.
   const [codigosActivos, setCodigosActivos] = useState(false);
   const [aplicado, setAplicado] = useState<CodigoAplicado | null>(null);
@@ -106,10 +109,10 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
     if (paso !== "datos") window.scrollTo({ top: 0, behavior: "instant" });
   }, [paso]);
 
-  const ready = validation.status === "done";
-  // Una caja por selección (cada aliado envía lo suyo).
-  const cajas = new Set(validation.kits.flatMap((k) => (k.ok ? [k.selection] : []))).size;
-  const cartOk = ready && validation.kits.length === kits.length && validation.kits.every((k) => k.ok) && validation.stockIssues.length === 0;
+  const ready = validation.status === "done" && c !== null;
+  // Un envío por selección (cada aliado envía lo suyo).
+  const envios = c?.grupos.length ?? 0;
+  const cartOk = ready && c.ok && c.botellas > 0 && c.stockIssues.length === 0;
 
   const vista = (a: { expiraAt: string | null; renovaciones: number; maxRenovaciones: number; limite?: boolean }, serverNow: string): ApartadoVista => ({
     expiraAt: a.expiraAt,
@@ -121,7 +124,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
 
   // Al volver al checkout con el mismo carrito: si sus botellas siguen apartadas, se ve cuánto tiempo queda.
   useEffect(() => {
-    if (!hydrated || kits.length === 0) return;
+    if (!hydrated || lineas.length === 0) return;
     const guardado = leerApartado();
     if (!guardado || guardado.huella !== huella) return;
     let vivo = true;
@@ -147,13 +150,13 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
   // GA4: inicio del checkout (una vez por visita, con el carrito ya cargado).
   const midioCheckout = useRef(false);
   useEffect(() => {
-    if (!hydrated || kits.length === 0 || midioCheckout.current) return;
+    if (!hydrated || lineas.length === 0 || midioCheckout.current) return;
     midioCheckout.current = true;
-    evento("begin_checkout", { currency: "MXN", items: kits.flatMap((k) => k.items.map((i) => ({ item_id: i.slug, quantity: i.quantity }))) });
-  }, [hydrated, kits]);
+    evento("begin_checkout", { currency: "MXN", items: lineas.map((i) => ({ item_id: i.slug, quantity: i.quantity })) });
+  }, [hydrated, lineas]);
 
   function terminar(folioPedido: string, prueba: boolean) {
-    if (!prueba) evento("purchase", { transaction_id: folioPedido, currency: "MXN", ...(totalPago !== null ? { value: pesos(totalPago) } : {}), kits: kits.length });
+    if (!prueba) evento("purchase", { transaction_id: folioPedido, currency: "MXN", ...(totalPago !== null ? { value: pesos(totalPago) } : {}), botellas });
     borrarApartado();
     borrarCodigo();
     cart.clear();
@@ -239,7 +242,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
       const res = await fetch("/api/checkout/codigo", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ codigo, kits: kits.map((k) => ({ id: k.id, items: k.items })), email: email || undefined, previo: guardado ? { id: guardado.id, token: guardado.token } : undefined }),
+        body: JSON.stringify({ codigo, lineas, email: email || undefined, previo: guardado ? { id: guardado.id, token: guardado.token } : undefined }),
       });
       const body = await res.json().catch(() => null);
       if (body?.ok) {
@@ -267,7 +270,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
   // (el descuento cambia con el carrito).
   const revisado = useRef<string | null>(null);
   useEffect(() => {
-    if (!hydrated || kits.length === 0 || revisado.current === huella) return;
+    if (!hydrated || lineas.length === 0 || revisado.current === huella) return;
     revisado.current = huella;
     let vivo = true;
     fetch("/api/checkout/codigo")
@@ -303,7 +306,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
       const res = await fetch("/api/checkout/apartar", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ customer: data, kits: kits.map((k) => ({ id: k.id, items: k.items })), previo: guardado ? { id: guardado.id, token: guardado.token } : undefined, codigo: aplicado?.codigo ?? null, carrito: carritoId() }),
+        body: JSON.stringify({ customer: data, lineas, previo: guardado ? { id: guardado.id, token: guardado.token } : undefined, codigo: aplicado?.codigo ?? null, carrito: carritoId() }),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body) throw new Error(body?.error ?? "No pudimos revisar tus datos. Intenta de nuevo.");
@@ -397,11 +400,11 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
           <p>
             {folio.includes(" y ") ? (
               <>
-                Tus números de pedido son <span className={styles.folio}>{folio}</span>, uno por selección. Te avisaremos por correo cuando salga cada caja.
+                Tus números de pedido son <span className={styles.folio}>{folio}</span>, uno por selección. Te avisaremos por correo cuando salga cada envío.
               </>
             ) : (
               <>
-                Tu número de pedido es <span className={styles.folio}>{folio}</span>. Te avisaremos por correo otra vez cuando tu caja salga.
+                Tu número de pedido es <span className={styles.folio}>{folio}</span>. Te avisaremos por correo otra vez cuando salga tu envío.
               </>
             )}
           </p>
@@ -432,15 +435,15 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
     );
   }
 
-  if (kits.length === 0) {
+  if (lineas.length === 0) {
     return (
       <div className={styles.page}>
         <Intro />
         <div className={styles.empty}>
           <p className={styles.emptyTitle}>Tu carrito está vacío.</p>
-          <p className={styles.muted}>Arma un kit de {KIT_SIZE} botellas para continuar.</p>
-          <ButtonLink href="/arma-tu-kit" size="lg">
-            Arma tu kit
+          <p className={styles.muted}>Compra desde 1 botella para continuar.</p>
+          <ButtonLink href="/vinos" size="lg">
+            Ver vinos
           </ButtonLink>
         </div>
       </div>
@@ -491,7 +494,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
                     <PagoTarjeta
                       key={intento}
                       publicKey={mpPublicKey}
-                      montoCentavos={totalPago ?? validation.totalCents - (aplicado?.descuento ?? 0)}
+                      montoCentavos={totalPago ?? (c ? c.totalCents - (aplicado?.descuento ?? 0) : 0)}
                       email={datos.email}
                       onPagar={pagarTarjeta}
                     />
@@ -663,40 +666,43 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
             </p>
           ) : validation.status === "error" ? (
             <Notice kind="error">{validation.error} Recarga la página para intentar de nuevo.</Notice>
-          ) : (
+          ) : c ? (
             <ul className={styles.kits}>
-              {validation.kits.map((k, i) => (
-                <li key={k.id ?? i}>
-                  {k.ok ? (
-                    <>
-                      <div className={styles.kitHead}>
+              {c.grupos.map((g, i) => (
+                <li key={g.selection}>
+                  <div className={styles.kitHead}>
+                    <span>
+                      {envios > 1 ? `Envío ${i + 1} · ` : ""}
+                      {g.selectionName ? etiquetaSeleccion(g.selectionName) : "Tu envío"}
+                    </span>
+                    <span className={g.envio?.gratis ? styles.included : undefined}>
+                      {g.envio === null ? "—" : g.envio.gratis ? "Envío gratis" : `Envío ${formatMXN(g.envio.clienteCentavos)}`}
+                    </span>
+                  </div>
+                  <ul className={styles.lines}>
+                    {g.lines.map((l) => (
+                      <li key={l.slug}>
                         <span>
-                          Kit {i + 1}
-                          {k.selectionName ? ` · ${k.selectionName}` : ""}
+                          {l.quantity}× {l.name}
                         </span>
-                        <Price cents={k.totalCents} size="sm" unit="" />
-                      </div>
-                      <ul className={styles.lines}>
-                        {k.lines.map((l) => (
-                          <li key={l.slug}>
-                            {l.quantity}× {l.name}
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : (
-                    <Notice kind="error" title={`Kit ${i + 1}`}>
-                      {k.message} <Link href="/carrito">Corrígelo en el carrito</Link>.
-                    </Notice>
-                  )}
+                        <span>{formatMXN(l.subtotalCents)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {g.envio && !g.envio.gratis && <EnvioGratisBarra subtotalCentavos={g.subtotalCents} umbralCentavos={c.umbralCentavos} />}
                 </li>
               ))}
             </ul>
+          ) : null}
+          {ready && c.error && (
+            <Notice kind="error">
+              {c.error} <Link href="/carrito">Corrígelo en el carrito</Link>.
+            </Notice>
           )}
 
-          {ready && cajas > 1 && (
+          {ready && envios > 1 && (
             <p className={styles.muted}>
-              Tu compra llega en {cajas} cajas, una por selección. Pagas todo en un solo cobro y cada caja trae su propia guía de envío.
+              Tu compra llega en {envios} envíos, uno por selección. Pagas todo en un solo cobro y cada envío trae su propia guía.
             </p>
           )}
 
@@ -706,23 +712,29 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
           )}
 
           <dl className={styles.rows}>
+            <div>
+              <dt>
+                {botellas} {botellas === 1 ? "botella" : "botellas"}
+              </dt>
+              <dd>{ready ? formatMXN(c.subtotalCents) : "—"}</dd>
+            </div>
+            <div>
+              <dt>Envío{envios > 1 ? ` (${envios} envíos)` : ""}</dt>
+              <dd className={ready && c.envioCents === 0 ? styles.included : undefined}>{ready ? (c.envioCents === 0 ? "Gratis" : formatMXN(c.envioCents)) : "—"}</dd>
+            </div>
             {aplicado && (
               <div>
                 <dt>Descuento ({aplicado.codigo})</dt>
                 <dd className={styles.descuento}>−{formatMXN(aplicado.descuento)}</dd>
               </div>
             )}
-            <div>
-              <dt>Envío</dt>
-              <dd className={styles.included}>Incluido</dd>
-            </div>
           </dl>
           <div className={styles.total}>
             <span>Total</span>
-            {ready ? <Price cents={validation.totalCents - (aplicado?.descuento ?? 0)} size="lg" /> : <span className={styles.muted}>—</span>}
+            {ready ? <Price cents={totalPago ?? c.totalCents - (aplicado?.descuento ?? 0)} size="lg" /> : <span className={styles.muted}>—</span>}
           </div>
 
-          {ready && validation.stockIssues.length > 0 && (
+          {ready && c.stockIssues.length > 0 && (
             <Notice kind="aviso">
               Algunas botellas ya no alcanzan. <Link href="/carrito">Revísalo en el carrito</Link>.
             </Notice>

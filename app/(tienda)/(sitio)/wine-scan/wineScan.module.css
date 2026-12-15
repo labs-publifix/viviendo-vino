@@ -232,3 +232,4 @@
 .votes button:active { background: rgb(10 2 6 / 0.06); }
 .votes button:focus-visible { outline: var(--focus); outline-offset: 2px; }
 .closing { font-size: var(--t-small); color: var(--muted); text-align: center; }
+.recAcciones { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; }

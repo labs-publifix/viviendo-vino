@@ -71,8 +71,8 @@ export default async function Blog() {
             ¿Ya sabes qué vas a descorchar?
           </h2>
           <div className={styles.closingActions}>
-            <ButtonLink href="/arma-tu-kit" tone="dark" size="lg">
-              Armar mi kit
+            <ButtonLink href="/vinos" tone="dark" size="lg">
+              Ver vinos
             </ButtonLink>
             <ButtonLink href="/quiz" variant="secondary" tone="dark" size="lg">
               Hacer el quiz

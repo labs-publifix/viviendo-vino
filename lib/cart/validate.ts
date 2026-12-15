@@ -102,6 +102,8 @@ export async function validarCarritoBotellas(lineas: readonly Linea[], propias?:
   const datos = await getDatosEnvio(catalog.selections.map((g) => g.id));
   const base = { maxBotellas: datos.config.maxBotellas, umbralCentavos: datos.config.umbralCentavos };
   const vacio = { grupos: [], botellas: 0, subtotalCents: 0, envioCents: 0, totalCents: 0, stockIssues: [], ...base };
+  // Interruptor de la venta por botella (Configuración › Envíos): apagado, no se aparta ni se cobra por botella.
+  if (!datos.ventaPorBotella) return { ok: false, error: "Estamos actualizando la tienda. Vuelve a intentar en unos minutos.", ...vacio };
 
   const v = validarLineas(lineas, wines, datos.config.maxBotellas);
   if (!v.ok) return { ok: v.error === "empty", ...(v.error === "empty" ? {} : { error: v.message }), ...vacio };

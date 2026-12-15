@@ -242,9 +242,9 @@ function AnuncioForm({ item, desde, onDone }: { item?: Item; desde: number | nul
         inputMode="url"
         autoComplete="off"
         spellCheck={false}
-        placeholder="/arma-tu-kit"
+        placeholder="/vinos"
         error={e.enlace}
-        hint="Si lo llenas, el mensaje se vuelve liga. Una página de la tienda (/arma-tu-kit) o un enlace https."
+        hint="Si lo llenas, el mensaje se vuelve liga. Una página de la tienda (/vinos) o un enlace https."
       />
       <fieldset className={styles.fieldset}>
         <legend>Cuándo se ve</legend>

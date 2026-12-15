@@ -1,0 +1,34 @@
+.barra {
+  display: grid;
+  gap: 8px;
+}
+.texto {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+.texto strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+.pista {
+  height: 6px;
+  border-radius: var(--vv-radius-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+.relleno {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--vv-vino);
+  transition: width var(--vv-dur) var(--vv-ease);
+}
+.listo {
+  background: var(--ok);
+}
+@media (prefers-reduced-motion: reduce) {
+  .relleno {
+    transition: none;
+  }
+}
