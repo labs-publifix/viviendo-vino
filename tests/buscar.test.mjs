@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buscarVinos, buscarArticulos, normalizar, palabras, sugerencias } from "../lib/buscar/rules.ts";
+import { buscarVinos, buscarArticulos, normalizar, palabras, sugerencias, uvasSugeridas, UVAS_SUGERIDAS } from "../lib/buscar/rules.ts";
 
 const v = (slug, nombre, tipo, extra = {}) => ({
   slug,
@@ -87,6 +87,13 @@ test("artículos por título y extracto", () => {
   ];
   assert.deepEqual(buscarArticulos(arts, "prosecco").map((a) => a.slug), ["prosecco"]);
   assert.deepEqual(buscarArticulos(arts, "espumoso").map((a) => a.slug), ["prosecco", "temperatura"]);
+});
+
+test("uvas sugeridas: la lista de Rafa, en su orden y solo las que encuentran vinos", () => {
+  assert.deepEqual([...UVAS_SUGERIDAS], ["Chardonnay", "Cabernet Sauvignon", "Merlot", "Montepulciano", "Traminer", "Falanghina", "Soave", "Nebbiolo", "Sangiovese"]);
+  const s = uvasSugeridas(VINOS);
+  assert.ok(s.every((u) => buscarVinos(VINOS, u, 1).length > 0));
+  assert.deepEqual(s, UVAS_SUGERIDAS.filter((u) => s.includes(u)));
 });
 
 test("sugerencias: uvas y regiones con más vinos disponibles", () => {

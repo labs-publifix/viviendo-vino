@@ -182,6 +182,24 @@ export function sugerencias(vinos: VinoBuscable[], cuantas = 6): string[] {
     .map((x) => x.texto);
 }
 
+/** Las uvas que Rafa eligió para el buscador vacío, en su orden. */
+export const UVAS_SUGERIDAS = [
+  "Chardonnay",
+  "Cabernet Sauvignon",
+  "Merlot",
+  "Montepulciano",
+  "Traminer",
+  "Falanghina",
+  "Soave",
+  "Nebbiolo",
+  "Sangiovese",
+] as const;
+
+/** Las uvas sugeridas que hoy encuentran al menos un vino (así nunca hay un atajo que no lleve a nada). */
+export function uvasSugeridas(vinos: VinoBuscable[]): string[] {
+  return UVAS_SUGERIDAS.filter((u) => buscarVinos(vinos, u, 1).length > 0);
+}
+
 /** Un vino del catálogo, en la forma que usa el buscador (solo datos que la tienda ya muestra). */
 export function aBuscable(w: Wine): VinoBuscable {
   return {

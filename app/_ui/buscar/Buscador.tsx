@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { buscarArticulos, buscarVinos, sugerencias, type IndiceBusqueda, type VinoBuscable } from "@/lib/buscar/rules";
+import { buscarArticulos, buscarVinos, uvasSugeridas, type IndiceBusqueda, type VinoBuscable } from "@/lib/buscar/rules";
 import { formatMXN } from "@/lib/money";
 import { etiquetaSeleccion } from "@/lib/seleccion";
 import { AgregarVino } from "../AgregarVino";
@@ -92,7 +92,7 @@ export function Buscador({ className, onOpen }: { className?: string; onOpen?: (
 
   const vinos = useMemo(() => (indice ? buscarVinos(indice.vinos, q) : []), [indice, q]);
   const articulos = useMemo(() => (indice ? buscarArticulos(indice.articulos, q) : []), [indice, q]);
-  const atajos = useMemo(() => (indice ? sugerencias(indice.vinos) : []), [indice]);
+  const atajos = useMemo(() => (indice ? uvasSugeridas(indice.vinos) : []), [indice]);
   const visibles = vinos.slice(0, MAX_VINOS);
   const hayQ = q.trim().length > 0;
   const todos = `/vinos?q=${encodeURIComponent(q.trim())}#vinos`;
@@ -241,7 +241,7 @@ export function Buscador({ className, onOpen }: { className?: string; onOpen?: (
                 {atajos.length > 0 && (
                   <section aria-labelledby={`${id}-atajos`}>
                     <h2 id={`${id}-atajos`} className={styles.titulo}>
-                      Uvas y regiones
+                      Uvas
                     </h2>
                     <ul className={styles.chips}>
                       {atajos.map((s) => (
