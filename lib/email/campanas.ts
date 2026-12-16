@@ -1,4 +1,5 @@
 import "server-only";
+import { CONTACTO } from "@/lib/contacto";
 import { SITE_URL } from "@/lib/site";
 import { renderBrandEmail, type BrandEmail } from "./brand-layout";
 
@@ -10,9 +11,14 @@ export type Campana = {
   id: "c1" | "c2";
   /** Nombre para el equipo. */
   name: string;
+  /** "all": toda la lista activa · "not_purchased": solo quien todavía no compra. */
+  audience: "all" | "not_purchased";
   subject: string;
   content: Omit<BrandEmail, "title" | "unsubscribeUrl">;
 };
+
+// Por qué lo recibe y quién lo manda (con domicilio, como piden las buenas prácticas de correo).
+const RAZON = `Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic. Viviendo Vino · ${CONTACTO.domicilio.texto}`;
 
 const utm = (campana: string) => `utm_source=lista-de-espera&utm_medium=email&utm_campaign=${campana}`;
 
@@ -20,6 +26,7 @@ export const CAMPANAS: Campana[] = [
   {
     id: "c1",
     name: "Desde 1 botella",
+    audience: "all",
     subject: "Ya puedes pedir desde 1 botella",
     content: {
       preheader: "Te escribimos porque te uniste a la lista de espera de Viviendo Vino. Esto es lo nuevo en la tienda.",
@@ -39,29 +46,30 @@ export const CAMPANAS: Campana[] = [
       secondary: { label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("desde-1-botella")}` },
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
       reason:
-        "Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic.",
+        RAZON,
     },
   },
   {
     id: "c2",
-    name: "Desde 1 botella (visual)",
-    subject: "Ya puedes pedir desde 1 botella",
+    name: "Cuatro para empezar (visual, a los 7 días)",
+    audience: "not_purchased",
+    subject: "Cuatro vinos para empezar, desde 1 botella",
     content: {
-      preheader: "Te escribimos porque te uniste a la lista de espera de Viviendo Vino. Esto es lo nuevo en la tienda.",
+      preheader: "Una selección corta para tu primera botella, y Wine Scan para encontrar un vino parecido al que ya te gusta.",
       hero: { src: "/email/campana/rafa.jpg", alt: "Rafa Aguirre con una copa de vino blanco en una comida al aire libre", width: 1200, height: 800 },
       eyebrow: "Para la lista de espera",
-      heading: "Ya puedes pedir desde 1 botella.",
+      heading: "Cuatro vinos para empezar.",
       paragraphs: [
         "Hola:",
-        "Hace unas semanas te registraste en la lista de espera de Viviendo Vino. Te escribimos por eso: este correo es solo para las personas que se apuntaron.",
-        "Hoy tenemos una gran noticia: a partir de hoy puedes comprar en nuestra tienda desde 1 botella. Ya no tienes que armar una caja de 6. Eliges los vinos que quieras, de la selección que quieras, y los pagas juntos en un solo cobro.",
+        "La semana pasada te contamos que en Viviendo Vino ya puedes pedir desde 1 botella. Te escribimos de nuevo porque estás en nuestra lista de espera, y esta vez queremos ayudarte a elegir.",
+        "Si no sabes por dónde empezar, aquí van cuatro vinos de la selección de Rafa: uno para cada momento.",
       ],
       vinosTitulo: "Cuatro para empezar",
       vinos: [
-        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "{precio:merlot-veneto-igt-2024}", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("desde-1-botella")}` },
-        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "{precio:pinot-grigio-delle-venezie-doc-2024}", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("desde-1-botella")}` },
-        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "{precio:prosecco-doc-spumante-brut-imperial}", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("desde-1-botella")}` },
-        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "{precio:amarone-della-valpolicella-classico-docg-2017}", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("desde-1-botella")}` },
+        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "{precio:merlot-veneto-igt-2024}", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("cuatro-para-empezar")}` },
+        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "{precio:pinot-grigio-delle-venezie-doc-2024}", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("cuatro-para-empezar")}` },
+        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "{precio:prosecco-doc-spumante-brut-imperial}", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("cuatro-para-empezar")}` },
+        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "{precio:amarone-della-valpolicella-classico-docg-2017}", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("cuatro-para-empezar")}` },
       ],
       pasosTitulo: "Así funciona ahora",
       pasos: [
@@ -71,15 +79,14 @@ export const CAMPANAS: Campana[] = [
       ],
       extrasTitulo: "Descubre más en la tienda",
       extras: [
-        { etiqueta: "Nuevo · Wine Scan", titulo: "¿Te gustó un vino? Escanea su etiqueta.", texto: "Toma una foto de la etiqueta de cualquier vino, en un restaurante o en casa, y te sugerimos uno parecido de nuestras selecciones.", label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("desde-1-botella")}` },
-        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Contesta ocho preguntas sobre lo que te gusta y te sugerimos tus vinos. Toma unos 90 segundos.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("desde-1-botella")}` },
-        { etiqueta: "Blog", titulo: "Historias de cada botella", texto: "Qué vino regalar en Navidad, cuántas botellas comprar para tu cena y la historia de cada vino de la selección.", label: "Leer el blog", url: `${SITE_URL}/blog?${utm("desde-1-botella")}` },
+        { etiqueta: "Nuevo · Wine Scan", titulo: "¿Te gustó un vino? Escanea su etiqueta.", texto: "Toma una foto de la etiqueta de cualquier vino, en un restaurante o en casa, y te sugerimos uno parecido de nuestras selecciones.", label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("cuatro-para-empezar")}` },
+        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Contesta ocho preguntas sobre lo que te gusta y te sugerimos tus vinos. Toma unos 90 segundos.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("cuatro-para-empezar")}` },
+        { etiqueta: "Blog", titulo: "Historias de cada botella", texto: "Qué vino regalar en Navidad, cuántas botellas comprar para tu cena y la historia de cada vino de la selección.", label: "Leer el blog", url: `${SITE_URL}/blog?${utm("cuatro-para-empezar")}` },
       ],
-      closing: ["Si es para Navidad o Año Nuevo, pide con tiempo."],
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
-      cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("desde-1-botella")}` },
+      cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("cuatro-para-empezar")}` },
       reason:
-        "Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic.",
+        RAZON,
     },
   },
 ];

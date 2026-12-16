@@ -1,0 +1,47 @@
+name: Campaña a la lista de espera
+
+# Se lanza a mano (Actions › Campaña a la lista de espera › Run workflow).
+# Primero "conteo" (no envía), luego "prueba" (un correo a hola@viviendovino.com) y al final "enviar".
+on:
+  workflow_dispatch:
+    inputs:
+      campana:
+        description: "Campaña: c1 = Desde 1 botella · c2 = Cuatro para empezar"
+        required: true
+        type: choice
+        options: [c1, c2]
+      modo:
+        description: "conteo (no envía) · prueba (solo a hola@) · enviar (a la lista)"
+        required: true
+        default: conteo
+        type: choice
+        options: [conteo, prueba, enviar]
+      confirmar:
+        description: "Solo para enviar: escribe otra vez el id de la campaña (c1 o c2)"
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: campana-lista
+  cancel-in-progress: false
+
+jobs:
+  campana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Llamar al envío de la campaña
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          CAMPANA: ${{ inputs.campana }}
+          MODO: ${{ inputs.modo }}
+          CONFIRMAR: ${{ inputs.confirmar }}
+        run: |
+          if [ -z "${CRON_SECRET}" ]; then echo "CRON_SECRET no está configurado en el repo."; exit 1; fi
+          curl --fail-with-body -sS -m 300 -X POST \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            --get --data-urlencode "campana=${CAMPANA}" --data-urlencode "modo=${MODO}" --data-urlencode "confirmar=${CONFIRMAR}" \
+            https://www.viviendovino.com/api/cron/campana
+          echo
