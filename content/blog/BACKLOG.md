@@ -375,7 +375,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Artículo |
 | Categoría | Historias de botella |
 | Clúster | H · Historias de botella |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `amarone-della-valpolicella-que-es` |
 | URL canónica | https://www.viviendovino.com/blog/amarone-della-valpolicella-que-es |
 | Keyword principal | qué es el amarone |
@@ -396,7 +396,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Guía · Guía N.º 03 |
 | Categoría | Ocasiones y regalos |
 | Clúster | C · Ocasiones, regalos y compra |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `cuantas-botellas-de-vino-por-persona` |
 | URL canónica | https://www.viviendovino.com/blog/cuantas-botellas-de-vino-por-persona |
 | Keyword principal | cuántas botellas de vino por persona |
@@ -417,7 +417,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Artículo |
 | Categoría | Historias de botella |
 | Clúster | H · Historias de botella |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `rose-extra-dry-espumoso-rosado` |
 | URL canónica | https://www.viviendovino.com/blog/rose-extra-dry-espumoso-rosado |
 | Keyword principal | espumoso rosado |
@@ -438,7 +438,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Artículo |
 | Categoría | Aprende |
 | Clúster | A · Aprende lo básico |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `como-abrir-una-botella-de-espumoso` |
 | URL canónica | https://www.viviendovino.com/blog/como-abrir-una-botella-de-espumoso |
 | Keyword principal | cómo abrir un espumoso |
@@ -459,7 +459,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Artículo |
 | Categoría | Historias de botella |
 | Clúster | H · Historias de botella |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `valpolicella-ripasso-que-es` |
 | URL canónica | https://www.viviendovino.com/blog/valpolicella-ripasso-que-es |
 | Keyword principal | qué es el ripasso |
@@ -480,7 +480,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Tipo | Artículo |
 | Categoría | Ocasiones y regalos |
 | Clúster | C · Ocasiones, regalos y compra |
-| Estado | Idea aprobada |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
 | Slug | `brindis-de-ano-nuevo-que-espumoso-elegir` |
 | URL canónica | https://www.viviendovino.com/blog/brindis-de-ano-nuevo-que-espumoso-elegir |
 | Keyword principal | qué espumoso comprar para año nuevo |
