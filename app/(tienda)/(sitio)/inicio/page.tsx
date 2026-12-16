@@ -68,7 +68,7 @@ export default async function TiendaInicio() {
           <p className={styles.heroLede}>Más de 20 años recorriendo bodegas para elegir vinos con algo que contar.</p>
           <div className={styles.heroActions}>
             <ButtonLink href="/vinos" tone="dark" size="lg">
-              Ver vinos
+              Ver todos los vinos
             </ButtonLink>
             <WineScanLink tone="dark" className={styles.heroScan}>
               ¿Tienes una botella enfrente? Escanéala
@@ -109,6 +109,15 @@ export default async function TiendaInicio() {
               </li>
             ))}
           </ul>
+          {/* Después de ver los destacados, el siguiente paso natural: el catálogo completo. */}
+          <div className={styles.verTodos}>
+            <ButtonLink href="/vinos" variant="secondary" size="lg">
+              Ver todos los vinos <Icon name="arrow" size={18} />
+            </ButtonLink>
+            <MonoTag>
+              {wines.filter((w) => w.available).length} vinos disponibles · desde 1 botella
+            </MonoTag>
+          </div>
         </section>
       )}
 
@@ -175,6 +184,12 @@ export default async function TiendaInicio() {
           <div className={styles.kits}>
             <KitsPrearmados kits={kits} selections={selections} wines={wines} envio={envio} />
           </div>
+          <div className={styles.verTodos}>
+            <p className={styles.verTodosPregunta}>¿Prefieres elegir tú, botella por botella?</p>
+            <ButtonLink href="/vinos" variant="secondary" size="lg">
+              Ver todos los vinos <Icon name="arrow" size={18} />
+            </ButtonLink>
+          </div>
         </section>
       )}
 
@@ -187,7 +202,7 @@ export default async function TiendaInicio() {
             El vino se disfruta más cuando se <em>comparte.</em>
           </h2>
           <ButtonLink href="/vinos" tone="dark" size="lg">
-            Ver vinos
+            Ver todos los vinos
           </ButtonLink>
         </div>
 

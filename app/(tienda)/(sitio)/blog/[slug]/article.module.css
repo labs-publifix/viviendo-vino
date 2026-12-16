@@ -241,3 +241,27 @@
   .related { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .closing { flex-direction: row; align-items: center; justify-content: space-between; }
 }
+
+/* La voz de Rafa dentro del artículo (16 dic 2026): la tarjeta de la ficha y, abajo, el vino para agregarlo. */
+.vozArticulo { margin: var(--s-6) 0 var(--s-7); }
+.vozVino {
+  grid-column: 1 / -1; /* dentro de la tarjeta de la voz (cuadrícula de 2 columnas), a todo el ancho */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.vozArticulo > .vozVino { margin-top: 0; padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.vozVinoEnlace { display: flex; align-items: center; gap: var(--s-3); min-width: 0; color: inherit; text-decoration: none; border-radius: 8px; }
+.vozVinoEnlace img { flex: none; width: 44px; height: 60px; object-fit: contain; border-radius: 6px; background: rgb(10 2 6 / 0.05); }
+.vozVinoEnlace > span { display: grid; gap: 2px; min-width: 0; }
+.vozVinoEnlace:hover .vozVinoNombre { color: var(--vv-vino); text-decoration: underline; text-underline-offset: 3px; }
+.vozVinoEnlace:focus-visible { outline: var(--focus); outline-offset: 3px; }
+.vozVinoNombre { font-weight: 700; line-height: 1.3; }
+.vozVinoSel { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.vozVinoCompra { display: flex; align-items: center; gap: var(--s-3); margin-left: auto; }
+.vozVinoAgotado { color: var(--muted); font-size: var(--t-small); }

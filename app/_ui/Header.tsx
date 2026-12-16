@@ -7,11 +7,12 @@ import { SERVICIOS_ENLACES } from "@/lib/servicios/enlaces";
 import { ButtonLink } from "./Button";
 import { SocialLinks } from "./SocialLinks";
 import { Icon } from "./Icon";
+import { Buscador } from "./buscar/Buscador";
 import styles from "./Header.module.css";
 
 // Encabezado (reestructura del 16 dic 2026), ordenado por objetivo: Vinos (comprar), Descubrir (ayuda para elegir)
 // y Nosotros (confianza, con Servicios dentro). A la derecha, "Escanea tu vino" (Wine Scan, acceso directo) y el
-// carrito. En pantallas angostas, Wine Scan queda como cámara junto al carrito y los menús se vuelven secciones
+// carrito, con la lupa del buscador (16 dic 2026) antes. En pantallas angostas, Wine Scan queda como cámara junto al carrito y los menús se vuelven secciones
 // expandibles. "Envíos" vive en el pie (9 dic 2026).
 type Item = { href: string; label: string; destacado?: boolean; grupo?: string };
 const MENUS: { id: string; label: string; items: Item[] }[] = [
@@ -151,6 +152,7 @@ export function Header({ cartCount: forcedCount }: { cartCount?: number }) {
         </nav>
 
         <div className={styles.actions}>
+          <Buscador onOpen={closeAll} />
           <ButtonLink href="/wine-scan" variant="secondary" className={styles.scan} onClick={closeAll}>
             <Icon name="camera" size={18} /> Escanea tu vino
           </ButtonLink>

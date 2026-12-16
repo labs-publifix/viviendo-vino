@@ -146,7 +146,21 @@ function Onda({ pista, origen, etiqueta }: { pista: Pista; origen: Origen; etiqu
 
 // ---------- Tarjeta de la ficha ----------
 
-export function VozDeRafa({ pista, texto }: { pista: Pista; texto: string | null }) {
+export function VozDeRafa({
+  pista,
+  texto,
+  origen = "ficha",
+  titulo = "Rafa te cuenta por qué lo eligió",
+  children,
+}: {
+  pista: Pista;
+  texto: string | null;
+  /** "blog": la tarjeta dentro de un artículo (se mide aparte). */
+  origen?: Extract<Origen, "ficha" | "blog">;
+  titulo?: string;
+  /** Pie opcional bajo la onda (en el blog: el vino, su precio y "Agregar"). */
+  children?: React.ReactNode;
+}) {
   const { activa, estado, sonando } = usePista(pista);
   const t = useTiempo();
   const id = useId();
@@ -168,7 +182,7 @@ export function VozDeRafa({ pista, texto }: { pista: Pista; texto: string | null
   return (
     <section ref={ref} className={`${styles.voz} ${activa ? styles.vozActiva : ""}`} aria-labelledby={`${id}-t`}>
       <div className={styles.vozHead}>
-        <button type="button" className={styles.vozBoton} onClick={() => alternar(pista, "ficha")} aria-label={`${accion} a Rafa`} aria-describedby={`${id}-t`}>
+        <button type="button" className={styles.vozBoton} onClick={() => alternar(pista, origen)} aria-label={`${accion} a Rafa`} aria-describedby={`${id}-t`}>
           <IconoEstado estado={estado} size={22} />
         </button>
         <div className={styles.vozTitulos}>
@@ -176,18 +190,19 @@ export function VozDeRafa({ pista, texto }: { pista: Pista; texto: string | null
             La voz de Rafa {sonando && <Ecualizador />}
           </p>
           <h2 id={`${id}-t`} className={styles.vozTitulo}>
-            Rafa te cuenta por qué lo eligió
+            {titulo}
           </h2>
         </div>
       </div>
       <div className={styles.vozOnda}>
-        <Onda pista={pista} origen="ficha" etiqueta={`Avance del audio de Rafa sobre ${pista.nombre}`} />
+        <Onda pista={pista} origen={origen} etiqueta={`Avance del audio de Rafa sobre ${pista.nombre}`} />
         <p className={styles.vozTiempo} aria-hidden="true">
           <span>{tiempo(activa ? t : 0)}</span>
           <span>{tiempo(pista.segundos)}</span>
         </p>
       </div>
       {estado === "error" && <p className={styles.vozError}>No pudimos reproducir el audio. Revisa tu conexión y vuelve a intentar.</p>}
+      {children}
       {texto && (
         <div className={styles.vozPie}>
           <details className={styles.transcripcion}>

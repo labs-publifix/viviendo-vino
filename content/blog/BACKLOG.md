@@ -1,66 +1,89 @@
-# Backlog del blog — Viviendo Vino (19 nov 2026 – 25 feb 2027)
+# Backlog del blog — Viviendo Vino · v2 (desde el 17 dic 2026)
 
-> Archivo para `content/blog/BACKLOG.md`. Es la fuente de verdad de temas, fechas y SEO del blog. Léelo completo antes de redactar cualquier artículo y sigue también `content/blog/README.md`.
+> Fuente de verdad de temas, fechas y SEO del blog. **v2 (16 dic 2026):** se replantea con el modelo de venta por botella. Léelo completo antes de redactar y sigue también `content/blog/README.md`. Las piezas 01 a 06 (publicadas) se conservan; desde la 07 todo es nuevo.
 
-## 1. Cómo usar este archivo (instrucciones para Claude Code)
+## 1. Qué cambió y cómo usar este archivo
 
-- Antes de redactar, consulta el manual de identidad de marca y las skills `impeccable` y `ui-ux-pro-max`. Voz: natural y cercana, sin jerga ni tecnicismos de vino, sin clichés de maridaje; tuteo, español de México.
-- **Firma y autoría:** todos los artículos los redacta Claude Code y se publican con la firma de Rafa Aguirre (autor, foto y "Fundador de Viviendo Vino"). No requieren validación de Rafa. Precisamente por eso: **no inventes anécdotas, viajes, estudios, certificaciones, premios ni opiniones personales atribuidas a Rafa.** Escribe en tono informativo y cercano, sin afirmar experiencias que no estén documentadas en el manual de marca o en el sitio.
-- Cada semana toma la fila cuyo estado sea `Idea aprobada` y cuya fecha sea la más próxima. Crea el archivo en `content/blog/` con los campos de la ficha (título, slug, extracto, tipo, categoría, color, cifra, fecha, resumen, vinos, preguntas, publicado, ejemplo).
-- Campo `extracto` = la **meta descripción** de la ficha. Título SEO = `title tag` de la ficha. Campo `cifra` = el número de la fila con dos dígitos. El `slug` no se cambia nunca una vez publicado.
-- Flujo de estados: `Idea aprobada` → `Redactando` → `Control de calidad` → `Programado` → `Publicado`. Sin validación humana, el **control de calidad es obligatorio y lo haces tú**: lista de verificación de abajo.
-- **Control de calidad antes de publicar:** (1) todos los hechos generales sobre vino (denominaciones, uvas, estilos, rangos de temperatura, duración del vino abierto) verificados contra una fuente confiable; (2) ningún dato de un vino del catálogo que no esté en el catálogo ni en la etiqueta; (3) cero precios escritos a mano; (4) cero promesas de envío, factura o devolución que no estén en `/envios`, `/terminos` o `/preguntas-frecuentes`; (5) enlaces internos funcionando; (6) tono de marca (sin jerga ni clichés); (7) title tag y meta descripción con el largo correcto; (8) lint y build sin errores.
-- Los vinos solo se mencionan con los nombres del catálogo y sin atribuirles notas de cata ni datos que no estén en el catálogo ni en la etiqueta. Si falta un dato, no lo inventes: omítelo.
-- Nunca escribas precios a mano en un artículo: usa los componentes dinámicos de producto. Nunca inventes políticas de envío, factura o devoluciones: cópialas de `/envios`, `/terminos` y `/preguntas-frecuentes`. No prometas fechas de entrega.
-- Al publicar cada artículo nuevo, agrega enlaces recíprocos desde 2 artículos anteriores relacionados (columna `Relacionados`) y actualiza el estado aquí.
+**El modelo de la tienda cambió y el blog lo sigue:**
+- Se compra **desde 1 botella** (hasta 24), de **cualquier selección**; cada selección llega en su propio envío, **gratis desde el monto de /envios**. Ya no hay "armador de kits": los kits son combinaciones de Rafa con envío gratis.
+- Viviendo Vino es **la selección de Rafa Aguirre, de distintas regiones**. El blog no se encierra en "vinos italianos": hoy el catálogo es de una selección del Véneto, Puglia, Abruzzo y Piamonte, mañana habrá otras. Cada región se presenta por lo que es, nunca como "el blog del vino italiano".
+- **Cada etiqueta tiene su artículo** (historias de botella) y cada artículo de una etiqueta lleva **la voz de Rafa**: el audio de ~45 s se inserta con un párrafo `[[rafa:slug-del-vino]]` y se vuelve una tarjeta con el audio, el vino, su precio y **Agregar** (las escuchas se miden como "Artículo del blog" en Panel › La voz de Rafa).
+- **Enfoque en conversión:** cada pieza termina en una compra posible (Agregar, un kit o "Ver todos los vinos") y, cuando aplica, recomienda una segunda botella **de la misma selección** para llegar al envío gratis.
 
-## 2. Calendario
+**Reglas que no cambian (firma, verdad y calidad):**
+- Se publican con la firma de Rafa Aguirre. **No se inventan anécdotas, viajes, opiniones ni razones atribuidas a Rafa.** Lo que Rafa dice está en su audio; el texto puede citarlo solo si existe la transcripción en el panel (campo "Transcripción" del vino).
+- De cada vino solo se escribe lo que está en el catálogo o la etiqueta. Si falta un dato, se omite.
+- Cero precios escritos a mano (los da la tarjeta del vino). Cero promesas de envío, factura o devoluciones que no estén en `/envios`, `/terminos` o `/preguntas-frecuentes`. Sin fechas de entrega.
+- Datos generales de vino (uvas, denominaciones, métodos, temperaturas) verificados contra una fuente confiable, anotada en la ficha.
+- Voz de marca: cercana, sin jerga ni clichés, dato antes que adjetivo, tuteo, español de México.
 
-**Primeras 6 piezas (01 a 06): publicación inmediata, hoy 24 de octubre de 2026.** Las 3 que ya existen en dev se auditan y se dejan publicadas; las otras 3 (guía de maridaje, tipo de vino que te gusta y comprar vino en línea) se redactan y se publican hoy. Después, **1 pieza cada jueves a las 9:00 am CDMX**: del 19 de noviembre de 2026 (día de lanzamiento de la tienda) al 25 de febrero de 2027 hay **15 jueves**. Total: **21 piezas** (17 artículos y 4 guías en PDF).
+**Flujo:** `Idea aprobada` → `Redactando` → `Control de calidad` → `En revisión (dev)` → `Programado` → `Publicado`. Cada pieza sale sola el día de su fecha a las 9:00 am CDMX (sección 5).
 
-**Importante sobre la indexación:** mientras la tienda siga solo en dev (`dev.viviendovino.com`, con `noindex` y bloqueo de robots), las 6 piezas están publicadas pero Google no las ve. Empiezan a indexarse cuando el sitio abra en producción el 19 de noviembre; ese día se solicita su indexación en Search Console junto con la pieza 07.
+**Regla de crecimiento (escala con más aliados):**
+- **Etiqueta nueva en el catálogo** → su historia de botella dentro de las 2 semanas siguientes (se agrega aquí con la siguiente cifra libre).
+- **Selección nueva (aliado nuevo)** → una pieza "Conoce la selección …" el día que se publica, y una pieza de su región (plantilla R) si es una región nueva.
 
-| N.º | Fecha | Tipo | Categoría | Título | Existe | Nota |
+## 2. Calendario v2
+
+**Ritmo:** 3 piezas por semana hasta cubrir las 19 etiquetas: **lunes y miércoles, historias de botella**; **jueves, ocasión, guía o región**. Diciembre se adelanta por temporada (Navidad y Año Nuevo). Total v2: **34 piezas** (07 a 40): 19 historias, 7 de ocasiones y regalos, 2 de región, 3 de aprende y maridaje, 3 comparativas y guías.
+
+| N.º | Fecha | Día | Tipo | Categoría | Título | Voz de Rafa |
 |---|---|---|---|---|---|---|
-| 01 | 24 de octubre de 2026 | Artículo | Aprende | Cómo leer la etiqueta de un vino sin perderte en el intento | Sí (dev) | Publicación inmediata (hoy) |
-| 02 | 24 de octubre de 2026 | Guía (Guía N.º 02) | Guías de maridaje | A qué temperatura servir cada vino | Sí (dev) | Publicación inmediata (hoy) |
-| 03 | 24 de octubre de 2026 | Artículo | Del catálogo | Tu primera caja de vino: cómo armar un kit de 6 botellas que sí vas a disfrutar | Sí (dev) | Publicación inmediata (hoy) |
-| 04 | 24 de octubre de 2026 | Guía (Guía N.º 01) | Guías de maridaje | Guía de maridaje: cómo combinar vino y comida sin reglas rígidas | No (por redactar) | Publicación inmediata (hoy) |
-| 05 | 24 de octubre de 2026 | Artículo | Aprende | Blanco, tinto, rosado o espumoso: cómo saber cuál te gusta | No (por redactar) | Publicación inmediata (hoy) |
-| 06 | 24 de octubre de 2026 | Artículo | Del catálogo | Comprar vino en línea en México: qué revisar antes de pagar | No (por redactar) | Publicación inmediata (hoy) |
-| 07 | 19 de noviembre de 2026 | Artículo | Del catálogo | Prosecco: qué es, cómo se hace y cuándo servirlo | No (por redactar) | Día de lanzamiento de la tienda |
-| 08 | 26 de noviembre de 2026 | Guía (Guía N.º 03) | Aprende | Cuántas botellas de vino comprar para una cena o posada | No (por redactar) |  |
-| 09 | 3 de diciembre de 2026 | Artículo | Del catálogo | Qué vino regalar: cómo elegir bien sin ser experto | No (por redactar) |  |
-| 10 | 10 de diciembre de 2026 | Artículo | Del catálogo | Qué vino llevar a una cena cuando te invitan | No (por redactar) |  |
-| 11 | 17 de diciembre de 2026 | Artículo | Aprende | Cómo abrir una botella de espumoso sin accidentes | No (por redactar) |  |
-| 12 | 24 de diciembre de 2026 | Artículo | Aprende | Cómo probar un vino en casa: vista, olfato y sabor sin complicarte | No (por redactar) | Víspera festiva: contenido ligero, programar con anticipación |
-| 13 | 31 de diciembre de 2026 | Artículo | Aprende | Cuánto dura un vino abierto y cómo conservarlo | No (por redactar) | Víspera festiva: contenido ligero, programar con anticipación |
-| 14 | 7 de enero de 2027 | Artículo | Del catálogo | Valpolicella, Ripasso y Amarone: tres vinos de una misma región | No (por redactar) |  |
-| 15 | 14 de enero de 2027 | Artículo | Del catálogo | Primitivo: qué es y cómo comparar dos del catálogo | No (por redactar) |  |
-| 16 | 21 de enero de 2027 | Artículo | Del catálogo | Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave y Falanghina: cuál blanco elegir | No (por redactar) |  |
-| 17 | 28 de enero de 2027 | Guía (Guía N.º 04) | Del catálogo | Guía de bolsillo: los 19 vinos de Viviendo Vino de un vistazo | No (por redactar) |  |
-| 18 | 4 de febrero de 2027 | Artículo | Del catálogo | Vino para San Valentín: rosado, espumoso o tinto | No (por redactar) |  |
-| 19 | 11 de febrero de 2027 | Artículo | Del catálogo | Tinto de diario: cómo elegir un buen tinto sin gastar de más | No (por redactar) |  |
-| 20 | 18 de febrero de 2027 | Artículo | Guías de maridaje | Vino y comida picante: cómo combinarlos sin que se pierda el sabor | No (por redactar) |  |
-| 21 | 25 de febrero de 2027 | Artículo | Aprende | Vino rosado: qué es, cómo se hace y cuándo conviene | No (por redactar) |  |
-
-**Mezcla:** 17 artículos y 4 guías. Categorías: Aprende 7, Del catálogo 11, Guías de maridaje 3. Las 19 etiquetas del catálogo aparecen en al menos un artículo, y la guía 04 las reúne todas.
+| 07 | 17 de diciembre de 2026 | jueves | Artículo | Ocasiones y regalos | Qué vino regalar en Navidad: ideas desde 1 botella | Sí |
+| 08 | 17 de diciembre de 2026 | jueves | Artículo | Historias de botella | Prosecco: qué es, cómo se hace y cuándo abrirlo | Sí |
+| 09 | 21 de diciembre de 2026 | lunes | Artículo | Historias de botella | Amarone della Valpolicella: qué es y por qué es tan especial | Sí |
+| 10 | 22 de diciembre de 2026 | martes | Guía · Guía N.º 03 | Ocasiones y regalos | Cuántas botellas de vino comprar para Nochebuena, Año Nuevo o una cena | Sí |
+| 11 | 23 de diciembre de 2026 | miércoles | Artículo | Historias de botella | Rosé Extra Dry 921: un espumoso rosado para brindar sin complicarte | Sí |
+| 12 | 28 de diciembre de 2026 | lunes | Artículo | Aprende | Cómo abrir una botella de espumoso sin accidentes | Sí |
+| 13 | 29 de diciembre de 2026 | martes | Artículo | Historias de botella | Valpolicella Ripasso: el vino que pasa dos veces por la uva | Sí |
+| 14 | 30 de diciembre de 2026 | miércoles | Artículo | Ocasiones y regalos | Brindis de Año Nuevo: Prosecco o espumoso rosado | Sí |
+| 15 | 4 de enero de 2027 | lunes | Artículo | Historias de botella | Primitivo di Manduria: el tinto del sur de Italia | Sí |
+| 16 | 6 de enero de 2027 | miércoles | Artículo | Historias de botella | Don Carlo Rosso Veneto 2018: un tinto con algunos años encima | Sí |
+| 17 | 7 de enero de 2027 | jueves | Artículo | Del catálogo | Tinto de diario: cómo elegir un buen tinto sin complicarte | Sí |
+| 18 | 11 de enero de 2027 | lunes | Artículo | Historias de botella | Merlot del Véneto: el tinto suave para empezar | Sí |
+| 19 | 13 de enero de 2027 | miércoles | Artículo | Historias de botella | Pinot Grigio delle Venezie: el blanco fresco que gusta a casi todos | Sí |
+| 20 | 14 de enero de 2027 | jueves | Artículo | Regiones y selecciones | Vinos del Véneto: de Soave a Amarone en siete botellas | Sí |
+| 21 | 18 de enero de 2027 | lunes | Artículo | Historias de botella | Langhe Nebbiolo: el Piamonte en una copa | Sí |
+| 22 | 20 de enero de 2027 | miércoles | Artículo | Historias de botella | Montepulciano d'Abruzzo: un tinto con cuerpo para la mesa de todos los días | Sí |
+| 23 | 21 de enero de 2027 | jueves | Artículo | Ocasiones y regalos | Envío gratis: cómo combinar botellas de una misma selección | Sí |
+| 24 | 25 de enero de 2027 | lunes | Artículo | Historias de botella | Sauvignon Blanc: fresco, cítrico y con nervio | Sí |
+| 25 | 27 de enero de 2027 | miércoles | Artículo | Historias de botella | Cabernet Sauvignon del Véneto: tanino firme y fruta negra | Sí |
+| 26 | 28 de enero de 2027 | jueves | Artículo | Aprende | Cuánto dura un vino abierto y cómo conservarlo | — |
+| 27 | 1 de febrero de 2027 | lunes | Artículo | Historias de botella | Primitivo Rocca 2025: el Primitivo joven con medalla Double Gold | Sí |
+| 28 | 3 de febrero de 2027 | miércoles | Artículo | Historias de botella | Sangiovese de Puglia: la uva de la Toscana, criada en el sur | Sí |
+| 29 | 4 de febrero de 2027 | jueves | Artículo | Ocasiones y regalos | Vino para San Valentín: rosado, espumoso o tinto | Sí |
+| 30 | 8 de febrero de 2027 | lunes | Artículo | Historias de botella | Pinot Grigio Blush: un rosado ligero para cualquier tarde | Sí |
+| 31 | 10 de febrero de 2027 | miércoles | Artículo | Historias de botella | Soave: el blanco clásico del Véneto | Sí |
+| 32 | 11 de febrero de 2027 | jueves | Artículo | Regiones y selecciones | Vinos de Puglia: el sur de Italia en cuatro botellas | Sí |
+| 33 | 15 de febrero de 2027 | lunes | Artículo | Historias de botella | Chardonnay del Véneto: el blanco de cuerpo medio | Sí |
+| 34 | 17 de febrero de 2027 | miércoles | Artículo | Historias de botella | Traminer Aromático: el blanco que se huele antes de probarlo | Sí |
+| 35 | 18 de febrero de 2027 | jueves | Artículo | Guías de maridaje | Vino y comida picante: cómo combinarlos sin que se pierda el sabor | Sí |
+| 36 | 22 de febrero de 2027 | lunes | Artículo | Historias de botella | Falanghina: un blanco del sur con cítricos vivos | Sí |
+| 37 | 25 de febrero de 2027 | jueves | Artículo | Del catálogo | Valpolicella, Ripasso y Amarone: tres vinos de una misma zona | Sí |
+| 38 | 4 de marzo de 2027 | jueves | Artículo | Del catálogo | Cuál blanco elegir: Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave o Falanghina | — |
+| 39 | 11 de marzo de 2027 | jueves | Artículo | Ocasiones y regalos | Qué vino llevar a una cena cuando te invitan | — |
+| 40 | 18 de marzo de 2027 | jueves | Guía · Guía N.º 04 | Del catálogo | Guía de la selección: todos los vinos de Viviendo Vino de un vistazo | — |
 
 **Clústeres de enlazado interno:**
-- **A · Aprende lo básico:** 01, 02, 04, 05, 11, 12, 13
-- **B · Vinos del catálogo por estilo:** 07, 14, 15, 16, 17, 19, 21
-- **C · Ocasiones, regalos y compra:** 03, 06, 08, 09, 10, 18, 20
+- **H · Historias de botella:** las 19 piezas por etiqueta. Cada una enlaza a 2 historias de vinos de la misma selección ("Si te gusta, prueba también").
+- **C · Ocasiones, regalos y compra:** 07, 10, 14, 23, 29, 39. Enlazan a las historias de los vinos que proponen.
+- **R · Regiones y selecciones:** 20 (Véneto), 32 (Puglia) y las que vengan con nuevos aliados.
+- **A · Aprende lo básico** y **B · Por estilo:** 01–06, 12, 17, 26, 35, 37, 38, 40.
 
-## 3. Supuestos y decisiones
+## 3. Plantillas
 
-1. **Sin validación de Rafa.** Claude Code redacta y publica con su firma; el control de calidad es el de la sección 1.
-2. **Los 6 primeros llevan fecha 24 de octubre de 2026** (hoy). Hay que añadir un campo `orden` para desempatar el artículo destacado del índice, porque comparten fecha.
-3. **El jueves 19 de noviembre ya sale una pieza** (07, Prosecco), así que hay un tema nuevo (10, qué vino llevar a una cena) y el ciclo cierra el 25 de febrero con la pieza 21.
-4. **Dos guías ya en las primeras 6 (01 y 02).** La 02 (temperatura) ya existe con PDF de ejemplo; la 01 (maridaje) es la guía nueva.
-5. **Los 3 artículos que ya están en dev** (01, 02, 03) no pude leerlos porque el sitio de dev bloquea el acceso externo. Se trabajaron por su título y slug: hay que auditarlos contra su ficha.
-6. **24 y 31 de diciembre** son víspera festiva: piezas cortas (12 y 13), programadas con anticipación.
-7. **Sin fechas de entrega en los artículos.** Los artículos de Navidad y San Valentín (09 y 18) no prometen fechas ni fechas límite de pedido; remiten a `/envios`.
-8. **Volúmenes de búsqueda no verificados.** Las palabras clave se eligieron por intención y lógica de búsqueda; no hay datos de volumen. Validarlas con Search Console tras 4 a 6 semanas y con el Planificador de palabras clave de Google Ads.
+**H · Historia de botella** (700–1,000 palabras)
+1. Introducción: el momento de abrir esa botella (una cena, un brindis, un domingo), en 2 o 3 frases.
+2. `[[rafa:slug]]` justo después de la introducción: "Escucha a Rafa".
+3. `## Qué es el …`: uva, región y denominación, con la fuente verificada.
+4. `## A qué sabe`: solo la descripción del catálogo, en voz de marca.
+5. `## Cuándo abrirlo y con qué`: momentos y comida por estilo, sin clichés; temperatura de servicio (enlace a la guía n.º 02).
+6. `## Si te gusta, prueba también`: 2 vinos de la misma selección (empuja el envío gratis por selección).
+7. Preguntas frecuentes (3) y `vinos:` con el vino y sus 2 sugeridos.
+
+**C · Ocasión o regalo** (800–1,200 palabras): una respuesta directa arriba; opciones por persona o por tamaño de reunión, cada una con su vino; 1 o 2 tarjetas `[[rafa:…]]`; un kit cuando encaje; envío gratis por selección explicado con el texto de /envios.
+
+**R · Región o selección** (900–1,200 palabras): dónde está, qué la distingue, una línea por vino con enlace a su historia; búsqueda directa al catálogo (`/vinos?q=región`).
 
 ## 4. SEO técnico (aplica a todo el blog)
 
@@ -72,7 +95,7 @@
 - **Recuadro "En pocas palabras"** al inicio (3 o 4 frases) con la respuesta directa.
 - **Índice con anclas** (id en cada H2) para enlaces directos desde Google.
 - **Preguntas frecuentes** al final con las 3 preguntas de la ficha.
-- **Enlaces internos:** mínimo 1 a una categoría o producto del catálogo, 2 a otros artículos y 1 CTA (kit, quiz o Wine Scan), con texto ancla descriptivo (no "haz clic aquí").
+- **Enlaces internos:** mínimo 1 a una categoría o producto del catálogo, 2 a otros artículos y 1 CTA de compra (Agregar desde la tarjeta de la voz de Rafa, un kit o "Ver todos los vinos") y, cuando aplique, el quiz o Wine Scan, con texto ancla descriptivo (no "haz clic aquí").
 - **Autor:** Rafa Aguirre, con su foto (alt descriptivo).
 
 ### Datos estructurados (JSON-LD)
@@ -91,7 +114,7 @@
 - **Producción:** el día del lanzamiento confirmar que `robots.txt` permite el rastreo del blog, que no hay `noindex` heredado y que el sitemap se publica.
 - `sitemap.xml` con todas las URLs del blog y `lastmod` real (solo cambia cuando el artículo cambia de fondo). Referenciarlo en `robots.txt`.
 - Alta de la propiedad de dominio en **Google Search Console** y envío del sitemap el 19 de noviembre. Solicitar la indexación de las URLs 01 a 07 el 19 de noviembre y de cada nueva el día que se publique.
-- Alta de GA4 con eventos: descarga de guía, clic al constructor de kits, clic al quiz, clic al Wine Scan.
+- Alta de GA4 con eventos: descarga de guía, clic en Agregar desde el blog (y escuchas de la voz de Rafa con origen "blog", ya medidas en el panel), clic al quiz, clic al Wine Scan.
 - Índice del blog paginado con canonical por página. Opcional: feed RSS en `/blog/rss.xml`.
 
 ### Rendimiento
@@ -99,6 +122,7 @@
 
 ### Cumplimiento
 - Mostrar en los artículos y en los PDF la leyenda de consumo responsable y venta a mayores de 18 años (el PDF de ejemplo ya la trae). **Validar con quien corresponda la leyenda aplicable a publicidad de alcohol.**
+
 
 ## 5. Publicación programada cada jueves
 
@@ -111,6 +135,7 @@ Como el contenido vive en archivos, publicar en una fecha exige un despliegue o 
 3. Un **Vercel Cron** (o un deploy hook) corre cada jueves a las **15:00 UTC (9:00 am CDMX)** y regenera el blog y el sitemap. México ya no usa horario de verano, así que la hora no cambia en el año.
 4. Probarlo en dev con un artículo de prueba con fecha futura antes del lanzamiento.
 
+
 ## 6. Diseño de las guías PDF
 
 Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las guías 01, 03 y 04 usan el mismo sistema:
@@ -122,7 +147,8 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 - Pie: `VIVIENDOVINO.COM` y `EVITA EL EXCESO · VENTA SOLO A MAYORES DE 18 AÑOS`.
 - Tipografía Inter; fondo crema; vino solo como acento. Una hoja por guía (la 04 puede llevar dos).
 - Se genera desde HTML a PDF para reutilizar los tokens del sitio. Archivo: `/public/guias/{slug}.pdf` o Supabase Storage cuando se conecte la descarga con correo.
-- Guías: 01 maridaje (n.º 04 del backlog), 02 temperatura (n.º 02), 03 cuántas botellas (n.º 08), 04 guía de bolsillo de los 19 vinos (n.º 17).
+- Guías: 01 maridaje (n.º 04 del backlog), 02 temperatura (n.º 02), 03 cuántas botellas (n.º 10), 04 guía de la selección (n.º 40).
+
 
 ## 7. Fichas por artículo
 
@@ -177,7 +203,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Longitud objetivo (palabras) | 700–1,000 + PDF 1 hoja |
 | Color de bloque / cifra | acento / 02 |
 | Vinos del catálogo | Prosecco DOC Spumante Brut Carlo V Imperial; Rosé Extra Dry Collevento 921; Sauvignon Blanc IGT Trevenezie 2024 (Levorato); Merlot IGT Veneto 2024 (Levorato); Valpolicella Ripasso Classico Superiore DOC 2020 (Levorato) |
-| Enlaces internos | /vinos; /blog/como-leer-la-etiqueta-de-un-vino; /blog/como-saber-que-tipo-de-vino-te-gusta; /arma-tu-kit |
+| Enlaces internos | /vinos; /blog/como-leer-la-etiqueta-de-un-vino; /blog/como-saber-que-tipo-de-vino-te-gusta; /vinos |
 | Relacionados (n.º) | 1, 7, 13, 11 |
 | CTA | Descargar la guía en PDF |
 | Preguntas frecuentes | ¿El vino tinto se sirve a temperatura ambiente? · ¿Cuánto tiempo hay que enfriar un vino blanco en el refrigerador? · ¿A qué temperatura se sirve un espumoso? |
@@ -206,7 +232,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Longitud objetivo (palabras) | 900–1,200 |
 | Color de bloque / cifra | claro / 03 |
 | Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024 (Levorato); Soave DOC 2024 (Levorato); Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato); Merlot IGT Veneto 2024 (Levorato); Montepulciano d'Abruzzo DOC 2024 (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial |
-| Enlaces internos | /arma-tu-kit; /quiz; /arma-tu-kit?kit=blancos-frescos&agregar=1; /blog/como-saber-que-tipo-de-vino-te-gusta |
+| Enlaces internos | /vinos; /quiz; /vinos#kits; /blog/como-saber-que-tipo-de-vino-te-gusta |
 | Relacionados (n.º) | 5, 6, 9 |
 | CTA | Armar mi kit |
 | Preguntas frecuentes | ¿Puedo repetir el mismo vino dentro de la caja? · ¿Puedo mezclar tintos y blancos en una misma caja? · ¿El envío está incluido en el precio? |
@@ -263,7 +289,7 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Longitud objetivo (palabras) | 900–1,200 |
 | Color de bloque / cifra | vino / 05 |
 | Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024 (Levorato); Merlot IGT Veneto 2024 (Levorato); Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial; Montepulciano d'Abruzzo DOC 2024 (Levorato) |
-| Enlaces internos | /quiz; /arma-tu-kit; /blog/tu-primera-caja-de-vino; /vinos |
+| Enlaces internos | /quiz; /vinos; /blog/tu-primera-caja-de-vino; /vinos |
 | Relacionados (n.º) | 1, 3, 4, 16 |
 | CTA | Hacer el quiz |
 | Preguntas frecuentes | ¿Cuál es la diferencia entre un vino seco y uno dulce? · ¿Con qué vino conviene empezar? · ¿Cómo sé si me gustan más los tintos o los blancos? |
@@ -292,209 +318,224 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Longitud objetivo (palabras) | 900–1,100 |
 | Color de bloque / cifra | oscuro / 06 |
 | Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024 (Levorato); Merlot IGT Veneto 2024 (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial |
-| Enlaces internos | /envios; /preguntas-frecuentes; /terminos; /arma-tu-kit |
+| Enlaces internos | /envios; /preguntas-frecuentes; /terminos; /vinos |
 | Relacionados (n.º) | 3, 9 |
 | CTA | Armar mi kit |
 | Preguntas frecuentes | ¿Es seguro comprar vino por internet? · ¿Cómo llega el vino cuando se compra en línea? · ¿Puedo pedir factura de mi compra? |
 | Enfoque | Lista de revisión para el comprador, con Viviendo Vino como ejemplo honesto. Toda política (envío, factura, devoluciones) se copia de /envios, /terminos y /preguntas-frecuentes; no inventar plazos ni condiciones. |
 
-### 07 · Prosecco: qué es, cómo se hace y cuándo servirlo
-
-| Campo | Valor |
-|---|---|
-| Fecha de publicación | 19 de noviembre de 2026 (jueves, 9:00 am CDMX) — Día de lanzamiento de la tienda |
-| Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | B · Vinos del catálogo por estilo |
-| Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `que-es-el-prosecco` |
-| URL canónica | https://www.viviendovino.com/blog/que-es-el-prosecco |
-| Keyword principal | qué es el prosecco |
-| Keywords secundarias | prosecco brut; prosecco vs champagne; diferencia entre brut y extra dry; prosecco DOC; cómo servir prosecco |
-| Intención de búsqueda | Informacional |
-| Title tag | Qué es el Prosecco y cuándo servirlo | Viviendo Vino (52 car.) |
-| Meta descripción | Qué es el Prosecco, en qué se diferencia del champagne y qué significan Brut y Extra Dry. Cuándo servirlo y cómo elegir el tuyo. (128 car.) |
-| H1 | Prosecco: qué es, cómo se hace y cuándo servirlo |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | claro / 07 |
-| Vinos del catálogo | Prosecco DOC Spumante Brut Carlo V Imperial; Rosé Extra Dry Collevento 921 |
-| Enlaces internos | /vinos; /blog/a-que-temperatura-servir-cada-vino; /arma-tu-kit |
-| Relacionados (n.º) | 2, 11, 18 |
-| CTA | Ver los espumosos |
-| Preguntas frecuentes | ¿Qué diferencia hay entre Prosecco y champagne? · ¿Qué significa Brut y qué significa Extra Dry? · ¿El Prosecco se toma solo o con comida? |
-| Enfoque | Explicar Brut vs Extra Dry (el Extra Dry es un poco más dulce) con las dos botellas reales. Sin afirmar datos de producción de las marcas que no estén en el catálogo. |
-
-### 08 · Cuántas botellas de vino comprar para una cena o posada
-
-| Campo | Valor |
-|---|---|
-| Fecha de publicación | 26 de noviembre de 2026 (jueves, 9:00 am CDMX) |
-| Tipo | Guía · Guía N.º 03 |
-| Categoría | Aprende |
-| Clúster | C · Ocasiones, regalos y compra |
-| Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `cuantas-botellas-de-vino-por-persona` |
-| URL canónica | https://www.viviendovino.com/blog/cuantas-botellas-de-vino-por-persona |
-| Keyword principal | cuántas botellas de vino por persona |
-| Keywords secundarias | cuánto vino comprar para una fiesta; vino para navidad; vino para posada; vino para año nuevo |
-| Intención de búsqueda | Informacional + descarga |
-| Title tag | Cuántas botellas de vino por persona | Viviendo Vino (52 car.) |
-| Meta descripción | Cuántas botellas de vino comprar según tus invitados y las horas de la reunión. Descarga la tabla en PDF y arma tu kit para las fiestas. (136 car.) |
-| H1 | Cuántas botellas de vino comprar para una cena o posada |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 800–1,000 + PDF 1 hoja |
-| Color de bloque / cifra | acento / 08 |
-| Vinos del catálogo | Prosecco DOC Spumante Brut Carlo V Imperial; Merlot IGT Veneto 2024 (Levorato); Pinot Grigio delle Venezie DOC 2024 (Levorato); Montepulciano d'Abruzzo DOC 2024 (Levorato) |
-| Enlaces internos | /arma-tu-kit; /quiz; /blog/tu-primera-caja-de-vino |
-| Relacionados (n.º) | 3, 9, 11 |
-| CTA | Descargar la guía en PDF |
-| Preguntas frecuentes | ¿Cuántas copas salen de una botella de vino? · ¿Cuánto vino se toma por persona en una cena? · ¿Cuántas botellas necesito para 10 personas? |
-| Enfoque | Estacional (fiestas). Tabla por número de invitados y duración, con propuesta de kit de 6 botellas por tamaño de reunión. Cifras de referencia sencillas y verificadas. |
-
-### 09 · Qué vino regalar: cómo elegir bien sin ser experto
-
-| Campo | Valor |
-|---|---|
-| Fecha de publicación | 3 de diciembre de 2026 (jueves, 9:00 am CDMX) |
-| Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | C · Ocasiones, regalos y compra |
-| Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `que-vino-regalar` |
-| URL canónica | https://www.viviendovino.com/blog/que-vino-regalar |
-| Keyword principal | qué vino regalar |
-| Keywords secundarias | vino para regalo; regalo de vino navidad; vino para regalar a un conocedor; regalar una caja de vino |
-| Intención de búsqueda | Comercial (regalo) |
-| Title tag | Qué vino regalar sin ser experto | Viviendo Vino (48 car.) |
-| Meta descripción | Qué vino regalar según la persona y el presupuesto. Ideas claras para acertar, y cómo regalar una caja de 6 botellas armada a su gusto. (135 car.) |
-| H1 | Qué vino regalar: cómo elegir bien sin ser experto |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | vino / 09 |
-| Vinos del catálogo | Amarone della Valpolicella Classico DOCG 2017 (Levorato); Rosso Veneto IGT 2018 Don Carlo (Levorato); Primitivo di Manduria DOC 2023 Villa Fulvia (Levorato); Valpolicella Ripasso Classico Superiore DOC 2020 (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial |
-| Enlaces internos | /arma-tu-kit; /quiz; /envios; /blog/tu-primera-caja-de-vino |
-| Relacionados (n.º) | 3, 6, 18 |
-| CTA | Armar un kit para regalar |
-| Preguntas frecuentes | ¿Qué vino se le regala a alguien que sabe de vino? · ¿Cuánto se debe gastar en un vino de regalo? · ¿Se puede regalar una caja de vino armada por mí? |
-| Enfoque | Publicación a tiempo para Navidad. Elegir por tipo de persona, no por lista de precios. No prometer fechas de entrega ni fechas límite de pedido: remitir a /envios. |
-
-### 10 · Qué vino llevar a una cena cuando te invitan
-
-| Campo | Valor |
-|---|---|
-| Fecha de publicación | 10 de diciembre de 2026 (jueves, 9:00 am CDMX) |
-| Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | C · Ocasiones, regalos y compra |
-| Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `que-vino-llevar-a-una-cena` |
-| URL canónica | https://www.viviendovino.com/blog/que-vino-llevar-a-una-cena |
-| Keyword principal | qué vino llevar a una cena |
-| Keywords secundarias | qué vino llevar a una fiesta; qué vino llevar a una posada; vino para regalar al anfitrión; vino para llevar a una reunión |
-| Intención de búsqueda | Informacional + comercial (ocasión) |
-| Title tag | Qué vino llevar a una cena | Viviendo Vino (42 car.) |
-| Meta descripción | Qué vino llevar cuando te invitan a cenar: cómo elegir según el menú y el anfitrión, sin gastar de más y sin quedar mal. (120 car.) |
-| H1 | Qué vino llevar a una cena cuando te invitan |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 800–1,100 |
-| Color de bloque / cifra | oscuro / 10 |
-| Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024 (Levorato); Merlot IGT Veneto 2024 (Levorato); Montepulciano d'Abruzzo DOC 2024 (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial; Primitivo di Manduria DOC 2023 Villa Fulvia (Levorato) |
-| Enlaces internos | /arma-tu-kit; /quiz; /blog/que-vino-regalar; /blog/a-que-temperatura-servir-cada-vino |
-| Relacionados (n.º) | 3, 8, 9 |
-| CTA | Armar un kit |
-| Preguntas frecuentes | ¿Qué vino se lleva cuando te invitan a cenar? · ¿Hay que llevar el vino frío? · ¿El anfitrión tiene que abrir el vino que llevas? |
-| Enfoque | Estacional (posadas y cenas). Elegir por situación (cena formal, reunión informal, anfitrión que sabe de vino) y no por lista de marcas. Mantenerlo práctico, sin reglas de etiqueta inventadas. |
-
-### 11 · Cómo abrir una botella de espumoso sin accidentes
+### 07 · Qué vino regalar en Navidad: ideas desde 1 botella
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 17 de diciembre de 2026 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
+| Categoría | Ocasiones y regalos |
+| Clúster | C · Ocasiones, regalos y compra |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
+| Slug | `que-vino-regalar` |
+| URL canónica | https://www.viviendovino.com/blog/que-vino-regalar |
+| Keyword principal | qué vino regalar |
+| H1 | Qué vino regalar en Navidad: ideas desde 1 botella |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Amarone della Valpolicella Classico DOCG 2017; Prosecco DOC Spumante Brut Imperial; Primitivo di Manduria DOC 2023; Don Carlo Rosso Veneto IGT 2018; Rosé Extra Dry 921 |
+| Voz de Rafa | `[[rafa:amarone-della-valpolicella-classico-docg-2017]]` `[[rafa:prosecco-doc-spumante-brut-imperial]]` |
+| CTA | Agregar el vino para regalar |
+| Preguntas frecuentes | ¿Qué vino regalar si no sé qué le gusta? · ¿Cuántas botellas conviene regalar? · ¿Puedo enviar el vino directo a otra dirección? |
+| Enfoque | Urgente por temporada (Navidad). Por persona: al que le gusta el tinto con cuerpo, al que celebra, al que está empezando; y por formato: 1 botella especial, 2 que se comparan, un kit de 6. Dos tarjetas de la voz de Rafa (Amarone y Prosecco). Sin fechas de entrega: remitir a /envios. Para la dirección de envío, solo lo que diga /preguntas-frecuentes. |
+
+### 08 · Prosecco: qué es, cómo se hace y cuándo abrirlo
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 17 de diciembre de 2026 (jueves, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | En revisión (dev) · redactado el 16 dic 2026 |
+| Slug | `que-es-el-prosecco` |
+| URL canónica | https://www.viviendovino.com/blog/que-es-el-prosecco |
+| Keyword principal | qué es el prosecco |
+| H1 | Prosecco: qué es, cómo se hace y cuándo abrirlo |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Rosé Extra Dry 921; Pinot Grigio delle Venezie DOC 2024 |
+| Voz de Rafa | `[[rafa:prosecco-doc-spumante-brut-imperial]]` |
+| CTA | Agregar Prosecco DOC Spumante Brut Imperial (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿El Prosecco es lo mismo que la champaña? · ¿Qué significa brut en un Prosecco? · ¿A qué temperatura se sirve el Prosecco? |
+| Fuentes verificadas (16 dic 2026) | SevenFifty Daily, "Prosecco" (daily.sevenfifty.com/regions/prosecco): nueve provincias, Glera, método Martinotti y rangos de azúcar; Wine Folly, "The Prosecco Wine Guide" |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:prosecco-doc-spumante-brut-imperial]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. Temporada: brindis de fin de año. |
+
+### 09 · Amarone della Valpolicella: qué es y por qué es tan especial
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 21 de diciembre de 2026 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `amarone-della-valpolicella-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/amarone-della-valpolicella-que-es |
+| Keyword principal | qué es el amarone |
+| H1 | Amarone della Valpolicella: qué es y por qué es tan especial |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Amarone della Valpolicella Classico DOCG 2017; Valpolicella Ripasso Classico Superiore DOC 2020; Don Carlo Rosso Veneto IGT 2018 |
+| Voz de Rafa | `[[rafa:amarone-della-valpolicella-classico-docg-2017]]` |
+| CTA | Agregar Amarone della Valpolicella Classico DOCG 2017 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Por qué el Amarone se hace con uvas secas? · ¿Cuánto tiempo se puede guardar un Amarone? · ¿Hay que decantar el Amarone? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:amarone-della-valpolicella-classico-docg-2017]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. Temporada: regalo especial y cena de Navidad. |
+
+### 10 · Cuántas botellas de vino comprar para Nochebuena, Año Nuevo o una cena
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 22 de diciembre de 2026 (martes, 9:00 am CDMX) |
+| Tipo | Guía · Guía N.º 03 |
+| Categoría | Ocasiones y regalos |
+| Clúster | C · Ocasiones, regalos y compra |
+| Estado | Idea aprobada |
+| Slug | `cuantas-botellas-de-vino-por-persona` |
+| URL canónica | https://www.viviendovino.com/blog/cuantas-botellas-de-vino-por-persona |
+| Keyword principal | cuántas botellas de vino por persona |
+| H1 | Cuántas botellas de vino comprar para Nochebuena, Año Nuevo o una cena |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Merlot Veneto IGT 2024; Pinot Grigio delle Venezie DOC 2024; Montepulciano d'Abruzzo DOC 2024 |
+| Voz de Rafa | `[[rafa:merlot-veneto-igt-2024]]` |
+| CTA | Descargar la tabla y agregar las botellas |
+| Preguntas frecuentes | ¿Cuántas copas salen de una botella de vino? · ¿Cuánto vino calcular por persona en una cena? · ¿Conviene comprar de más? |
+| Enfoque | Guía con PDF (tabla por invitados y horas). Cifras de referencia verificadas (750 ml ≈ 5 copas de 150 ml). Propuesta por tamaño de reunión con botellas sueltas y kits; mencionar que el envío es gratis por selección desde el monto de /envios. |
+
+### 11 · Rosé Extra Dry 921: un espumoso rosado para brindar sin complicarte
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 23 de diciembre de 2026 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `rose-extra-dry-espumoso-rosado` |
+| URL canónica | https://www.viviendovino.com/blog/rose-extra-dry-espumoso-rosado |
+| Keyword principal | espumoso rosado |
+| H1 | Rosé Extra Dry 921: un espumoso rosado para brindar sin complicarte |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Rosé Extra Dry 921; Prosecco DOC Spumante Brut Imperial; Pinot Grigio delle Venezie DOC Blush (rosado) 2025 |
+| Voz de Rafa | `[[rafa:rose-extra-dry-921]]` |
+| CTA | Agregar Rosé Extra Dry 921 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué significa extra dry en un espumoso? · ¿El espumoso rosado es dulce? · ¿Con qué se toma un espumoso rosado? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:rose-extra-dry-921]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. Temporada: Año Nuevo. Aclarar que 'extra dry' es menos seco que 'brut' (verificar con fuente). |
+
+### 12 · Cómo abrir una botella de espumoso sin accidentes
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 28 de diciembre de 2026 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
 | Categoría | Aprende |
 | Clúster | A · Aprende lo básico |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
 | Slug | `como-abrir-una-botella-de-espumoso` |
 | URL canónica | https://www.viviendovino.com/blog/como-abrir-una-botella-de-espumoso |
-| Keyword principal | cómo abrir una botella de espumoso |
-| Keywords secundarias | cómo abrir prosecco; cómo servir espumoso; abrir botella de vino espumoso; brindis año nuevo |
-| Intención de búsqueda | Informacional (paso a paso) |
-| Title tag | Cómo abrir una botella de espumoso | Viviendo Vino (50 car.) |
-| Meta descripción | Paso a paso para abrir una botella de espumoso sin accidentes y servirla bien para el brindis. Con trucos para que no se desperdicie. (133 car.) |
+| Keyword principal | cómo abrir un espumoso |
 | H1 | Cómo abrir una botella de espumoso sin accidentes |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 500–700 |
-| Color de bloque / cifra | claro / 11 |
-| Vinos del catálogo | Prosecco DOC Spumante Brut Carlo V Imperial; Rosé Extra Dry Collevento 921 |
-| Enlaces internos | /blog/que-es-el-prosecco; /blog/a-que-temperatura-servir-cada-vino |
-| Relacionados (n.º) | 2, 7 |
-| CTA | Ver los espumosos |
-| Preguntas frecuentes | ¿Cómo se abre una botella de espumoso sin que salga volando el corcho? · ¿Por qué sale tanta espuma al abrirla? · ¿Cuánto tiempo antes hay que enfriar el espumoso? |
-| Enfoque | Pieza corta y de utilidad para el brindis; sale una semana antes de Nochebuena. |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Rosé Extra Dry 921 |
+| Voz de Rafa | `[[rafa:prosecco-doc-spumante-brut-imperial]]` |
+| CTA | Agregar un espumoso para Año Nuevo |
+| Preguntas frecuentes | ¿Hay que hacer que el corcho truene? · ¿Cómo se enfría rápido un espumoso? · ¿Qué hago si el corcho no sale? |
+| Enfoque | Paso a paso de seguridad (botella fría, inclinada, sostener el corcho, girar la botella). Temporada: Año Nuevo. |
 
-### 12 · Cómo probar un vino en casa: vista, olfato y sabor sin complicarte
+### 13 · Valpolicella Ripasso: el vino que pasa dos veces por la uva
 
 | Campo | Valor |
 |---|---|
-| Fecha de publicación | 24 de diciembre de 2026 (jueves, 9:00 am CDMX) — Víspera festiva: contenido ligero, programar con anticipación |
+| Fecha de publicación | 29 de diciembre de 2026 (martes, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Aprende |
-| Clúster | A · Aprende lo básico |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `como-catar-vino-en-casa` |
-| URL canónica | https://www.viviendovino.com/blog/como-catar-vino-en-casa |
-| Keyword principal | cómo catar un vino |
-| Keywords secundarias | cómo probar un vino; cata de vino en casa; cómo se prueba el vino; cómo describir el sabor del vino |
-| Intención de búsqueda | Informacional |
-| Title tag | Cómo catar un vino en casa | Viviendo Vino (42 car.) |
-| Meta descripción | Aprende a probar un vino en casa en tres pasos: vista, olfato y sabor. Sin términos raros y con un ejercicio para hacer con tu próximo kit. (139 car.) |
-| H1 | Cómo probar un vino en casa: vista, olfato y sabor sin complicarte |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | vino / 12 |
-| Vinos del catálogo | Traminer Aromatico IGT Trevenezie 2025 (Levorato); Primitivo di Manduria DOC 2023 Villa Fulvia (Levorato); Pinot Grigio delle Venezie DOC 2024 (Levorato) |
-| Enlaces internos | /arma-tu-kit; /quiz; /wine-scan; /blog/como-saber-que-tipo-de-vino-te-gusta |
-| Relacionados (n.º) | 1, 5 |
-| CTA | Armar mi kit |
-| Preguntas frecuentes | ¿Cómo se prueba un vino paso a paso? · ¿Hace falta una copa especial para probar vino? · ¿Cómo describir lo que sabe un vino si no sé de vinos? |
-| Enfoque | Ideal para propósitos de año nuevo. Ejercicio con 3 vinos del catálogo de estilos distintos. Prohibido usar jerga de sommelier: si hay un término técnico, explicarlo en una frase. Jueves 24 de diciembre: contenido ligero, programar con anticipación. |
+| Slug | `valpolicella-ripasso-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/valpolicella-ripasso-que-es |
+| Keyword principal | qué es el ripasso |
+| H1 | Valpolicella Ripasso: el vino que pasa dos veces por la uva |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Valpolicella Ripasso Classico Superiore DOC 2020; Amarone della Valpolicella Classico DOCG 2017; Merlot Veneto IGT 2024 |
+| Voz de Rafa | `[[rafa:valpolicella-ripasso-classico-superiore-doc-2020]]` |
+| CTA | Agregar Valpolicella Ripasso Classico Superiore DOC 2020 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué significa Ripasso? · ¿En qué se diferencia del Amarone? · ¿Con qué comida va un Ripasso? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:valpolicella-ripasso-classico-superiore-doc-2020]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
 
-### 13 · Cuánto dura un vino abierto y cómo conservarlo
+### 14 · Brindis de Año Nuevo: Prosecco o espumoso rosado
 
 | Campo | Valor |
 |---|---|
-| Fecha de publicación | 31 de diciembre de 2026 (jueves, 9:00 am CDMX) — Víspera festiva: contenido ligero, programar con anticipación |
+| Fecha de publicación | 30 de diciembre de 2026 (miércoles, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Aprende |
-| Clúster | A · Aprende lo básico |
+| Categoría | Ocasiones y regalos |
+| Clúster | C · Ocasiones, regalos y compra |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `cuanto-dura-un-vino-abierto` |
-| URL canónica | https://www.viviendovino.com/blog/cuanto-dura-un-vino-abierto |
-| Keyword principal | cuánto dura un vino abierto |
-| Keywords secundarias | cómo conservar el vino abierto; guardar vino después de abrir; vino abierto en el refrigerador; cuánto dura el espumoso abierto |
-| Intención de búsqueda | Informacional |
-| Title tag | Cuánto dura un vino abierto | Viviendo Vino (43 car.) |
-| Meta descripción | Cuánto dura un vino abierto según su tipo, cómo guardarlo y cómo saber si ya se echó a perder. Trucos fáciles para no desperdiciar. (131 car.) |
-| H1 | Cuánto dura un vino abierto y cómo conservarlo |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 700–1,000 |
-| Color de bloque / cifra | oscuro / 13 |
-| Vinos del catálogo | Prosecco DOC Spumante Brut Carlo V Imperial; Merlot IGT Veneto 2024 (Levorato); Pinot Grigio delle Venezie DOC 2024 (Levorato) |
-| Enlaces internos | /blog/a-que-temperatura-servir-cada-vino; /arma-tu-kit |
-| Relacionados (n.º) | 2, 11 |
-| CTA | Armar mi kit |
-| Preguntas frecuentes | ¿Cuánto dura un vino tinto abierto? · ¿El vino abierto se guarda en el refrigerador? · ¿Cómo sé si un vino ya se echó a perder? |
-| Enfoque | Artículo útil para el día después de las fiestas. Jueves 31 de diciembre: contenido ligero, programar con anticipación. Dar rangos de días por tipo (espumoso, blanco, tinto) y ayudar a reconocer vino echado a perder en palabras sencillas. |
+| Slug | `brindis-de-ano-nuevo-que-espumoso-elegir` |
+| URL canónica | https://www.viviendovino.com/blog/brindis-de-ano-nuevo-que-espumoso-elegir |
+| Keyword principal | qué espumoso comprar para año nuevo |
+| H1 | Brindis de Año Nuevo: Prosecco o espumoso rosado |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Rosé Extra Dry 921 |
+| Voz de Rafa | `[[rafa:prosecco-doc-spumante-brut-imperial]]` `[[rafa:rose-extra-dry-921]]` |
+| CTA | Agregar el espumoso del brindis |
+| Preguntas frecuentes | ¿Cuántas botellas de espumoso para 10 personas? · ¿Brut o extra dry para brindar? · ¿Se puede preparar un cóctel con Prosecco? |
+| Enfoque | Comparativa corta con dos tarjetas de la voz de Rafa. Cifras de copas iguales a la guía n.º 10. |
 
-### 14 · Valpolicella, Ripasso y Amarone: tres vinos de una misma región
+### 15 · Primitivo di Manduria: el tinto del sur de Italia
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 4 de enero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `primitivo-di-manduria-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/primitivo-di-manduria-que-es |
+| Keyword principal | primitivo di manduria |
+| H1 | Primitivo di Manduria: el tinto del sur de Italia |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Primitivo di Manduria DOC 2023; Primitivo 2025 (Double Gold); Sangiovese Puglia IGT 2024 (Double Gold) |
+| Voz de Rafa | `[[rafa:primitivo-di-manduria-doc-2023]]` |
+| CTA | Agregar Primitivo di Manduria DOC 2023 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿El Primitivo es lo mismo que el Zinfandel? · ¿El Primitivo di Manduria es dulce? · ¿Con qué comida va el Primitivo? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:primitivo-di-manduria-doc-2023]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 16 · Don Carlo Rosso Veneto 2018: un tinto con algunos años encima
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 6 de enero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `don-carlo-rosso-veneto` |
+| URL canónica | https://www.viviendovino.com/blog/don-carlo-rosso-veneto |
+| Keyword principal | vino tinto con añejamiento |
+| H1 | Don Carlo Rosso Veneto 2018: un tinto con algunos años encima |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Don Carlo Rosso Veneto IGT 2018; Valpolicella Ripasso Classico Superiore DOC 2020; Merlot Veneto IGT 2024 |
+| Voz de Rafa | `[[rafa:don-carlo-rosso-veneto-igt-2018]]` |
+| CTA | Agregar Don Carlo Rosso Veneto IGT 2018 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué cambia en un vino tinto con los años? · ¿Hay que decantar un tinto de 2018? · ¿Cuánto tiempo dura abierto? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:don-carlo-rosso-veneto-igt-2018]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. No inventar uvas: el catálogo no las indica. |
+
+### 17 · Tinto de diario: cómo elegir un buen tinto sin complicarte
 
 | Campo | Valor |
 |---|---|
@@ -503,248 +544,527 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 | Categoría | Del catálogo |
 | Clúster | B · Vinos del catálogo por estilo |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `valpolicella-ripasso-amarone-diferencias` |
-| URL canónica | https://www.viviendovino.com/blog/valpolicella-ripasso-amarone-diferencias |
-| Keyword principal | diferencia entre ripasso y amarone |
-| Keywords secundarias | qué es el amarone; valpolicella ripasso; amarone della valpolicella; vino valpolicella |
-| Intención de búsqueda | Informacional + comercial |
-| Title tag | Valpolicella, Ripasso y Amarone: diferencias | Viviendo Vino (60 car.) |
-| Meta descripción | Valpolicella, Ripasso y Amarone vienen de la misma región pero no son lo mismo. Cómo se diferencian y cuál conviene según la ocasión. (133 car.) |
-| H1 | Valpolicella, Ripasso y Amarone: tres vinos de una misma región |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | claro / 14 |
-| Vinos del catálogo | Valpolicella Ripasso Classico Superiore DOC 2020 (Levorato); Amarone della Valpolicella Classico DOCG 2017 (Levorato) |
-| Enlaces internos | /vinos; /blog/que-vino-regalar; /blog/como-leer-la-etiqueta-de-un-vino |
-| Relacionados (n.º) | 1, 9, 15 |
-| CTA | Ver los tintos del catálogo |
-| Preguntas frecuentes | ¿Qué diferencia hay entre Ripasso y Amarone? · ¿El Amarone se toma solo o con comida? · ¿Cuánto tiempo se puede guardar un Amarone? |
-| Enfoque | Solo afirmar lo que se sabe del estilo en general y lo que dice la etiqueta de las dos botellas del catálogo. No inventar notas de cata ni historia de la bodega. |
+| Slug | `tinto-de-diario-como-elegir` |
+| URL canónica | https://www.viviendovino.com/blog/tinto-de-diario-como-elegir |
+| Keyword principal | vino tinto para diario |
+| H1 | Tinto de diario: cómo elegir un buen tinto sin complicarte |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Merlot Veneto IGT 2024; Montepulciano d'Abruzzo DOC 2024; Primitivo 2025 (Double Gold); Sangiovese Puglia IGT 2024 (Double Gold) |
+| Voz de Rafa | `[[rafa:merlot-veneto-igt-2024]]` |
+| CTA | Agregar un tinto de diario o el kit Tintos de diario |
+| Preguntas frecuentes | ¿Qué tinto es bueno para todos los días? · ¿Un tinto de diario aguanta abierto? · ¿Conviene comprar por caja? |
+| Enfoque | Sin cifras escritas a mano: precios con el componente del catálogo. Enlazar el kit tintos-de-diario (/vinos#kits). |
 
-### 15 · Primitivo: qué es y cómo comparar dos del catálogo
+### 18 · Merlot del Véneto: el tinto suave para empezar
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 11 de enero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `merlot-del-veneto` |
+| URL canónica | https://www.viviendovino.com/blog/merlot-del-veneto |
+| Keyword principal | vino merlot |
+| H1 | Merlot del Véneto: el tinto suave para empezar |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Merlot Veneto IGT 2024; Cabernet Sauvignon Veneto IGT 2024; Montepulciano d'Abruzzo DOC 2024 |
+| Voz de Rafa | `[[rafa:merlot-veneto-igt-2024]]` |
+| CTA | Agregar Merlot Veneto IGT 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿El Merlot es un vino suave? · ¿Merlot o Cabernet Sauvignon? · ¿A qué temperatura se sirve? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:merlot-veneto-igt-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 19 · Pinot Grigio delle Venezie: el blanco fresco que gusta a casi todos
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 13 de enero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `pinot-grigio-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/pinot-grigio-que-es |
+| Keyword principal | qué es el pinot grigio |
+| H1 | Pinot Grigio delle Venezie: el blanco fresco que gusta a casi todos |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024; Pinot Grigio delle Venezie DOC Blush (rosado) 2025; Soave DOC 2024 |
+| Voz de Rafa | `[[rafa:pinot-grigio-delle-venezie-doc-2024]]` |
+| CTA | Agregar Pinot Grigio delle Venezie DOC 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Pinot Grigio y Pinot Gris son la misma uva? · ¿El Pinot Grigio es dulce? · ¿Con qué comida va? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:pinot-grigio-delle-venezie-doc-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 20 · Vinos del Véneto: de Soave a Amarone en siete botellas
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 14 de enero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | B · Vinos del catálogo por estilo |
+| Categoría | Regiones y selecciones |
+| Clúster | R · Regiones y selecciones |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `primitivo-que-es-y-como-elegir` |
-| URL canónica | https://www.viviendovino.com/blog/primitivo-que-es-y-como-elegir |
-| Keyword principal | primitivo vino |
-| Keywords secundarias | qué es el primitivo; primitivo di manduria; primitivo vs zinfandel; vino primitivo puglia |
-| Intención de búsqueda | Informacional + comercial |
-| Title tag | Primitivo: qué es y cuál elegir | Viviendo Vino (47 car.) |
-| Meta descripción | Qué es el Primitivo, de dónde viene y cómo se diferencian dos Primitivo del catálogo: Villa Fulvia de Manduria y Rocca, Double Gold. (132 car.) |
-| H1 | Primitivo: qué es y cómo comparar dos del catálogo |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 800–1,100 |
-| Color de bloque / cifra | vino / 15 |
-| Vinos del catálogo | Primitivo di Manduria DOC 2023 Villa Fulvia (Levorato); Primitivo Rocca 2025 (Double Gold); Sangiovese Puglia IGT 2024 Bodega Rocca (Double Gold) |
-| Enlaces internos | /vinos; /arma-tu-kit; /blog/como-leer-la-etiqueta-de-un-vino |
-| Relacionados (n.º) | 14, 19 |
-| CTA | Ver los tintos del catálogo |
-| Preguntas frecuentes | ¿Qué es el vino Primitivo? · ¿El Primitivo y el Zinfandel son la misma uva? · ¿Con qué comida se disfruta un Primitivo? |
-| Enfoque | Comparación honesta de dos botellas. Mencionar el premio Double Gold solo como aparece en el catálogo. Datos generales de la uva verificados con una fuente antes de publicar. |
+| Slug | `vinos-del-veneto` |
+| URL canónica | https://www.viviendovino.com/blog/vinos-del-veneto |
+| Keyword principal | vinos del véneto |
+| H1 | Vinos del Véneto: de Soave a Amarone en siete botellas |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Soave DOC 2024; Pinot Grigio delle Venezie DOC 2024; Chardonnay Vento IGT 2024; Merlot Veneto IGT 2024; Valpolicella Ripasso Classico Superiore DOC 2020; Amarone della Valpolicella Classico DOCG 2017; Prosecco DOC Spumante Brut Imperial |
+| Voz de Rafa | `[[rafa:soave-doc-2024]]` `[[rafa:amarone-della-valpolicella-classico-docg-2017]]` |
+| CTA | Ver la selección del Véneto en el catálogo (/vinos?q=veneto) |
+| Preguntas frecuentes | ¿Qué vinos se hacen en el Véneto? · ¿Qué es la Valpolicella? · ¿El Prosecco es del Véneto? |
+| Enfoque | Pieza de región (plantilla R): mapa en texto de la zona, una línea por vino con enlace a su historia. Escalable: cada región nueva de un aliado nuevo tiene su pieza R. |
 
-### 16 · Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave y Falanghina: cuál blanco elegir
+### 21 · Langhe Nebbiolo: el Piamonte en una copa
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 18 de enero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `langhe-nebbiolo` |
+| URL canónica | https://www.viviendovino.com/blog/langhe-nebbiolo |
+| Keyword principal | vino nebbiolo |
+| H1 | Langhe Nebbiolo: el Piamonte en una copa |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Langhe Nebbiolo; Amarone della Valpolicella Classico DOCG 2017; Sangiovese Puglia IGT 2024 (Double Gold) |
+| Voz de Rafa | `[[rafa:langhe-nebbiolo]]` |
+| CTA | Agregar Langhe Nebbiolo (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué es la uva Nebbiolo? · ¿Langhe Nebbiolo y Barolo son lo mismo? · ¿Con qué comida va el Nebbiolo? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:langhe-nebbiolo]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. El catálogo aún no tiene nota de cata: pedirla a la selección antes de redactar 'A qué sabe'; mientras, apoyarse en el audio. |
+
+### 22 · Montepulciano d'Abruzzo: un tinto con cuerpo para la mesa de todos los días
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 20 de enero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `montepulciano-d-abruzzo-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/montepulciano-d-abruzzo-que-es |
+| Keyword principal | montepulciano d'abruzzo |
+| H1 | Montepulciano d'Abruzzo: un tinto con cuerpo para la mesa de todos los días |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Montepulciano d'Abruzzo DOC 2024; Merlot Veneto IGT 2024; Cabernet Sauvignon Veneto IGT 2024 |
+| Voz de Rafa | `[[rafa:montepulciano-d-abruzzo-doc-2024]]` |
+| CTA | Agregar Montepulciano d'Abruzzo DOC 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Montepulciano d'Abruzzo y Vino Nobile di Montepulciano son lo mismo? · ¿Es un vino con cuerpo? · ¿Con qué comida va? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:montepulciano-d-abruzzo-doc-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 23 · Envío gratis: cómo combinar botellas de una misma selección
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 21 de enero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | B · Vinos del catálogo por estilo |
+| Categoría | Ocasiones y regalos |
+| Clúster | C · Ocasiones, regalos y compra |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `como-elegir-vino-blanco` |
-| URL canónica | https://www.viviendovino.com/blog/como-elegir-vino-blanco |
-| Keyword principal | cómo elegir un vino blanco |
-| Keywords secundarias | tipos de vino blanco; pinot grigio vs sauvignon blanc; vino blanco seco; vino blanco ligero |
-| Intención de búsqueda | Informacional + comercial |
-| Title tag | Cómo elegir un vino blanco | Viviendo Vino (42 car.) |
-| Meta descripción | Cómo elegir un vino blanco entre Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave y Falanghina, con una guía rápida por estilo. (127 car.) |
-| H1 | Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave y Falanghina: cuál blanco elegir |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 1,000–1,300 |
-| Color de bloque / cifra | oscuro / 16 |
-| Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024 (Levorato); Sauvignon Blanc IGT Trevenezie 2024 (Levorato); Chardonnay IGT Vento 2024 (Levorato); Soave DOC 2024 (Levorato); Falanghina IGT Puglia (Levorato); Traminer Aromatico IGT Trevenezie 2025 (Levorato) |
-| Enlaces internos | /vinos#blancos-rosado; /arma-tu-kit?kit=blancos-frescos&agregar=1; /blog/como-saber-que-tipo-de-vino-te-gusta |
-| Relacionados (n.º) | 5, 18, 21 |
-| CTA | Ver los blancos del catálogo |
-| Preguntas frecuentes | ¿Cuál es la diferencia entre Pinot Grigio y Sauvignon Blanc? · ¿Qué vino blanco es más ligero? · ¿Qué vino blanco es mejor para empezar? |
-| Enfoque | Pieza fuerte de catálogo: cubre 6 de los 7 blancos y rosados con un criterio por estilo (ligero, aromático, con más cuerpo). Cada vino con tarjeta de producto. |
+| Slug | `como-combinar-botellas-envio-gratis` |
+| URL canónica | https://www.viviendovino.com/blog/como-combinar-botellas-envio-gratis |
+| Keyword principal | envío gratis de vino |
+| H1 | Envío gratis: cómo combinar botellas de una misma selección |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Merlot Veneto IGT 2024; Pinot Grigio delle Venezie DOC 2024; Prosecco DOC Spumante Brut Imperial |
+| Voz de Rafa | `[[rafa:pinot-grigio-delle-venezie-doc-2024]]` |
+| CTA | Ver todos los vinos y armar la selección |
+| Preguntas frecuentes | ¿Cómo funciona el envío gratis por selección? · ¿Puedo mezclar tintos, blancos y espumosos? · ¿Qué pasa si compro de dos selecciones? |
+| Enfoque | Pieza de conversión: explica con ejemplos la regla de /envios (copiar el texto y el umbral de /envios; si cambia, se actualiza aquí). Tres combinaciones de ejemplo, sin escribir precios a mano. |
 
-### 17 · Guía de bolsillo: los 19 vinos de Viviendo Vino de un vistazo
+### 24 · Sauvignon Blanc: fresco, cítrico y con nervio
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 25 de enero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `sauvignon-blanc-trevenezie` |
+| URL canónica | https://www.viviendovino.com/blog/sauvignon-blanc-trevenezie |
+| Keyword principal | vino sauvignon blanc |
+| H1 | Sauvignon Blanc: fresco, cítrico y con nervio |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Sauvignon Blanc Trevenezie IGT 2024; Pinot Grigio delle Venezie DOC 2024; Falanghina Puglia IGT |
+| Voz de Rafa | `[[rafa:sauvignon-blanc-trevenezie-igt-2024]]` |
+| CTA | Agregar Sauvignon Blanc Trevenezie IGT 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿A qué sabe el Sauvignon Blanc? · ¿Con qué comida va? · ¿Se toma muy frío? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:sauvignon-blanc-trevenezie-igt-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 25 · Cabernet Sauvignon del Véneto: tanino firme y fruta negra
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 27 de enero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `cabernet-sauvignon-del-veneto` |
+| URL canónica | https://www.viviendovino.com/blog/cabernet-sauvignon-del-veneto |
+| Keyword principal | vino cabernet sauvignon |
+| H1 | Cabernet Sauvignon del Véneto: tanino firme y fruta negra |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Cabernet Sauvignon Veneto IGT 2024; Merlot Veneto IGT 2024; Montepulciano d'Abruzzo DOC 2024 |
+| Voz de Rafa | `[[rafa:cabernet-sauvignon-veneto-igt-2024]]` |
+| CTA | Agregar Cabernet Sauvignon Veneto IGT 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué es el tanino? · ¿Cabernet Sauvignon con carne asada? · ¿Conviene decantarlo? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:cabernet-sauvignon-veneto-igt-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 26 · Cuánto dura un vino abierto y cómo conservarlo
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 28 de enero de 2027 (jueves, 9:00 am CDMX) |
-| Tipo | Guía · Guía N.º 04 |
-| Categoría | Del catálogo |
-| Clúster | B · Vinos del catálogo por estilo |
+| Tipo | Artículo |
+| Categoría | Aprende |
+| Clúster | A · Aprende lo básico |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `guia-de-vinos-italianos-viviendo-vino` |
-| URL canónica | https://www.viviendovino.com/blog/guia-de-vinos-italianos-viviendo-vino |
-| Keyword principal | guía de vinos italianos |
-| Keywords secundarias | catálogo de vinos italianos; vinos italianos para principiantes; vinos de Veneto; vinos de Puglia |
-| Intención de búsqueda | Informacional + descarga (lead magnet) |
-| Title tag | Guía de vinos italianos: los 19 de la casa | Viviendo Vino (58 car.) |
-| Meta descripción | Descarga la guía de bolsillo con los 19 vinos italianos de Viviendo Vino: cómo es cada uno, a qué temperatura servirlo y cuándo elegirlo. (137 car.) |
-| H1 | Guía de bolsillo: los 19 vinos de Viviendo Vino de un vistazo |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 600–800 + PDF 1 o 2 hojas |
-| Color de bloque / cifra | acento / 17 |
-| Vinos del catálogo | Los 19 vinos del catálogo |
-| Enlaces internos | /vinos; /arma-tu-kit; /quiz; /wine-scan |
-| Relacionados (n.º) | todos |
-| CTA | Descargar la guía en PDF |
-| Preguntas frecuentes | ¿Cuáles son los vinos más fáciles de tomar para empezar? · ¿Qué vinos del catálogo son tintos con más cuerpo? · ¿Cómo elijo entre tantos vinos? |
-| Enfoque | Ficha por vino con estilo, temperatura y ocasión. Si el catálogo cambia, actualizar el PDF y la fecha de actualización. No incluir precios en el PDF (cambian). |
+| Slug | `cuanto-dura-un-vino-abierto` |
+| URL canónica | https://www.viviendovino.com/blog/cuanto-dura-un-vino-abierto |
+| Keyword principal | cuánto dura un vino abierto |
+| H1 | Cuánto dura un vino abierto y cómo conservarlo |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Pinot Grigio delle Venezie DOC 2024; Merlot Veneto IGT 2024 |
+| Voz de Rafa | No aplica (pieza sin un vino protagonista) |
+| CTA | Ver todos los vinos |
+| Preguntas frecuentes | ¿Cuánto dura un espumoso abierto? · ¿El vino abierto va al refrigerador? · ¿Sirve la cuchara en la botella de espumoso? |
+| Enfoque | Rangos por tipo, verificados. Pieza ligera de tráfico. |
 
-### 18 · Vino para San Valentín: rosado, espumoso o tinto
+### 27 · Primitivo Rocca 2025: el Primitivo joven con medalla Double Gold
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 1 de febrero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `primitivo-rocca-double-gold` |
+| URL canónica | https://www.viviendovino.com/blog/primitivo-rocca-double-gold |
+| Keyword principal | vino primitivo |
+| H1 | Primitivo Rocca 2025: el Primitivo joven con medalla Double Gold |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Primitivo 2025 (Double Gold); Sangiovese Puglia IGT 2024 (Double Gold); Primitivo di Manduria DOC 2023 |
+| Voz de Rafa | `[[rafa:primitivo-2025-double-gold]]` |
+| CTA | Agregar Primitivo 2025 (Double Gold) (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué significa Double Gold? · ¿En qué se diferencia del Primitivo di Manduria? · ¿Con qué comida va? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:primitivo-2025-double-gold]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. La medalla solo como aparece en el catálogo; no inventar concurso ni año. |
+
+### 28 · Sangiovese de Puglia: la uva de la Toscana, criada en el sur
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 3 de febrero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `sangiovese-puglia-double-gold` |
+| URL canónica | https://www.viviendovino.com/blog/sangiovese-puglia-double-gold |
+| Keyword principal | vino sangiovese |
+| H1 | Sangiovese de Puglia: la uva de la Toscana, criada en el sur |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Sangiovese Puglia IGT 2024 (Double Gold); Primitivo 2025 (Double Gold); Montepulciano d'Abruzzo DOC 2024 |
+| Voz de Rafa | `[[rafa:sangiovese-puglia-igt-2024-double-gold]]` |
+| CTA | Agregar Sangiovese Puglia IGT 2024 (Double Gold) (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué es la uva Sangiovese? · ¿El Sangiovese es un vino ligero? · ¿Con qué comida va? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:sangiovese-puglia-igt-2024-double-gold]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. La medalla solo como aparece en el catálogo. |
+
+### 29 · Vino para San Valentín: rosado, espumoso o tinto
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 4 de febrero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Del catálogo |
+| Categoría | Ocasiones y regalos |
 | Clúster | C · Ocasiones, regalos y compra |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
 | Slug | `vino-para-san-valentin` |
 | URL canónica | https://www.viviendovino.com/blog/vino-para-san-valentin |
 | Keyword principal | vino para san valentín |
-| Keywords secundarias | qué vino tomar en san valentín; vino rosado para cena romántica; vino para una cena en pareja; espumoso para san valentín |
-| Intención de búsqueda | Comercial (ocasión) |
-| Title tag | Vino para San Valentín: qué elegir | Viviendo Vino (50 car.) |
-| Meta descripción | Qué vino elegir para San Valentín: rosado, espumoso o tinto. Opciones sencillas según tu cena y tu presupuesto, y un kit para dos. (130 car.) |
 | H1 | Vino para San Valentín: rosado, espumoso o tinto |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 800–1,100 |
-| Color de bloque / cifra | claro / 18 |
-| Vinos del catálogo | Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato); Rosé Extra Dry Collevento 921; Prosecco DOC Spumante Brut Carlo V Imperial; Langhe Nebbiolo (Bertino Fiorella) |
-| Enlaces internos | /arma-tu-kit; /quiz; /blog/que-es-el-prosecco; /blog/que-es-el-vino-rosado |
-| Relacionados (n.º) | 7, 9, 21 |
-| CTA | Armar un kit para la ocasión |
-| Preguntas frecuentes | ¿Qué vino se toma en una cena de San Valentín? · ¿El vino rosado es buena opción para una cena romántica? · ¿Qué espumoso conviene para un brindis en pareja? |
-| Enfoque | Publicación 10 días antes del 14 de febrero (jueves 4 de febrero). No prometer fechas de entrega ni fechas límite de pedido: remitir a /envios. |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Pinot Grigio delle Venezie DOC Blush (rosado) 2025; Rosé Extra Dry 921; Prosecco DOC Spumante Brut Imperial; Amarone della Valpolicella Classico DOCG 2017 |
+| Voz de Rafa | `[[rafa:pinot-grigio-delle-venezie-doc-blush-rosado-2025]]` `[[rafa:rose-extra-dry-921]]` |
+| CTA | Agregar el vino para la cena |
+| Preguntas frecuentes | ¿Qué vino va con una cena romántica? · ¿Espumoso o tinto? · ¿Cuántas botellas para dos? |
+| Enfoque | Sin fechas de entrega: remitir a /envios y sugerir pedir con anticipación sin prometer días. |
 
-### 19 · Tinto de diario: cómo elegir un buen tinto sin gastar de más
+### 30 · Pinot Grigio Blush: un rosado ligero para cualquier tarde
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 8 de febrero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `pinot-grigio-blush-rosado` |
+| URL canónica | https://www.viviendovino.com/blog/pinot-grigio-blush-rosado |
+| Keyword principal | vino rosado pinot grigio |
+| H1 | Pinot Grigio Blush: un rosado ligero para cualquier tarde |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Pinot Grigio delle Venezie DOC Blush (rosado) 2025; Rosé Extra Dry 921; Pinot Grigio delle Venezie DOC 2024 |
+| Voz de Rafa | `[[rafa:pinot-grigio-delle-venezie-doc-blush-rosado-2025]]` |
+| CTA | Agregar Pinot Grigio delle Venezie DOC Blush (rosado) 2025 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Cómo se hace un rosado de uva blanca... o gris? · ¿Es dulce? · ¿A qué temperatura se sirve? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:pinot-grigio-delle-venezie-doc-blush-rosado-2025]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. Explicar el color de la piel del Pinot Grigio (verificar). |
+
+### 31 · Soave: el blanco clásico del Véneto
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 10 de febrero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `soave-que-es` |
+| URL canónica | https://www.viviendovino.com/blog/soave-que-es |
+| Keyword principal | vino soave |
+| H1 | Soave: el blanco clásico del Véneto |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Soave DOC 2024; Pinot Grigio delle Venezie DOC 2024; Chardonnay Vento IGT 2024 |
+| Voz de Rafa | `[[rafa:soave-doc-2024]]` |
+| CTA | Agregar Soave DOC 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Con qué uva se hace el Soave? · ¿El Soave es ligero? · ¿Con qué comida va? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:soave-doc-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. El catálogo no indica la uva: hablar de la denominación (Garganega, verificar) sin afirmar el porcentaje de esta botella. |
+
+### 32 · Vinos de Puglia: el sur de Italia en cuatro botellas
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 11 de febrero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Del catálogo |
-| Clúster | B · Vinos del catálogo por estilo |
+| Categoría | Regiones y selecciones |
+| Clúster | R · Regiones y selecciones |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `tinto-de-diario-como-elegir` |
-| URL canónica | https://www.viviendovino.com/blog/tinto-de-diario-como-elegir |
-| Keyword principal | vino tinto económico |
-| Keywords secundarias | mejor vino tinto para diario; vino tinto calidad precio; tintos fáciles de tomar; vino tinto para todos los días |
-| Intención de búsqueda | Comercial + informacional |
-| Title tag | Vino tinto para diario: cómo elegir | Viviendo Vino (51 car.) |
-| Meta descripción | Cómo elegir un buen vino tinto para diario sin gastar de más. Cinco tintos fáciles de tomar del catálogo y para qué momento sirve cada uno. (139 car.) |
-| H1 | Tinto de diario: cómo elegir un buen tinto sin gastar de más |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | vino / 19 |
-| Vinos del catálogo | Montepulciano d'Abruzzo DOC 2024 (Levorato); Merlot IGT Veneto 2024 (Levorato); Cabernet Sauvignon IGT Veneto 2024 (Levorato); Sangiovese Puglia IGT 2024 Bodega Rocca (Double Gold); Primitivo Rocca 2025 (Double Gold) |
-| Enlaces internos | /vinos; /arma-tu-kit; /arma-tu-kit?kit=tintos-de-diario&agregar=1 (verificar el slug real) |
-| Relacionados (n.º) | 15, 3 |
-| CTA | Ver los tintos de diario |
-| Preguntas frecuentes | ¿Qué vino tinto es bueno y no es caro? · ¿Qué tinto es más suave para empezar? · ¿Cuánto dura un tinto abierto? |
-| Enfoque | Hablar de precio sin escribir cifras: usar siempre el componente dinámico de precios. Verificar el slug real del kit de tintos antes de enlazar. |
+| Slug | `vinos-de-puglia` |
+| URL canónica | https://www.viviendovino.com/blog/vinos-de-puglia |
+| Keyword principal | vinos de puglia |
+| H1 | Vinos de Puglia: el sur de Italia en cuatro botellas |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Primitivo di Manduria DOC 2023; Primitivo 2025 (Double Gold); Sangiovese Puglia IGT 2024 (Double Gold); Falanghina Puglia IGT |
+| Voz de Rafa | `[[rafa:primitivo-di-manduria-doc-2023]]` |
+| CTA | Ver los vinos de Puglia (/vinos?q=puglia) |
+| Preguntas frecuentes | ¿Dónde está Puglia? · ¿Qué uvas se cultivan en Puglia? · ¿Los vinos de Puglia son intensos? |
+| Enfoque | Pieza de región (plantilla R). |
 
-### 20 · Vino y comida picante: cómo combinarlos sin que se pierda el sabor
+### 33 · Chardonnay del Véneto: el blanco de cuerpo medio
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 15 de febrero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `chardonnay-del-veneto` |
+| URL canónica | https://www.viviendovino.com/blog/chardonnay-del-veneto |
+| Keyword principal | vino chardonnay |
+| H1 | Chardonnay del Véneto: el blanco de cuerpo medio |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Chardonnay Vento IGT 2024; Soave DOC 2024; Sauvignon Blanc Trevenezie IGT 2024 |
+| Voz de Rafa | `[[rafa:chardonnay-vento-igt-2024]]` |
+| CTA | Agregar Chardonnay Vento IGT 2024 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿El Chardonnay siempre tiene barrica? · ¿Con qué comida va? · ¿A qué temperatura se sirve? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:chardonnay-vento-igt-2024]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. No afirmar barrica: el catálogo no lo dice. |
+
+### 34 · Traminer Aromático: el blanco que se huele antes de probarlo
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 17 de febrero de 2027 (miércoles, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `traminer-aromatico` |
+| URL canónica | https://www.viviendovino.com/blog/traminer-aromatico |
+| Keyword principal | vino traminer aromático |
+| H1 | Traminer Aromático: el blanco que se huele antes de probarlo |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Traminer Aromático Trevenezie IGT 2025; Falanghina Puglia IGT; Pinot Grigio delle Venezie DOC Blush (rosado) 2025 |
+| Voz de Rafa | `[[rafa:traminer-aromatico-trevenezie-igt-2025]]` |
+| CTA | Agregar Traminer Aromático Trevenezie IGT 2025 (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Traminer y Gewürztraminer son lo mismo? · ¿Es un vino dulce? · ¿Va con comida picante? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:traminer-aromatico-trevenezie-igt-2025]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 35 · Vino y comida picante: cómo combinarlos sin que se pierda el sabor
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 18 de febrero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
 | Categoría | Guías de maridaje |
-| Clúster | C · Ocasiones, regalos y compra |
+| Clúster | A · Aprende lo básico |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
 | Slug | `vino-con-comida-picante` |
 | URL canónica | https://www.viviendovino.com/blog/vino-con-comida-picante |
-| Keyword principal | vino para comida picante |
-| Keywords secundarias | vino con comida mexicana; qué vino va con picante; vino rosado con picante; vino blanco con picante |
-| Intención de búsqueda | Informacional |
-| Title tag | Qué vino tomar con comida picante | Viviendo Vino (49 car.) |
-| Meta descripción | Qué vino tomar con comida picante y por qué cambia todo. Principios claros para elegir bien con la cocina mexicana, sin fórmulas rígidas. (137 car.) |
+| Keyword principal | vino con comida picante |
 | H1 | Vino y comida picante: cómo combinarlos sin que se pierda el sabor |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 900–1,200 |
-| Color de bloque / cifra | oscuro / 20 |
-| Vinos del catálogo | Traminer Aromatico IGT Trevenezie 2025 (Levorato); Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato); Falanghina IGT Puglia (Levorato); Prosecco DOC Spumante Brut Carlo V Imperial |
-| Enlaces internos | /blog/guia-de-maridaje-vino-y-comida; /vinos; /quiz |
-| Relacionados (n.º) | 4, 16, 21 |
-| CTA | Hacer el quiz |
-| Preguntas frecuentes | ¿Qué vino va bien con comida picante? · ¿El vino tinto sirve con picante? · ¿Por qué el picante cambia el sabor del vino? |
-| Enfoque | Explicar qué hace el picante con el vino (alcohol, dulzor, acidez) y de ahí sacar criterios. Cero listas de platillos de moda ni frases hechas. Verificar con cuidado los hechos sobre el picante y el vino. |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Traminer Aromático Trevenezie IGT 2025; Pinot Grigio delle Venezie DOC Blush (rosado) 2025; Falanghina Puglia IGT; Merlot Veneto IGT 2024 |
+| Voz de Rafa | `[[rafa:traminer-aromatico-trevenezie-igt-2025]]` |
+| CTA | Agregar un vino para comida picante |
+| Preguntas frecuentes | ¿Qué vino va con comida mexicana picante? · ¿El tinto con picante es mala idea? · ¿Un espumoso funciona con picante? |
+| Enfoque | Gran oportunidad para México: tacos, mole, aguachile. Sin clichés. |
 
-### 21 · Vino rosado: qué es, cómo se hace y cuándo conviene
+### 36 · Falanghina: un blanco del sur con cítricos vivos
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 22 de febrero de 2027 (lunes, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Historias de botella |
+| Clúster | H · Historias de botella |
+| Estado | Idea aprobada |
+| Slug | `falanghina-puglia` |
+| URL canónica | https://www.viviendovino.com/blog/falanghina-puglia |
+| Keyword principal | vino falanghina |
+| H1 | Falanghina: un blanco del sur con cítricos vivos |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Falanghina Puglia IGT; Sauvignon Blanc Trevenezie IGT 2024; Traminer Aromático Trevenezie IGT 2025 |
+| Voz de Rafa | `[[rafa:falanghina-puglia-igt]]` |
+| CTA | Agregar Falanghina Puglia IGT (tarjeta de la voz de Rafa) |
+| Preguntas frecuentes | ¿Qué es la Falanghina? · ¿Con qué comida va? · ¿Se guarda o se toma joven? |
+| Enfoque | Historia de botella (plantilla H): gancho con el momento de abrirla; tarjeta [[rafa:falanghina-puglia-igt]] antes del primer H2; qué es (uva, región y denominación, verificados); a qué sabe (solo la descripción del catálogo); cuándo abrirla y con qué (por estilo, sin clichés); 'Si te gusta, prueba también' con 2 vinos de la misma selección (empuja el envío gratis por selección); cierre con Agregar. |
+
+### 37 · Valpolicella, Ripasso y Amarone: tres vinos de una misma zona
 
 | Campo | Valor |
 |---|---|
 | Fecha de publicación | 25 de febrero de 2027 (jueves, 9:00 am CDMX) |
 | Tipo | Artículo |
-| Categoría | Aprende |
+| Categoría | Del catálogo |
 | Clúster | B · Vinos del catálogo por estilo |
 | Estado | Idea aprobada |
-| Existe | No (por redactar) |
-| Slug | `que-es-el-vino-rosado` |
-| URL canónica | https://www.viviendovino.com/blog/que-es-el-vino-rosado |
-| Keyword principal | qué es el vino rosado |
-| Keywords secundarias | cómo se hace el vino rosado; vino rosado seco; diferencia entre rosado y tinto; cuándo tomar vino rosado |
-| Intención de búsqueda | Informacional |
-| Title tag | Qué es el vino rosado | Viviendo Vino (37 car.) |
-| Meta descripción | Qué es el vino rosado, cómo se hace, en qué se diferencia del tinto y del blanco, y cuándo conviene servirlo. Con ejemplos del catálogo. (136 car.) |
-| H1 | Vino rosado: qué es, cómo se hace y cuándo conviene |
-| Datos estructurados | Article + FAQPage + BreadcrumbList |
-| Longitud objetivo (palabras) | 800–1,100 |
-| Color de bloque / cifra | claro / 21 |
-| Vinos del catálogo | Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato); Rosé Extra Dry Collevento 921 |
-| Enlaces internos | /vinos#blancos-rosado; /blog/vino-para-san-valentin; /blog/vino-con-comida-picante |
-| Relacionados (n.º) | 16, 18, 20 |
-| CTA | Ver el rosado del catálogo |
-| Preguntas frecuentes | ¿El vino rosado es una mezcla de tinto y blanco? · ¿El vino rosado es dulce? · ¿A qué temperatura se sirve un rosado? |
-| Enfoque | Cierra el primer ciclo del backlog. Explicar el método de forma sencilla y con dos botellas reales (un rosado y un rosé espumoso). |
+| Slug | `valpolicella-ripasso-amarone-diferencias` |
+| URL canónica | https://www.viviendovino.com/blog/valpolicella-ripasso-amarone-diferencias |
+| Keyword principal | diferencia entre ripasso y amarone |
+| H1 | Valpolicella, Ripasso y Amarone: tres vinos de una misma zona |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Valpolicella Ripasso Classico Superiore DOC 2020; Amarone della Valpolicella Classico DOCG 2017; Don Carlo Rosso Veneto IGT 2018 |
+| Voz de Rafa | `[[rafa:valpolicella-ripasso-classico-superiore-doc-2020]]` `[[rafa:amarone-della-valpolicella-classico-docg-2017]]` |
+| CTA | Agregar el que te toca |
+| Preguntas frecuentes | ¿Cuál es más intenso? · ¿Por qué el Amarone cuesta más? · ¿Cuál para una cena especial? |
+| Enfoque | Comparativa: enlaza a las historias 09 y 13. |
+
+### 38 · Cuál blanco elegir: Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave o Falanghina
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 4 de marzo de 2027 (jueves, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Del catálogo |
+| Clúster | B · Vinos del catálogo por estilo |
+| Estado | Idea aprobada |
+| Slug | `como-elegir-vino-blanco` |
+| URL canónica | https://www.viviendovino.com/blog/como-elegir-vino-blanco |
+| Keyword principal | cómo elegir vino blanco |
+| H1 | Cuál blanco elegir: Pinot Grigio, Sauvignon Blanc, Chardonnay, Soave o Falanghina |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Pinot Grigio delle Venezie DOC 2024; Sauvignon Blanc Trevenezie IGT 2024; Chardonnay Vento IGT 2024; Soave DOC 2024; Falanghina Puglia IGT; Traminer Aromático Trevenezie IGT 2025 |
+| Voz de Rafa | No aplica (pieza sin un vino protagonista) |
+| CTA | Ver los blancos (/vinos?tipo=blancos-rosado) |
+| Preguntas frecuentes | ¿Cuál es el blanco más ligero? · ¿Cuál va con mariscos? · ¿Qué blanco no es ácido? |
+| Enfoque | Tabla comparativa por estilo; enlaza a cada historia de botella. |
+
+### 39 · Qué vino llevar a una cena cuando te invitan
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 11 de marzo de 2027 (jueves, 9:00 am CDMX) |
+| Tipo | Artículo |
+| Categoría | Ocasiones y regalos |
+| Clúster | C · Ocasiones, regalos y compra |
+| Estado | Idea aprobada |
+| Slug | `que-vino-llevar-a-una-cena` |
+| URL canónica | https://www.viviendovino.com/blog/que-vino-llevar-a-una-cena |
+| Keyword principal | qué vino llevar a una cena |
+| H1 | Qué vino llevar a una cena cuando te invitan |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Merlot Veneto IGT 2024; Pinot Grigio delle Venezie DOC 2024; Primitivo di Manduria DOC 2023 |
+| Voz de Rafa | No aplica (pieza sin un vino protagonista) |
+| CTA | Agregar la botella para llevar |
+| Preguntas frecuentes | ¿Tinto o blanco si no sé el menú? · ¿Se abre la botella que llevo? · ¿Cuánto gastar? |
+| Enfoque | Sin cifras de presupuesto escritas a mano. |
+
+### 40 · Guía de la selección: todos los vinos de Viviendo Vino de un vistazo
+
+| Campo | Valor |
+|---|---|
+| Fecha de publicación | 18 de marzo de 2027 (jueves, 9:00 am CDMX) |
+| Tipo | Guía · Guía N.º 04 |
+| Categoría | Del catálogo |
+| Clúster | B · Vinos del catálogo por estilo |
+| Estado | Idea aprobada |
+| Slug | `guia-de-la-seleccion-viviendo-vino` |
+| URL canónica | https://www.viviendovino.com/blog/guia-de-la-seleccion-viviendo-vino |
+| Keyword principal | guía de vinos |
+| H1 | Guía de la selección: todos los vinos de Viviendo Vino de un vistazo |
+| Title tag | Se redacta al escribir: máximo 60 caracteres, terminando en «· Viviendo Vino» o con la barra de marca |
+| Meta descripción | Se redacta al escribir: 110 a 155 caracteres, con la keyword y un motivo para comprar |
+| Vinos del catálogo | Prosecco DOC Spumante Brut Imperial; Rosé Extra Dry 921; Amarone della Valpolicella Classico DOCG 2017; Valpolicella Ripasso Classico Superiore DOC 2020; Primitivo di Manduria DOC 2023; Don Carlo Rosso Veneto IGT 2018; Merlot Veneto IGT 2024; Pinot Grigio delle Venezie DOC 2024; Langhe Nebbiolo; Montepulciano d'Abruzzo DOC 2024; Sauvignon Blanc Trevenezie IGT 2024; Cabernet Sauvignon Veneto IGT 2024; Primitivo 2025 (Double Gold); Sangiovese Puglia IGT 2024 (Double Gold); Pinot Grigio delle Venezie DOC Blush (rosado) 2025; Soave DOC 2024; Chardonnay Vento IGT 2024; Traminer Aromático Trevenezie IGT 2025; Falanghina Puglia IGT |
+| Voz de Rafa | No aplica (pieza sin un vino protagonista) |
+| CTA | Descargar la guía |
+| Preguntas frecuentes | ¿Cada cuánto se actualiza la guía? · ¿Incluye los vinos de todas las selecciones? · ¿Dónde veo el precio? |
+| Enfoque | Reemplaza la antigua 'guía de vinos italianos': no se encierra en un país. El PDF se regenera cuando entra un vino o una selección nueva. |
 
 ## 8. Cobertura del catálogo
 
-| Vino | Aparece en los artículos n.º |
-|---|---|
-| Chardonnay IGT Vento 2024 (Levorato) | 01, 16 + 17 |
-| Sauvignon Blanc IGT Trevenezie 2024 (Levorato) | 02, 16 + 17 |
-| Pinot Grigio delle Venezie DOC 2024 (Levorato) | 01, 03, 05, 06, 08, 10, 12, 13, 16 + 17 |
-| Traminer Aromatico IGT Trevenezie 2025 (Levorato) | 12, 16, 20 + 17 |
-| Falanghina IGT Puglia (Levorato) | 04, 16, 20 + 17 |
-| Soave DOC 2024 (Levorato) | 01, 03, 16 + 17 |
-| Pinot Grigio delle Venezie DOC Blush rosado 2025 (Levorato) | 03, 04, 05, 18, 20, 21 + 17 |
-| Cabernet Sauvignon IGT Veneto 2024 (Levorato) | 19 + 17 |
-| Merlot IGT Veneto 2024 (Levorato) | 02, 03, 04, 05, 06, 08, 10, 13, 19 + 17 |
-| Montepulciano d'Abruzzo DOC 2024 (Levorato) | 03, 04, 05, 08, 10, 19 + 17 |
-| Langhe Nebbiolo (Bertino Fiorella) | 18 + 17 |
-| Rosso Veneto IGT 2018 Don Carlo (Levorato) | 09 + 17 |
-| Primitivo di Manduria DOC 2023 Villa Fulvia (Levorato) | 04, 09, 10, 12, 15 + 17 |
-| Valpolicella Ripasso Classico Superiore DOC 2020 (Levorato) | 02, 09, 14 + 17 |
-| Amarone della Valpolicella Classico DOCG 2017 (Levorato) | 01, 09, 14 + 17 |
-| Sangiovese Puglia IGT 2024 Bodega Rocca (Double Gold) | 15, 19 + 17 |
-| Primitivo Rocca 2025 (Double Gold) | 15, 19 + 17 |
-| Prosecco DOC Spumante Brut Carlo V Imperial | 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 13, 18, 20 + 17 |
-| Rosé Extra Dry Collevento 921 | 02, 07, 11, 18, 21 + 17 |
+| Vino | Aparece en las piezas | Su historia |
+|---|---|---|
+| Prosecco DOC Spumante Brut Imperial | 07, 08, 10, 11, 12, 14, 20, 23, 26, 29, 39, 40 | 08 |
+| Rosé Extra Dry 921 | 07, 08, 11, 12, 14, 29, 30, 40 | 11 |
+| Amarone della Valpolicella Classico DOCG 2017 | 07, 09, 13, 20, 21, 29, 37, 40 | 09 |
+| Valpolicella Ripasso Classico Superiore DOC 2020 | 09, 13, 16, 20, 37, 40 | 13 |
+| Primitivo di Manduria DOC 2023 | 07, 15, 27, 32, 39, 40 | 15 |
+| Don Carlo Rosso Veneto IGT 2018 | 07, 09, 16, 37, 40 | 16 |
+| Merlot Veneto IGT 2024 | 10, 13, 16, 17, 18, 20, 22, 23, 25, 26, 35, 39, 40 | 18 |
+| Pinot Grigio delle Venezie DOC 2024 | 08, 10, 19, 20, 23, 24, 26, 30, 31, 38, 39, 40 | 19 |
+| Langhe Nebbiolo | 21, 40 | 21 |
+| Montepulciano d'Abruzzo DOC 2024 | 10, 17, 18, 22, 25, 28, 40 | 22 |
+| Sauvignon Blanc Trevenezie IGT 2024 | 24, 33, 36, 38, 40 | 24 |
+| Cabernet Sauvignon Veneto IGT 2024 | 18, 22, 25, 40 | 25 |
+| Primitivo 2025 (Double Gold) | 15, 17, 27, 28, 32, 40 | 27 |
+| Sangiovese Puglia IGT 2024 (Double Gold) | 15, 17, 21, 27, 28, 32, 40 | 28 |
+| Pinot Grigio delle Venezie DOC Blush (rosado) 2025 | 11, 19, 29, 30, 34, 35, 40 | 30 |
+| Soave DOC 2024 | 19, 20, 31, 33, 38, 40 | 31 |
+| Chardonnay Vento IGT 2024 | 20, 31, 33, 38, 40 | 33 |
+| Traminer Aromático Trevenezie IGT 2025 | 34, 35, 36, 38, 40 | 34 |
+| Falanghina Puglia IGT | 24, 32, 34, 35, 36, 38, 40 | 36 |
 
-## 9. Pendientes del equipo (no son validaciones de contenido)
+## 9. Pendientes del equipo
 
-- **Hoy:** redactar y publicar en dev las piezas 04, 05 y 06; auditar 01, 02 y 03; generar el PDF real de la guía 01 y quitar la etiqueta EJEMPLO del PDF de la guía 02.
-- **Equipo técnico:** ~~confirmar el slug real del kit "tintos de diario" y las anclas reales de `/vinos`~~ verificado: el kit es `tintos-de-diario` y las anclas de `/vinos` son `#blancos-rosado`, `#tintos` y `#espumosos`. Pendiente: confirmar la leyenda de consumo responsable aplicable (hoy: "Evita el exceso · Venta solo a mayores de 18 años").
-- **Regla del kit (desde el 1 dic 2026):** un kit lleva vinos de una sola selección (un aliado) y dentro de ella se mezclan libremente tintos, blancos, rosados y espumosos. Ya no hay grupos de botella: los artículos que hablen de "grupos" se actualizan.
-- **Antes del 19 de noviembre:** probar el cron de publicación con una pieza de prueba, tener redactadas por adelantado las piezas 07 a 10 y verificar que producción no herede el `noindex` de dev.
+- **Transcripciones de la voz de Rafa:** si nos pasan los guiones de los 19 audios, se cargan en el panel (Catálogo › vino › La voz de Rafa › Transcripción). Sirven para la accesibilidad, para Google y para que el artículo pueda citar a Rafa con sus palabras exactas.
+- **Nota de cata del Langhe Nebbiolo:** el catálogo dice "Pronto agregamos su nota de cata"; hace falta antes de su historia (n.º 21).
+- **Leyenda de consumo responsable:** confirmar la aplicable (hoy: "Evita el exceso · Venta solo a mayores de 18 años").

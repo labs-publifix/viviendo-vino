@@ -43,7 +43,7 @@ titulo_seo: "Título corto | Viviendo Vino"  # title tag de la ficha, máximo 60
 slug: "titulo-del-articulo"            # igual al nombre del archivo; nunca cambia una vez publicado
 extracto: "La meta descripción de la ficha (110 a 155 caracteres)."
 tipo: "articulo"                       # articulo | guia
-categoria: "Aprende"                   # Aprende | Guías de maridaje | Del catálogo | otra nueva
+categoria: "Aprende"                   # Historias de botella | Ocasiones y regalos | Guías de maridaje | Aprende | Regiones y selecciones | Del catálogo
 color: "oscuro"                        # oscuro | claro | vino | acento (acento solo para guías)
 cifra: "07"                            # el número de la fila del backlog, con dos dígitos
 fecha: "2026-11-05"                    # AAAA-MM-DD; se publica ese día a las 9:00 am CDMX
@@ -84,19 +84,27 @@ Los colores alternan: no repitas el mismo color en dos artículos seguidos. `vin
 2. **"En pocas palabras"**: sale sola del campo `resumen`, justo después de la introducción.
 3. **Secciones** con títulos `##`. Cuando sea natural, escribe el título como la pregunta que la gente busca y responde justo debajo en 40 a 60 palabras. Usa listas, tablas sencillas y alguna frase destacada con `>`.
 4. **Preguntas frecuentes**: las 3 de la ficha, en el campo `preguntas`.
-5. **Enlaces internos**: mínimo 1 a una categoría o vino del catálogo, 2 a otros artículos ya publicados y 1 CTA (kit, quiz o Wine Scan), con texto descriptivo (nunca "haz clic aquí").
-6. **Cierre**: la página ya termina con el botón "Armar mi kit". En el texto puedes enlazar al [armador](/arma-tu-kit) o al [quiz](/quiz).
+5. **Enlaces internos**: mínimo 1 a una categoría o vino del catálogo, 2 a otros artículos ya publicados y 1 CTA de compra, con texto descriptivo (nunca "haz clic aquí"). Para buscar en el catálogo: `/vinos?q=palabra` (por ejemplo `/vinos?q=puglia`) o `/vinos?tipo=tintos`.
+6. **Cierre**: la página ya termina con el botón "Ver todos los vinos" y con las tarjetas de los vinos del campo `vinos` (cada una con "Agregar"). En el texto puedes enlazar a un vino (`/vinos/<slug>`), a los [kits](/vinos#kits), al [quiz](/quiz) o a [Wine Scan](/wine-scan). Ya no existe el armador de kits.
+
+## La voz de Rafa en un artículo
+
+Un párrafo que solo dice `[[rafa:slug-del-vino]]` (en su propia línea, con una línea en blanco antes y después) se vuelve una tarjeta con el audio de Rafa sobre ese vino, su forma de onda, el vino, su precio y **Agregar**. Va justo después de la introducción en las historias de botella; en otras piezas, junto al vino que se recomienda. Si el vino no tiene audio, queda solo la fila del vino con "Agregar"; si el slug no existe, no se pinta nada (revísalo en dev). Las escuchas que empiezan ahí se ven en Panel › La voz de Rafa como "Artículo del blog".
+
+No transcribas ni parafrasees el audio como si fueran palabras de Rafa salvo que su transcripción esté cargada en el panel; en ese caso puedes citarla tal cual.
 
 Extensión: la de la ficha (columna "Longitud objetivo").
 
 ## Revisión antes de publicar
 
 - [ ] Ortografía y acentos (incluidos los títulos y el resumen).
-- [ ] Todos los enlaces funcionan (`/arma-tu-kit`, `/quiz`, `/vinos/...`).
+- [ ] Todos los enlaces funcionan (`/vinos/...`, `/vinos?q=...`, `/quiz`, `/wine-scan`).
+- [ ] Cada `[[rafa:...]]` usa un slug real y se ve la tarjeta en dev.
+- [ ] La pieza no se presenta como "vinos italianos": habla de regiones y de la selección (el catálogo crecerá con otras).
 - [ ] Cada slug de `vinos` existe en el catálogo y está disponible.
 - [ ] **Nada inventado sobre los vinos del catálogo**: solo nombres del catálogo y datos que estén en su ficha o etiqueta (`supabase/seed/catalogo.sql`, campo `descripcion`). Si falta un dato, se omite.
 - [ ] Cero precios escritos a mano; cero promesas de envío, factura o devolución que no estén en `/envios`, `/terminos` o `/preguntas-frecuentes`; cero fechas de entrega.
-- [ ] Ningún kit mezcla selecciones (aliados). Dentro de una selección se combinan libremente tintos, blancos, rosados y espumosos (regla vigente desde el 1 dic 2026; ya no hay grupos de botella).
+- [ ] Venta por botella (desde el 15 dic 2026): se compra desde 1 botella, de cualquier selección; cada selección llega en su propio envío, gratis desde el monto de `/envios`. Un kit es de una sola selección.
 - [ ] No hay anécdotas, viajes ni opiniones atribuidas a Rafa.
 - [ ] `npm test` revisa solo el largo del title tag y la meta, la cifra, los enlaces a otros artículos y las preguntas.
 - [ ] El color no repite el del artículo anterior; las guías usan `acento`.

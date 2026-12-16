@@ -111,13 +111,16 @@ test("comunidad: CSV con BOM, comillas y sin fórmulas", () => {
 import { readFileSync } from "node:fs";
 import { estadoFicha, fechaDeTexto, parseBacklog } from "../lib/blog/backlog.ts";
 
-test("blog: el backlog real se lee completo (21 fichas con slug y fecha)", () => {
+test("blog: el backlog real se lee completo (v2: 40 fichas con slug y fecha, sin slugs repetidos)", () => {
   const fichas = parseBacklog(readFileSync(new URL("../content/blog/BACKLOG.md", import.meta.url), "utf8"));
-  assert.equal(fichas.length, 21);
+  assert.equal(fichas.length, 40);
   assert.ok(fichas.every((f) => f.slug && f.fecha), "todas con slug y fecha");
+  assert.equal(new Set(fichas.map((f) => f.slug)).size, 40);
   assert.equal(fichas[6].numero, "07");
-  assert.equal(fichas[6].fecha, "2026-11-19");
-  assert.equal(fichas[6].slug, "que-es-el-prosecco");
+  assert.equal(fichas[6].fecha, "2026-12-17");
+  assert.equal(fichas[6].slug, "que-vino-regalar");
+  assert.equal(fichas[7].slug, "que-es-el-prosecco");
+  assert.equal(fichas.filter((f) => f.categoria === "Historias de botella").length, 19);
   assert.equal(fichas[1].tipo, "Guía");
 });
 

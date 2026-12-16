@@ -225,3 +225,11 @@
   .socialMeta { grid-column: 2; }
   .socialArrow { grid-column: 3; }
 }
+
+/* "Ver todos los vinos" al terminar una fila de vinos o de kits (16 dic 2026): centrado, secundario para no competir
+   con el botón principal del hero. */
+.verTodos { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); margin-top: var(--s-7); text-align: center; }
+.verTodosPregunta { margin: 0; font-size: var(--t-body-lg); font-weight: 600; }
+@media (max-width: 640px) {
+  .verTodos > a { width: 100%; justify-content: center; }
+}

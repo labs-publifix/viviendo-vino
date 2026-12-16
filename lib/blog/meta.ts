@@ -11,7 +11,8 @@ export const BLOG_COLORS = ["oscuro", "claro", "vino", "acento"] as const;
 export type BlogColor = (typeof BLOG_COLORS)[number];
 
 /** Orden editorial de los filtros; las categorías nuevas se agregan al final. */
-export const CATEGORY_ORDER = ["Guías de maridaje", "Aprende", "Del catálogo"];
+// Blog v2 (16 dic 2026): historias de cada etiqueta y ocasiones de compra primero.
+export const CATEGORY_ORDER = ["Historias de botella", "Ocasiones y regalos", "Guías de maridaje", "Aprende", "Regiones y selecciones", "Del catálogo"];
 
 export const AUTHOR = { name: "Rafa Aguirre", role: "Fundador de Viviendo Vino", avatar: "/img/rafa-avatar.webp" };
 

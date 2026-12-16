@@ -8,6 +8,8 @@ import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { WineCard } from "@/app/_ui/WineCard";
+import type { Wine } from "@/lib/catalog/types";
+import { partesConVoz, VozEnArticulo } from "./VozEnArticulo";
 import colors from "@/app/_ui/blogColors.module.css";
 import { IS_PREVIEW } from "@/lib/about";
 import { getArticle, getArticles, getRelated } from "@/lib/blog/content";
@@ -170,7 +172,7 @@ async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
           <Toc items={a.toc} />
         </aside>
         <div className={styles.main}>
-          <div className={styles.prose} dangerouslySetInnerHTML={{ __html: a.introHtml }} />
+          <Prosa html={a.introHtml} wines={wines} />
           <section className={`${styles.summary} ${colors[a.color]}`} aria-labelledby="en-pocas-palabras">
             <h2 id="en-pocas-palabras" className={styles.summaryLabel}>
               En pocas palabras
@@ -181,7 +183,7 @@ async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
               ))}
             </ul>
           </section>
-          <div className={styles.prose} dangerouslySetInnerHTML={{ __html: a.bodyHtml }} />
+          <Prosa html={a.bodyHtml} wines={wines} />
 
           {/* 3. Vinos del catálogo que menciona el artículo */}
           {featuredWines.length > 0 && (
@@ -266,10 +268,17 @@ async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
             Elige tus botellas.
           </h2>
           <ButtonLink href="/vinos" tone="dark" size="lg">
-            Ver vinos
+            Ver todos los vinos
           </ButtonLink>
         </div>
       </DarkBlock>
     </article>
+  );
+}
+
+/** Texto del artículo con las tarjetas de la voz de Rafa donde el Markdown pone [[rafa:slug]]. */
+function Prosa({ html, wines }: { html: string; wines: Wine[] }) {
+  return partesConVoz(html).map((p, i) =>
+    "rafa" in p ? <VozEnArticulo key={`rafa-${i}`} wine={wines.find((w) => w.slug === p.rafa)} /> : <div key={i} className={styles.prose} dangerouslySetInnerHTML={{ __html: p.html }} />,
   );
 }
