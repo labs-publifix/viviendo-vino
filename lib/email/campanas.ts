@@ -29,21 +29,29 @@ export const CAMPANAS: Campana[] = [
     audience: "all",
     subject: "Ya puedes pedir desde 1 botella",
     content: {
-      preheader: "Te escribimos porque te uniste a la lista de espera de Viviendo Vino. Esto es lo nuevo en la tienda.",
+      preheader: "Te escribimos porque te uniste a la lista de espera de Viviendo Vino. Lo nuevo en la tienda y un código para ti.",
       eyebrow: "Para la lista de espera",
       heading: "Ya puedes pedir desde 1 botella.",
       paragraphs: [
         "Hola:",
         "Hace unas semanas te registraste en la lista de espera de Viviendo Vino. Te escribimos por eso: este correo es solo para las personas que se apuntaron.",
         "Hoy tenemos una gran noticia: a partir de hoy puedes comprar en nuestra tienda desde 1 botella. Ya no tienes que armar una caja de 6. Eliges los vinos que quieras, de la selección que quieras, y los pagas juntos en un solo cobro.",
+        "Y para celebrarlo con quienes nos esperaron, tienes un 10% de descuento en tu compra.",
       ],
+      highlight: {
+        label: "Tu código de la lista de espera",
+        value: "LISTAVIP",
+        sub: "10% de descuento · válido hasta el 31 de diciembre",
+        note: "Escríbelo en el checkout o usa el botón de abajo",
+      },
+      highlightDespues: true,
       closing: [
         "Hay botellas desde {desde}, y si juntas $2,000 o más de una misma selección, el envío es gratis. En la ficha de cada vino, además, puedes escuchar a Rafa contarte en menos de un minuto por qué lo eligió.",
         "¿No sabes cuál elegir? Toma una foto de la etiqueta de un vino que te gustó con Wine Scan y te sugerimos uno parecido. O contesta nuestro quiz de 90 segundos.",
         "Si es para Navidad o Año Nuevo, pide con tiempo: el envío tarda hasta 7 días hábiles.",
       ],
-      cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("desde-1-botella")}` },
-      secondary: { label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("desde-1-botella")}` },
+      cta: { label: "Usar mi 10% de descuento", url: `${SITE_URL}/promo/LISTAVIP?${utm("desde-1-botella")}` },
+      secondary: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("desde-1-botella")}` },
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
       reason:
         RAZON,

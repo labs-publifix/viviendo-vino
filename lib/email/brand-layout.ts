@@ -18,6 +18,8 @@ export type BrandEmail = {
   heading: string;
   /** Bloque entre líneas: etiqueta pequeña, dato grande en vino y notas. */
   highlight?: { label: string; value: string; sub?: string; note?: string };
+  /** Pone el dato destacado después del cuerpo (por ejemplo, un código de descuento) y no bajo el titular. */
+  highlightDespues?: boolean;
   /** Párrafos del cuerpo, en texto plano (se escapan). */
   paragraphs: string[];
   /** Botón principal. Opcional: un aviso puede no tener acción (p. ej. "va en camino"). */
@@ -252,7 +254,7 @@ ${email.hero ? heroHtml(email.hero) : ""}
             <h1 class="h1" style="margin:0;font-family:${FONT};font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.5px;color:#0a0206;">${escapeHtml(email.heading)}</h1>
           </td>
         </tr>
-${email.highlight ? highlightHtml(email.highlight) : ""}
+${email.highlight && !email.highlightDespues ? highlightHtml(email.highlight) : ""}
         <!-- Cuerpo -->
         <tr>
           <td class="px" style="padding:32px 40px 0 40px;font-family:${FONT};font-size:16px;line-height:26px;font-weight:400;color:#0a0206;">
@@ -317,6 +319,7 @@ ${
 `
     : ""
 }
+${email.highlight && email.highlightDespues ? highlightHtml(email.highlight) : ""}
 ${email.vinos?.length ? vinosHtml(email.vinos, email.vinosTitulo) : ""}
 ${email.pasos?.length ? pasosHtml(email.pasos, email.pasosTitulo) : ""}
 ${email.extras?.length ? extrasHtml(email.extras, email.extrasTitulo) : ""}
@@ -399,11 +402,13 @@ ${
 `;
 
   const h = email.highlight;
+  const destacado = h ? [[h.label + ":", h.value, h.sub ? `(${h.sub})` : ""].filter(Boolean).join(" "), ...(h.note ? [h.note] : []), ""] : [];
   const text = [
     email.heading.toUpperCase(),
     "",
-    ...(h ? [[h.label + ":", h.value, h.sub ? `(${h.sub})` : ""].filter(Boolean).join(" "), ...(h.note ? [h.note] : []), ""] : []),
+    ...(h && !email.highlightDespues ? destacado : []),
     ...email.paragraphs.flatMap((p) => [p, ""]),
+    ...(h && email.highlightDespues ? destacado : []),
     ...(email.items?.length ? [...email.items.map((i) => `- ${i}`), ""] : []),
     ...(email.groups ?? []).flatMap((g) => [g.title.toUpperCase(), ...(g.meta ? [g.meta] : []), ...g.items.map((i) => `- ${i}`), ""]),
     ...(email.totals?.length ? [...email.totals.map((t) => `${t.label}: ${t.value}`), ""] : []),
