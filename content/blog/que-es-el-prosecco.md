@@ -7,7 +7,7 @@ tipo: "articulo"
 categoria: "Historias de botella"
 color: "claro"
 cifra: "08"
-fecha: "2026-12-17"
+fecha: "2026-12-16"
 relacionados:
   - "que-vino-regalar"
   - "a-que-temperatura-servir-cada-vino"

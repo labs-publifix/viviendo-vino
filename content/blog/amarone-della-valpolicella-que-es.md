@@ -7,7 +7,7 @@ tipo: "articulo"
 categoria: "Historias de botella"
 color: "vino"
 cifra: "09"
-fecha: "2026-12-21"
+fecha: "2026-12-16"
 relacionados:
   - "valpolicella-ripasso-que-es"
   - "que-vino-regalar"

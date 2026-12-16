@@ -29,9 +29,9 @@
 
 | N.º | Fecha | Día | Tipo | Categoría | Título | Voz de Rafa |
 |---|---|---|---|---|---|---|
-| 07 | 17 de diciembre de 2026 | jueves | Artículo | Ocasiones y regalos | Qué vino regalar en Navidad: ideas desde 1 botella | Sí |
-| 08 | 17 de diciembre de 2026 | jueves | Artículo | Historias de botella | Prosecco: qué es, cómo se hace y cuándo abrirlo | Sí |
-| 09 | 21 de diciembre de 2026 | lunes | Artículo | Historias de botella | Amarone della Valpolicella: qué es y por qué es tan especial | Sí |
+| 07 | 16 de diciembre de 2026 | miércoles | Artículo | Ocasiones y regalos | Qué vino regalar en Navidad: ideas desde 1 botella | Sí |
+| 08 | 16 de diciembre de 2026 | miércoles | Artículo | Historias de botella | Prosecco: qué es, cómo se hace y cuándo abrirlo | Sí |
+| 09 | 16 de diciembre de 2026 | miércoles | Artículo | Historias de botella | Amarone della Valpolicella: qué es y por qué es tan especial | Sí |
 | 10 | 22 de diciembre de 2026 | martes | Guía · Guía N.º 03 | Ocasiones y regalos | Cuántas botellas de vino comprar para Nochebuena, Año Nuevo o una cena | Sí |
 | 11 | 23 de diciembre de 2026 | miércoles | Artículo | Historias de botella | Rosé Extra Dry 921: un espumoso rosado para brindar sin complicarte | Sí |
 | 12 | 28 de diciembre de 2026 | lunes | Artículo | Aprende | Cómo abrir una botella de espumoso sin accidentes | Sí |
@@ -328,11 +328,11 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 
 | Campo | Valor |
 |---|---|
-| Fecha de publicación | 17 de diciembre de 2026 (jueves, 9:00 am CDMX) |
+| Fecha de publicación | 16 de diciembre de 2026 (miércoles, publicado al momento) |
 | Tipo | Artículo |
 | Categoría | Ocasiones y regalos |
 | Clúster | C · Ocasiones, regalos y compra |
-| Estado | En revisión (dev) · redactado el 16 dic 2026 |
+| Estado | Publicado · adelantado al 16 dic 2026 |
 | Slug | `que-vino-regalar` |
 | URL canónica | https://www.viviendovino.com/blog/que-vino-regalar |
 | Keyword principal | qué vino regalar |
@@ -349,11 +349,11 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 
 | Campo | Valor |
 |---|---|
-| Fecha de publicación | 17 de diciembre de 2026 (jueves, 9:00 am CDMX) |
+| Fecha de publicación | 16 de diciembre de 2026 (miércoles, publicado al momento) |
 | Tipo | Artículo |
 | Categoría | Historias de botella |
 | Clúster | H · Historias de botella |
-| Estado | En revisión (dev) · redactado el 16 dic 2026 |
+| Estado | Publicado · adelantado al 16 dic 2026 |
 | Slug | `que-es-el-prosecco` |
 | URL canónica | https://www.viviendovino.com/blog/que-es-el-prosecco |
 | Keyword principal | qué es el prosecco |
@@ -371,11 +371,11 @@ Referencia aprobada: `temperatura-de-servicio.pdf` (hoja carta, 1 página). Las 
 
 | Campo | Valor |
 |---|---|
-| Fecha de publicación | 21 de diciembre de 2026 (lunes, 9:00 am CDMX) |
+| Fecha de publicación | 16 de diciembre de 2026 (miércoles, publicado al momento) |
 | Tipo | Artículo |
 | Categoría | Historias de botella |
 | Clúster | H · Historias de botella |
-| Estado | En revisión (dev) · redactado el 16 dic 2026 |
+| Estado | Publicado · adelantado al 16 dic 2026 |
 | Slug | `amarone-della-valpolicella-que-es` |
 | URL canónica | https://www.viviendovino.com/blog/amarone-della-valpolicella-que-es |
 | Keyword principal | qué es el amarone |

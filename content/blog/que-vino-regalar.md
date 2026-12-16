@@ -7,7 +7,7 @@ tipo: "articulo"
 categoria: "Ocasiones y regalos"
 color: "vino"
 cifra: "07"
-fecha: "2026-12-17"
+fecha: "2026-12-16"
 relacionados:
   - "que-es-el-prosecco"
   - "como-saber-que-tipo-de-vino-te-gusta"
