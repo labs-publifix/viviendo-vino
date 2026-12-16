@@ -31,7 +31,7 @@ export const CAMPANAS: Campana[] = [
         "Hoy tenemos una gran noticia: a partir de hoy puedes comprar en nuestra tienda desde 1 botella. Ya no tienes que armar una caja de 6. Eliges los vinos que quieras, de la selección que quieras, y los pagas juntos en un solo cobro.",
       ],
       closing: [
-        "Hay botellas desde $300, y si juntas $2,000 o más de una misma selección, el envío es gratis. En la ficha de cada vino, además, puedes escuchar a Rafa contarte en menos de un minuto por qué lo eligió.",
+        "Hay botellas desde {desde}, y si juntas $2,000 o más de una misma selección, el envío es gratis. En la ficha de cada vino, además, puedes escuchar a Rafa contarte en menos de un minuto por qué lo eligió.",
         "¿No sabes cuál elegir? Toma una foto de la etiqueta de un vino que te gustó con Wine Scan y te sugerimos uno parecido. O contesta nuestro quiz de 90 segundos.",
         "Si es para Navidad o Año Nuevo, pide con tiempo: el envío tarda hasta 7 días hábiles.",
       ],
@@ -58,10 +58,10 @@ export const CAMPANAS: Campana[] = [
       ],
       vinosTitulo: "Cuatro para empezar",
       vinos: [
-        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "$300", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("desde-1-botella")}` },
-        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "$315", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("desde-1-botella")}` },
-        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "$495", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("desde-1-botella")}` },
-        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "$1,435", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("desde-1-botella")}` },
+        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "{precio:merlot-veneto-igt-2024}", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("desde-1-botella")}` },
+        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "{precio:pinot-grigio-delle-venezie-doc-2024}", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("desde-1-botella")}` },
+        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "{precio:prosecco-doc-spumante-brut-imperial}", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("desde-1-botella")}` },
+        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "{precio:amarone-della-valpolicella-classico-docg-2017}", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("desde-1-botella")}` },
       ],
       pasosTitulo: "Así funciona ahora",
       pasos: [
@@ -88,7 +88,31 @@ export function campana(id: string): Campana | undefined {
   return CAMPANAS.find((c) => c.id === id);
 }
 
-export function renderCampana(c: Campana, unsubscribeUrl: string) {
-  const { html, text } = renderBrandEmail({ ...c.content, title: c.subject, unsubscribeUrl });
+/** Precios de la tienda al momento de enviar, en centavos: el más bajo de los vinos activos y el de cada vino citado. */
+export type PreciosCampana = { desdeCentavos: number; porSlug: Record<string, number> };
+
+const pesos = (centavos: number) => `$${Math.round(centavos / 100).toLocaleString("en-US")}`;
+const PRECIO = /\{precio:([a-z0-9-]+)\}/g;
+
+/** Slugs cuyos precios necesita la campaña (para leerlos de la base antes de enviar). */
+export function slugsConPrecio(c: Campana): string[] {
+  return [...JSON.stringify(c.content).matchAll(PRECIO)].map((m) => m[1]);
+}
+
+/** Pone los precios reales en el texto. Si falta uno, falla: nunca sale un correo con un precio inventado. */
+function conPrecios(c: Campana, precios: PreciosCampana): Campana["content"] {
+  if (!precios.desdeCentavos) throw new Error("Falta el precio más bajo de la tienda");
+  const json = JSON.stringify(c.content)
+    .replaceAll("{desde}", pesos(precios.desdeCentavos))
+    .replace(PRECIO, (_, slug: string) => {
+      const v = precios.porSlug[slug];
+      if (!v) throw new Error(`Falta el precio de ${slug} (no está activo o no existe)`);
+      return pesos(v);
+    });
+  return JSON.parse(json);
+}
+
+export function renderCampana(c: Campana, unsubscribeUrl: string, precios: PreciosCampana) {
+  const { html, text } = renderBrandEmail({ ...conPrecios(c, precios), title: c.subject, unsubscribeUrl });
   return { subject: c.subject, html, text };
 }
