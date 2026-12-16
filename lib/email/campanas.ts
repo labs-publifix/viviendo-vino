@@ -7,7 +7,7 @@ import { renderBrandEmail, type BrandEmail } from "./brand-layout";
 
 export type Campana = {
   /** Id corto; se guarda en waitlist_email_sends.step para que nadie la reciba dos veces. */
-  id: "c1";
+  id: "c1" | "c2";
   /** Nombre para el equipo. */
   name: string;
   subject: string;
@@ -31,11 +31,53 @@ export const CAMPANAS: Campana[] = [
         "Hoy tenemos una gran noticia: a partir de hoy puedes comprar en nuestra tienda desde 1 botella. Ya no tienes que armar una caja de 6. Eliges los vinos que quieras, de la selección que quieras, y los pagas juntos en un solo cobro.",
       ],
       closing: [
-        "Si juntas $2,000 o más de una misma selección, el envío es gratis. Y en la ficha de cada vino puedes escuchar a Rafa contarte, en menos de un minuto, por qué lo eligió.",
+        "Hay botellas desde $300, y si juntas $2,000 o más de una misma selección, el envío es gratis. En la ficha de cada vino, además, puedes escuchar a Rafa contarte en menos de un minuto por qué lo eligió.",
+        "¿No sabes cuál elegir? Toma una foto de la etiqueta de un vino que te gustó con Wine Scan y te sugerimos uno parecido. O contesta nuestro quiz de 90 segundos.",
         "Si es para Navidad o Año Nuevo, pide con tiempo: el envío tarda hasta 7 días hábiles.",
       ],
       cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("desde-1-botella")}` },
+      secondary: { label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("desde-1-botella")}` },
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
+      reason:
+        "Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic.",
+    },
+  },
+  {
+    id: "c2",
+    name: "Desde 1 botella (visual)",
+    subject: "Ya puedes pedir desde 1 botella",
+    content: {
+      preheader: "Te escribimos porque te uniste a la lista de espera de Viviendo Vino. Esto es lo nuevo en la tienda.",
+      hero: { src: "/email/campana/rafa.jpg", alt: "Rafa Aguirre con una copa de vino blanco en una comida al aire libre", width: 1200, height: 800 },
+      eyebrow: "Para la lista de espera",
+      heading: "Ya puedes pedir desde 1 botella.",
+      paragraphs: [
+        "Hola:",
+        "Hace unas semanas te registraste en la lista de espera de Viviendo Vino. Te escribimos por eso: este correo es solo para las personas que se apuntaron.",
+        "Hoy tenemos una gran noticia: a partir de hoy puedes comprar en nuestra tienda desde 1 botella. Ya no tienes que armar una caja de 6. Eliges los vinos que quieras, de la selección que quieras, y los pagas juntos en un solo cobro.",
+      ],
+      vinosTitulo: "Cuatro para empezar",
+      vinos: [
+        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "$300", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("desde-1-botella")}` },
+        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "$315", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("desde-1-botella")}` },
+        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "$495", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("desde-1-botella")}` },
+        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "$1,435", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("desde-1-botella")}` },
+      ],
+      pasosTitulo: "Así funciona ahora",
+      pasos: [
+        { titulo: "Elige botella por botella", texto: "Desde 1 botella. Mezcla tintos, blancos y espumosos como quieras." },
+        { titulo: "Escucha a Rafa", texto: "En la ficha de cada vino te cuenta en menos de un minuto por qué lo eligió." },
+        { titulo: "Paga una vez y recíbelo en casa", texto: "Envío gratis desde $2,000 por selección. Llega en hasta 7 días hábiles." },
+      ],
+      extrasTitulo: "Descubre más en la tienda",
+      extras: [
+        { etiqueta: "Nuevo · Wine Scan", titulo: "¿Te gustó un vino? Escanea su etiqueta.", texto: "Toma una foto de la etiqueta de cualquier vino, en un restaurante o en casa, y te sugerimos uno parecido de nuestras selecciones.", label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("desde-1-botella")}` },
+        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Contesta ocho preguntas sobre lo que te gusta y te sugerimos tus vinos. Toma unos 90 segundos.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("desde-1-botella")}` },
+        { etiqueta: "Blog", titulo: "Historias de cada botella", texto: "Qué vino regalar en Navidad, cuántas botellas comprar para tu cena y la historia de cada vino de la selección.", label: "Leer el blog", url: `${SITE_URL}/blog?${utm("desde-1-botella")}` },
+      ],
+      closing: ["Si es para Navidad o Año Nuevo, pide con tiempo."],
+      signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
+      cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("desde-1-botella")}` },
       reason:
         "Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic.",
     },

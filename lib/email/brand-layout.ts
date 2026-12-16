@@ -38,6 +38,18 @@ export type BrandEmail = {
   unsubscribeUrl?: string;
   /** Por qué recibe el correo. Por omisión, el texto de la lista de espera. */
   reason?: string;
+  /** Foto principal, bajo el logo (ruta absoluta en el sitio; JPG o PNG, nunca WebP: Outlook no lo muestra). */
+  hero?: { src: string; alt: string; width: number; height: number };
+  /** Tarjetas de vinos, de dos en dos, después del cuerpo. */
+  vinos?: { titulo: string; nombre: string; meta: string; precio: string; img: string; url: string }[];
+  /** Título de la sección de vinos. */
+  vinosTitulo?: string;
+  /** Pasos numerados, después de los vinos. */
+  pasos?: { titulo: string; texto: string }[];
+  pasosTitulo?: string;
+  /** Otras partes de la tienda (Wine Scan, quiz, blog). La primera va destacada en vino. */
+  extras?: { etiqueta: string; titulo: string; texto: string; label: string; url: string }[];
+  extrasTitulo?: string;
 };
 
 const WAITLIST_REASON = "Recibes este correo porque te registraste en la lista de espera en viviendovino.com.";
@@ -74,6 +86,106 @@ function highlightHtml(h: NonNullable<BrandEmail["highlight"]>): string {
 `;
 }
 
+function heroHtml(h: NonNullable<BrandEmail["hero"]>): string {
+  return `
+        <!-- Foto principal -->
+        <tr>
+          <td align="center" class="px" style="padding:36px 40px 0 40px;">
+            <img src="${SITE_URL}${h.src}" width="520" alt="${escapeHtml(h.alt)}" style="width:100%;max-width:520px;height:auto;border-radius:16px;">
+          </td>
+        </tr>
+`;
+}
+
+function seccionTitulo(t: string): string {
+  return `<p style="margin:0 0 16px 0;font-family:${FONT};font-size:12px;line-height:18px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#5c5454;text-align:center;">${escapeHtml(t)}</p>`;
+}
+
+function vinoCelda(v: NonNullable<BrandEmail["vinos"]>[number]): string {
+  return `<td class="vino" width="50%" valign="top" style="width:50%;padding:0 6px 12px 6px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#faf6f1;border:1px solid #d7d0c9;border-radius:14px;">
+                  <tr><td align="center" style="padding:14px 14px 0 14px;"><a href="${v.url}"><img src="${SITE_URL}${v.img}" width="200" alt="${escapeHtml(v.nombre)}" style="width:100%;max-width:200px;height:auto;border-radius:10px;"></a></td></tr>
+                  <tr><td style="padding:12px 16px 16px 16px;font-family:${FONT};">
+                    <p style="margin:0 0 4px 0;font-size:11px;line-height:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#9a2030;">${escapeHtml(v.titulo)}</p>
+                    <p style="margin:0 0 4px 0;font-size:15px;line-height:20px;font-weight:700;color:#0a0206;">${escapeHtml(v.nombre)}</p>
+                    <p style="margin:0 0 10px 0;font-size:13px;line-height:18px;color:#5c5454;">${escapeHtml(v.meta)}</p>
+                    <p style="margin:0;font-size:15px;line-height:20px;font-weight:700;color:#0a0206;">${escapeHtml(v.precio)} &nbsp;<a href="${v.url}" style="font-size:13px;font-weight:700;color:#9a2030;text-decoration:underline;">Ver y escuchar a Rafa</a></p>
+                  </td></tr>
+                </table>
+              </td>`;
+}
+
+function vinosHtml(vinos: NonNullable<BrandEmail["vinos"]>, titulo?: string): string {
+  const filas: string[] = [];
+  for (let i = 0; i < vinos.length; i += 2) {
+    filas.push(`<tr>
+              ${vinoCelda(vinos[i])}
+              ${vinos[i + 1] ? vinoCelda(vinos[i + 1]) : `<td class="vino" width="50%" style="width:50%;"></td>`}
+            </tr>`);
+  }
+  return `
+        <!-- Vinos -->
+        <tr>
+          <td class="px" style="padding:36px 34px 0 34px;">
+            ${titulo ? seccionTitulo(titulo) : ""}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+            ${filas.join("\n            ")}
+            </table>
+          </td>
+        </tr>
+`;
+}
+
+function pasosHtml(pasos: NonNullable<BrandEmail["pasos"]>, titulo?: string): string {
+  return `
+        <!-- Pasos -->
+        <tr>
+          <td class="px" style="padding:28px 40px 0 40px;">
+            ${titulo ? seccionTitulo(titulo) : ""}
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #d7d0c9;">
+              ${pasos
+                .map(
+                  (p, i) => `<tr>
+                <td width="44" valign="top" style="width:44px;padding:16px 0;font-family:${FONT};font-size:22px;line-height:24px;font-weight:700;color:#9a2030;">${String(i + 1).padStart(2, "0")}</td>
+                <td valign="top" style="padding:16px 0;border-bottom:1px solid #d7d0c9;font-family:${FONT};">
+                  <p style="margin:0 0 4px 0;font-size:16px;line-height:22px;font-weight:700;color:#0a0206;">${escapeHtml(p.titulo)}</p>
+                  <p style="margin:0;font-size:15px;line-height:22px;color:#0a0206;">${escapeHtml(p.texto)}</p>
+                </td>
+              </tr>`,
+                )
+                .join("\n              ")}
+            </table>
+          </td>
+        </tr>
+`;
+}
+
+function extrasHtml(extras: NonNullable<BrandEmail["extras"]>, titulo?: string): string {
+  const tarjeta = (e: NonNullable<BrandEmail["extras"]>[number], destacada: boolean) => {
+    const fondo = destacada ? "#9a2030" : "#faf6f1";
+    const texto = destacada ? "#f3ece4" : "#0a0206";
+    const suave = destacada ? "#f3d9dc" : "#5c5454";
+    const borde = destacada ? "#9a2030" : "#d7d0c9";
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;background-color:${fondo};border:1px solid ${borde};border-radius:14px;">
+              <tr><td style="padding:${destacada ? "22px 22px" : "16px 18px"};font-family:${FONT};">
+                <p style="margin:0 0 6px 0;font-size:11px;line-height:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${suave};">${escapeHtml(e.etiqueta)}</p>
+                <p style="margin:0 0 6px 0;font-size:${destacada ? "20px" : "16px"};line-height:${destacada ? "26px" : "22px"};font-weight:700;color:${texto};">${escapeHtml(e.titulo)}</p>
+                <p style="margin:0 0 12px 0;font-size:15px;line-height:22px;color:${texto};">${escapeHtml(e.texto)}</p>
+                <a href="${e.url}" style="font-size:14px;line-height:20px;font-weight:700;color:${texto};text-decoration:underline;">${escapeHtml(e.label)} →</a>
+              </td></tr>
+            </table>`;
+  };
+  return `
+        <!-- Descubre más -->
+        <tr>
+          <td class="px" style="padding:32px 40px 0 40px;">
+            ${titulo ? seccionTitulo(titulo) : ""}
+            ${extras.map((e, i) => tarjeta(e, i === 0)).join("\n            ")}
+          </td>
+        </tr>
+`;
+}
+
 export function renderBrandEmail(email: BrandEmail): { html: string; text: string } {
   const paragraphs = email.paragraphs
     .map((p, i) => `<p style="margin:${i === email.paragraphs.length - 1 ? "0" : "0 0 18px 0"};">${escapeHtml(p)}</p>`)
@@ -98,6 +210,7 @@ export function renderBrandEmail(email: BrandEmail): { html: string; text: strin
     .px { padding-left: 24px !important; padding-right: 24px !important; }
     .h1 { font-size: 28px !important; line-height: 34px !important; }
     .date { font-size: 20px !important; }
+    .vino { display: block !important; width: 100% !important; padding-left: 0 !important; padding-right: 0 !important; }
   }
 </style>
 </head>
@@ -122,6 +235,7 @@ export function renderBrandEmail(email: BrandEmail): { html: string; text: strin
           </td>
         </tr>
 
+${email.hero ? heroHtml(email.hero) : ""}
         <!-- Línea de acento -->
         <tr>
           <td align="center" style="padding:40px 0 28px 0;">
@@ -203,6 +317,9 @@ ${
 `
     : ""
 }
+${email.vinos?.length ? vinosHtml(email.vinos, email.vinosTitulo) : ""}
+${email.pasos?.length ? pasosHtml(email.pasos, email.pasosTitulo) : ""}
+${email.extras?.length ? extrasHtml(email.extras, email.extrasTitulo) : ""}
 ${
   email.closing?.length
     ? `
@@ -290,6 +407,9 @@ ${
     ...(email.items?.length ? [...email.items.map((i) => `- ${i}`), ""] : []),
     ...(email.groups ?? []).flatMap((g) => [g.title.toUpperCase(), ...(g.meta ? [g.meta] : []), ...g.items.map((i) => `- ${i}`), ""]),
     ...(email.totals?.length ? [...email.totals.map((t) => `${t.label}: ${t.value}`), ""] : []),
+    ...(email.vinos?.length ? [...(email.vinosTitulo ? [email.vinosTitulo.toUpperCase()] : []), ...email.vinos.map((v) => `- ${v.nombre} (${v.meta}), ${v.precio}: ${v.url}`), ""] : []),
+    ...(email.pasos?.length ? [...(email.pasosTitulo ? [email.pasosTitulo.toUpperCase()] : []), ...email.pasos.map((p, i) => `${i + 1}. ${p.titulo}: ${p.texto}`), ""] : []),
+    ...(email.extras?.length ? [...(email.extrasTitulo ? [email.extrasTitulo.toUpperCase()] : []), ...email.extras.flatMap((e) => [`${e.titulo}: ${e.texto}`, `${e.label}: ${e.url}`]), ""] : []),
     ...(email.closing ?? []).flatMap((t) => [t, ""]),
     ...(email.signature ? [email.signature, ""] : []),
     ...(email.cta ? [`${email.cta.label}: ${email.cta.url}`] : []),
