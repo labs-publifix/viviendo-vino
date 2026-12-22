@@ -11,7 +11,7 @@ import styles from "../catalogo.module.css";
 import { Existencias } from "./Existencias";
 import { Select } from "../../_ui/Select";
 import { marcarDestacado } from "../actions";
-import { MAX_DESTACADOS } from "@/lib/catalog/destacados";
+import { MAX_DESTACADOS, MIN_DESTACADOS } from "@/lib/catalog/destacados";
 
 type Vino = {
   id: string;
@@ -138,7 +138,7 @@ export function VinosList({ vinos, aliados, editable, inventario, verAliado, fil
         <p className={styles.lock} role={errorDestacado ? "alert" : undefined}>
           <Icon name="star" size={16} />
           {errorDestacado ??
-            ` Marca con la estrella los vinos de "Vinos destacados" en la portada (se muestran hasta ${MAX_DESTACADOS}, solo los que tienen existencias). Sin ninguno marcado, la portada elige uno de cada tipo.`}
+            ` Marca con la estrella los vinos de "Vinos destacados" en la portada (se muestran hasta ${MAX_DESTACADOS}, solo los que tienen existencias). También se marcan al editar cada vino. Con menos de ${MIN_DESTACADOS}, la portada completa la fila con otros vinos.`}
         </p>
       )}
 

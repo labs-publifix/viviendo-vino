@@ -11,6 +11,7 @@ import { Price } from "@/app/_ui/Price";
 import { AROMAS, EJES_PERFIL, NIVELES_PERFIL, NOMBRE_EJE, OCASIONES, PLATOS, ROLES, type PerfilInput } from "@/lib/admin/alta-rules";
 import { centavosATexto, pesos, precioACentavos, TIPOS } from "@/lib/admin/catalogo-rules";
 import { comisionMPEstimada, MARGEN_MINIMO_BPS, margenBotella, precioMinimo } from "@/lib/admin/pedidos-rules";
+import { MAX_DESTACADOS } from "@/lib/catalog/destacados";
 import { discountPercent } from "@/lib/money";
 import { eliminarVino, guardarVino, type VinoState } from "../actions";
 import styles from "../catalogo.module.css";
@@ -36,10 +37,13 @@ export type VinoDatos = {
   /** Precio acordado con el aliado (neto, con IVA y envío). */
   precioAliadoCentavos: number | null;
   premio: string;
+  puntuacion: string;
+  puntuacion_fuente: string;
   descripcion: string;
   descripcion_aliado: string;
   imagen: string | null;
   activo: boolean;
+  destacado: boolean;
   kits: string[];
   /** Perfil de sabor (Quiz IA y Wine Scan); vacío si aún no tiene. */
   perfil: PerfilInput;
@@ -51,7 +55,7 @@ const TIPO_LABEL: Record<string, string> = { blanco: "Blanco", rosado: "Rosado",
 const FOTO_W = 880;
 const FOTO_H = 1184;
 
-export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido = false }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode; audio?: ReactNode; vendido?: boolean }) {
+export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido = false, otrosDestacados = 0 }: { vino: VinoDatos; categorias: { slug: string; nombre: string }[]; aliados: Opcion[]; inventario?: ReactNode; audio?: ReactNode; vendido?: boolean; /** Cuántos otros vinos ya están destacados. */ otrosDestacados?: number }) {
   const router = useRouter();
   const nuevo = !vino.id;
   const [v, setV] = useState({
@@ -145,6 +149,10 @@ export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido
               <TextField name="grado_alcohol" label="Alcohol (%)" optional inputMode="decimal" value={v.grado_alcohol} onChange={set("grado_alcohol")} error={e.grado_alcohol} />
             </div>
             <TextField name="premio" label="Premio" optional value={v.premio} onChange={set("premio")} hint="Solo premios confirmados, con concurso y año." error={e.premio} />
+            <div className={styles.twoCols}>
+              <TextField name="puntuacion" label="Calificación (de 1 a 100 puntos)" optional inputMode="numeric" maxLength={3} value={v.puntuacion} onChange={set("puntuacion")} hint="Se ve en la tarjeta y en la ficha del vino. Vacío = no se muestra." error={e.puntuacion} />
+              <TextField name="puntuacion_fuente" label="Quién la califica" optional maxLength={80} value={v.puntuacion_fuente} onChange={set("puntuacion_fuente")} hint="El crítico, la guía o el concurso. Se muestra junto a los puntos." error={e.puntuacion_fuente} />
+            </div>
           </section>
 
           <section className={styles.card}>
@@ -166,6 +174,25 @@ export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido
         </div>
 
         <aside className={styles.formSide}>
+          <section className={styles.card}>
+            <h3>En la tienda</h3>
+            <Checkbox name="activo" label="Mostrar en la tienda" checked={v.activo} onChange={(ev) => setV((o) => ({ ...o, activo: ev.target.checked }))} hint="Si lo apagas, el vino deja de verse y no se puede comprar." />
+            <Checkbox
+              name="destacado"
+              label="Destacar en la portada"
+              checked={v.destacado}
+              onChange={(ev) => setV((o) => ({ ...o, destacado: ev.target.checked }))}
+              hint={`Aparece en “Vinos destacados”, lo primero de la tienda en la portada. Se muestran hasta ${MAX_DESTACADOS} con existencias; ahora hay ${otrosDestacados} ${otrosDestacados === 1 ? "otro marcado" : "otros marcados"}.`}
+            />
+            {v.destacado && otrosDestacados >= MAX_DESTACADOS && <p className={styles.small}>Ya hay {otrosDestacados} marcados: quizá este no alcance a verse. Quita la estrella a otro en la lista de vinos.</p>}
+            {v.destacado && !v.activo && <p className={styles.small}>Está oculto: no se verá en la portada hasta que lo muestres en la tienda.</p>}
+            {vino.kits.length > 0 && <p className={styles.small}>Está en: {vino.kits.join(", ")}. Si lo ocultas, esos kits dejan de verse.</p>}
+            {vino.slug && (
+              <a href={`/vinos/${vino.slug}`} target="_blank" rel="noopener noreferrer" className={styles.storeLink}>
+                Ver en la tienda <Icon name="arrow" size={14} />
+              </a>
+            )}
+          </section>
           {inventario}
           <section className={styles.card}>
             <h3>Precio</h3>
@@ -247,7 +274,7 @@ export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido
             )}
             {precioNuevo && (
               <p className={styles.small}>
-                Kit de 6 de este vino: <strong>{pesos(precioNuevo * 6)}</strong>
+                6 botellas de este vino: <strong>{pesos(precioNuevo * 6)}</strong>
               </p>
             )}
             {cambioPrecio && (
@@ -295,17 +322,6 @@ export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido
           </section>
 
           {audio}
-
-          <section className={styles.card}>
-            <h3>En la tienda</h3>
-            <Checkbox name="activo" label="Mostrar en la tienda" checked={v.activo} onChange={(ev) => setV((o) => ({ ...o, activo: ev.target.checked }))} hint="Si lo apagas, el vino deja de verse y no se puede comprar." />
-            {vino.kits.length > 0 && <p className={styles.small}>Está en: {vino.kits.join(", ")}. Si lo ocultas, esos kits dejan de verse.</p>}
-            {vino.slug && (
-              <a href={`/vinos/${vino.slug}`} target="_blank" rel="noopener noreferrer" className={styles.storeLink}>
-                Ver en la tienda <Icon name="arrow" size={14} />
-              </a>
-            )}
-          </section>
           {vino.id && <EliminarVino id={vino.id} nombre={vino.nombre_oficial} vendido={vendido} enKits={vino.kits} />}
         </aside>
       </div>

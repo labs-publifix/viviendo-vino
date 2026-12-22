@@ -50,6 +50,9 @@ export function ResultAnterior({ result }: { result: QuizResult }) {
         <ButtonLink href="/quiz?origen=compartido" variant={kit?.disponible ? "secondary" : "primary"} size="lg" block>
           Descubre qué vino va con tu plan
         </ButtonLink>
+        <ButtonLink href="/vinos" variant="secondary" size="lg" block>
+          Ver todos los vinos
+        </ButtonLink>
       </div>
 
       <p className={styles.legal}>Disfruta con moderación. Venta y consumo solo para mayores de 18 años.</p>

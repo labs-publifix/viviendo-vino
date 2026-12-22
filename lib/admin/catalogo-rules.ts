@@ -6,7 +6,9 @@ import type { Rol } from "./rules.ts";
 
 export const TIPOS = ["blanco", "rosado", "tinto", "espumoso"] as const;
 export type Tipo = (typeof TIPOS)[number];
-export const KIT_BOTELLAS = 6;
+/** Kits prearmados: desde 2 botellas (23 dic 2026; antes eran 6 exactas) y hasta el tope por compra. */
+export const KIT_MIN = 2;
+export const KIT_MAX = 24;
 
 /** Lo que cada rol puede cambiar de un vino. */
 export function camposEditables(rol: Rol): "todo" | "inventario" | "nada" {
@@ -146,7 +148,7 @@ export function validarAliado(i: AliadoInput): Resultado<AliadoLimpio> {
 // ---------- Vino ----------
 
 export type VinoInput = Record<
-  "nombre_oficial" | "productor" | "categoria_slug" | "tipo" | "uva" | "region" | "denominacion" | "anada" | "volumen_ml" | "grado_alcohol" | "precio" | "precio_antes" | "premio" | "descripcion" | "descripcion_aliado" | "precio_aliado",
+  "nombre_oficial" | "productor" | "categoria_slug" | "tipo" | "uva" | "region" | "denominacion" | "anada" | "volumen_ml" | "grado_alcohol" | "precio" | "precio_antes" | "premio" | "puntuacion" | "puntuacion_fuente" | "descripcion" | "descripcion_aliado" | "precio_aliado",
   string
 >;
 export type VinoLimpio = {
@@ -166,6 +168,9 @@ export type VinoLimpio = {
   /** Precio acordado con el aliado (neto, con IVA y envío). Privado: la tienda no lo ve. */
   precio_aliado_centavos: number;
   premio: string | null;
+  /** Calificación de 1 a 100 y quién la otorga. */
+  puntuacion: number | null;
+  puntuacion_fuente: string | null;
   descripcion: string;
   descripcion_aliado: string | null;
 };
@@ -208,6 +213,12 @@ export function validarVino(
     margenBajo = Math.round((margen * 10000) / precio) < opciones.margenMinimoBps;
     if (margenBajo && !opciones.confirmarMargen) e.precio = `El margen queda por debajo del mínimo (${opciones.margenMinimoBps / 100} %). Súbelo o confirma que así lo quieres.`;
   }
+  const puntosTxt = limpiar(i.puntuacion ?? "");
+  const puntos = puntosTxt ? Number(puntosTxt) : null;
+  if (puntosTxt && (!/^\d{1,3}$/.test(puntosTxt) || puntos! < 1 || puntos! > 100)) e.puntuacion = "Escribe un número entero del 1 al 100, o déjalo vacío.";
+  const fuente = limpiar(i.puntuacion_fuente ?? "");
+  if (fuente.length > 80) e.puntuacion_fuente = "Usa máximo 80 caracteres.";
+  else if (fuente && !puntosTxt) e.puntuacion = "Escribe los puntos, o borra quién la otorga.";
   const descripcion = String(i.descripcion ?? "").trim();
   if (descripcion.length < 20 || descripcion.length > 600) e.descripcion = "Escribe la descripción para la tienda (de 20 a 600 caracteres).";
   const descAliado = String(i.descripcion_aliado ?? "").trim();
@@ -232,6 +243,8 @@ export function validarVino(
       precio_antes_centavos: antes,
       precio_aliado_centavos: acordado!,
       premio: o(limpiar(i.premio).slice(0, 160)),
+      puntuacion: puntos,
+      puntuacion_fuente: o(fuente),
       descripcion,
       descripcion_aliado: o(descAliado),
     },
@@ -243,7 +256,7 @@ export function validarVino(
 export type KitLinea = { productoId: string; cantidad: number };
 type VinoKit = { id: string; activo: boolean; aliadoId: string };
 
-/** Un kit prearmado: exactamente 6 botellas, activas y todas del aliado del kit (se mezclan libremente). */
+/** Un kit prearmado: de 2 a 24 botellas, activas y todas del aliado del kit (se mezclan libremente). */
 export function validarKit(lineas: KitLinea[], vinos: VinoKit[], aliadoId: string): string | null {
   const porId = new Map(vinos.map((v) => [v.id, v]));
   const limpias = lineas.filter((l) => l.cantidad > 0);
@@ -253,9 +266,9 @@ export function validarKit(lineas: KitLinea[], vinos: VinoKit[], aliadoId: strin
     const v = porId.get(l.productoId);
     if (!v || v.aliadoId !== aliadoId) return "Uno de los vinos ya no existe. Recarga la página.";
     if (!v.activo) return "Un kit solo puede llevar vinos visibles en la tienda.";
-    if (!Number.isInteger(l.cantidad) || l.cantidad > KIT_BOTELLAS) return "Revisa las cantidades.";
+    if (!Number.isInteger(l.cantidad) || l.cantidad > KIT_MAX) return "Revisa las cantidades.";
   }
   const total = limpias.reduce((s, l) => s + l.cantidad, 0);
-  if (total !== KIT_BOTELLAS) return `El kit lleva ${KIT_BOTELLAS} botellas y ahora suma ${total}.`;
+  if (total < KIT_MIN || total > KIT_MAX) return `Un kit lleva de ${KIT_MIN} a ${KIT_MAX} botellas y ahora suma ${total}.`;
   return null;
 }

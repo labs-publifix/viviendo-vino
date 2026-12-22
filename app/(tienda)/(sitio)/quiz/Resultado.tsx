@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState, type RefObject } from "react";
 import { AgregarVarias } from "@/app/_ui/AgregarVino";
 import { Button, ButtonLink } from "@/app/_ui/Button";
+import { EntregaEstimada } from "@/app/_ui/EntregaEstimada";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
 import { NumberedLabel } from "@/app/_ui/Typography";
@@ -148,6 +149,7 @@ export function Resultado({ result, compartible, modo = "propio", titleRef, afin
               <AgregarVarias items={[{ slug: p.slug, quantity: opcion.botellas }]} nombre={p.nombre} origen="quiz" size="lg" block onAgregado={alAgregar}>
                 Agregar {opcion.botellas === 1 ? "1 botella" : `${opcion.botellas} botellas`} al carrito
               </AgregarVarias>
+              <EntregaEstimada />
               <p className={styles.nota}>Si sumas otros vinos de la misma selección, el envío se calcula junto en tu carrito.</p>
             </div>
           ) : (
@@ -157,9 +159,14 @@ export function Resultado({ result, compartible, modo = "propio", titleRef, afin
           {result.pista && (
             <VozDeRafa pista={result.pista} texto={null} origen="quiz" titulo="Rafa te cuenta por qué lo eligió" />
           )}
-          <Link href={`/vinos/${p.slug}`} className={styles.ficha}>
-            Ver la ficha completa <Icon name="arrow" size={16} />
-          </Link>
+          <div className={styles.enlaces}>
+            <Link href={`/vinos/${p.slug}`} className={styles.ficha}>
+              Ver la ficha completa <Icon name="arrow" size={16} />
+            </Link>
+            <Link href="/vinos" className={styles.ficha} onClick={() => track("ver_vinos", { quiz_id: quizId })}>
+              Ver todos los vinos <Icon name="arrow" size={16} />
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -199,6 +206,13 @@ export function Resultado({ result, compartible, modo = "propio", titleRef, afin
           </ul>
         </section>
       )}
+
+      <div className={styles.catalogo}>
+        <p>¿Quieres seguir viendo? Explora el catálogo completo, desde 1 botella.</p>
+        <ButtonLink href="/vinos" variant="secondary" size="lg" onClick={() => track("ver_vinos", { quiz_id: quizId })}>
+          Ver todos los vinos <Icon name="arrow" size={18} />
+        </ButtonLink>
+      </div>
 
       {propio ? (
         <div className={styles.despues}>

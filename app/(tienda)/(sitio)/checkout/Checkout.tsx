@@ -6,6 +6,7 @@ import { AvisoSimplificado, CASILLA_PROMOS } from "@/app/_ui/AvisoSimplificado";
 import { AyudaPedido } from "@/app/_ui/AyudaPedido";
 import { Button, ButtonLink } from "@/app/_ui/Button";
 import { Checkbox, TextField } from "@/app/_ui/Field";
+import { EntregaEstimada } from "@/app/_ui/EntregaEstimada";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
 import { SeguirComprando } from "@/app/_ui/SeguirComprando";
@@ -737,6 +738,8 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
             <span>Total</span>
             {ready ? <Price cents={totalPago ?? c.totalCents - (aplicado?.descuento ?? 0)} size="lg" /> : <span className={styles.muted}>—</span>}
           </div>
+
+          <EntregaEstimada />
 
           {ready && c.stockIssues.length > 0 && (
             <Notice kind="aviso">

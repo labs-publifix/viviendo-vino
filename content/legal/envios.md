@@ -34,7 +34,7 @@ Si tu compra trae vinos de varias selecciones, la pagas en un solo cobro y llega
 
 4.  **Entrega.** La paquetería entrega tus vinos en el domicilio que indicaste.
 
-**Tiempo estimado de entrega: hasta 7 días hábiles contados a partir de la fecha de compra.** Los días hábiles son de lunes a viernes, sin contar días festivos oficiales. El plazo puede extenderse por causas ajenas a nosotros, como fenómenos naturales, bloqueos, contingencias o temporadas de alta demanda; en ese caso te mantendremos informado.
+**Tiempo estimado de entrega: de 3 a 7 días hábiles contados a partir de la fecha de compra.** Los días hábiles son de lunes a viernes, sin contar días festivos oficiales. El plazo puede extenderse por causas ajenas a nosotros, como fenómenos naturales, bloqueos, contingencias o temporadas de alta demanda; en ese caso te mantendremos informado.
 
 ## 4. Quién envía tu pedido
 

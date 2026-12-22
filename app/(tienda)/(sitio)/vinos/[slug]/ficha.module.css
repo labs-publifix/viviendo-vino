@@ -12,6 +12,11 @@
 
 .info { display: flex; flex-direction: column; gap: var(--s-4); min-width: 0; }
 .title { margin: 0; font-size: clamp(32px, 4.4vw, 52px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+/* Calificación: los puntos grandes y, al lado, quién la otorga. */
+.puntos { display: flex; align-items: center; gap: var(--s-3); margin: 0; }
+.puntos strong { display: grid; place-items: center; flex: none; min-width: 56px; height: 56px; padding: 0 var(--s-2); border: 2px solid var(--vv-vino); border-radius: 50%; color: var(--vv-vino); font-size: 22px; font-weight: 900; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.puntos span { display: flex; flex-direction: column; min-width: 0; font-weight: 600; line-height: 1.3; }
+.puntos small { font-size: var(--t-small); font-weight: 400; color: var(--muted); overflow-wrap: anywhere; }
 .award {
   display: inline-flex;
   align-self: flex-start;

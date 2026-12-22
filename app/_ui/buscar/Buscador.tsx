@@ -19,7 +19,7 @@ const TIPOS = [
   { href: "/vinos?tipo=tintos#vinos", label: "Tintos" },
   { href: "/vinos?tipo=blancos-rosado#vinos", label: "Blancos y rosados" },
   { href: "/vinos?tipo=espumosos#vinos", label: "Espumosos" },
-  { href: "/vinos#kits", label: "Kits con envío gratis" },
+  { href: "/vinos#kits", label: "Kits prearmados" },
 ];
 const MAX_VINOS = 6;
 /** El catálogo lo escucha para aplicar una búsqueda hecha desde la lupa sin recargar. */

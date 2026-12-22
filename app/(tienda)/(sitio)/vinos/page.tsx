@@ -5,7 +5,7 @@ import { JsonLd } from "@/app/_ui/JsonLd";
 import { grafo, migas } from "@/lib/jsonld";
 import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
-import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
+import { etiquetaKits, KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { getEnvioPublico } from "@/lib/envio/repo";
 import { Icon } from "@/app/_ui/Icon";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
@@ -85,11 +85,11 @@ export default async function Vinos() {
       {kits.length > 0 && (
         <section id="kits" className={styles.category} aria-labelledby="kits-title">
           <div className={styles.categoryHead}>
-            <NumberedLabel>Kits con envío gratis</NumberedLabel>
+            <NumberedLabel>{etiquetaKits(kits, envio.umbralCentavos)}</NumberedLabel>
             <h2 id="kits-title" className={styles.categoryTitle}>
               ¿Prefieres que Rafa elija?
             </h2>
-            <p className={styles.categoryIntro}>Seis botellas de una selección, combinadas por Rafa. Se agregan juntas y puedes sumar más vinos.</p>
+            <p className={styles.categoryIntro}>Botellas de una misma selección, combinadas por Rafa. Se agregan juntas y puedes sumar más vinos.</p>
           </div>
           <div className={styles.kits}>
             <KitsPrearmados kits={kits} selections={selections} wines={wines} envio={envio} />

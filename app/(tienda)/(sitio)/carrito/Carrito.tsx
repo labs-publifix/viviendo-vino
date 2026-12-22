@@ -4,6 +4,7 @@ import Link from "next/link";
 import { AyudaPedido } from "@/app/_ui/AyudaPedido";
 import { BottlePlaceholder } from "@/app/_ui/BottlePlaceholder";
 import { Button, ButtonLink } from "@/app/_ui/Button";
+import { EntregaEstimada } from "@/app/_ui/EntregaEstimada";
 import { EnvioGratisBarra } from "@/app/_ui/EnvioGratisBarra";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
@@ -71,7 +72,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
         <div className={styles.empty}>
           <Icon name="cart" size={32} />
           <p className={styles.emptyTitle}>Tu mesa todavía está vacía.</p>
-          <p className={styles.emptyText}>Empieza por la selección de Rafa: desde 1 botella, o con uno de sus kits de 6.</p>
+          <p className={styles.emptyText}>Empieza por la selección de Rafa: desde 1 botella, o con uno de sus kits.</p>
           <div className={styles.emptyActions}>
             <ButtonLink href="/vinos" size="lg">
               Ver vinos
@@ -220,6 +221,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
             <span>Total</span>
             {ready && c ? <Price cents={c.totalCents} size="lg" /> : <span className={styles.calculating}>Calculando…</span>}
           </div>
+          <EntregaEstimada />
           {ready && ahorro > 0 && (
             <p className={styles.savings}>
               <Savings cents={ahorro} />

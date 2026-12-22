@@ -6,7 +6,9 @@ import { Checkbox, TextField } from "@/app/_ui/Field";
 import { Icon } from "@/app/_ui/Icon";
 import { Notice } from "@/app/_ui/Notice";
 import type { KitPanel } from "@/lib/admin/catalogo";
-import { KIT_BOTELLAS, pesos } from "@/lib/admin/catalogo-rules";
+import { KIT_MAX, KIT_MIN, pesos } from "@/lib/admin/catalogo-rules";
+import type { EnvioPublico } from "@/lib/envio/repo";
+import { notaEnvio } from "@/lib/envio/rules";
 import { eliminarKit, guardarKit, type KitState } from "../actions";
 import styles from "../catalogo.module.css";
 import { recortarFoto } from "../../_ui/foto";
@@ -18,7 +20,15 @@ const FOTO_H = 660;
 
 type Vino = { id: string; nombre: string; aliadoId: string; precioCentavos: number; activo: boolean; disponible: boolean };
 
-export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos: Vino[]; aliados: { id: string; nombre: string }[] }) {
+/** "Envío gratis" o cuánto cobra y cuánto le falta para el envío gratis. */
+function textoEnvio(envio: EnvioPublico, aliadoId: string, subtotalCentavos: number, botellas: number): string {
+  if (botellas === 0) return "";
+  const n = notaEnvio({ subtotalCentavos, botellas }, envio.umbralCentavos, envio.tablas[aliadoId] ?? []);
+  if (n.gratis) return "Envío gratis";
+  return `${n.cobroCentavos === null ? "Con envío aparte" : `Envío ${pesos(n.cobroCentavos)}`} · le faltan ${pesos(envio.umbralCentavos - subtotalCentavos)} para el envío gratis`;
+}
+
+export function KitsManager({ kits, vinos, aliados, envio }: { envio: EnvioPublico; kits: KitPanel[]; vinos: Vino[]; aliados: { id: string; nombre: string }[] }) {
   const [editando, setEditando] = useState<string | "nuevo" | null>(null);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
   const [confirmando, setConfirmando] = useState<string | null>(null);
@@ -28,7 +38,7 @@ export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos:
   return (
     <div className={styles.wrap}>
       <div className={styles.toolbar}>
-        <p className={styles.hint}>Kits de {KIT_BOTELLAS} botellas de un mismo aliado (se mezclan tintos, blancos, rosados y espumosos), listos para agregar al carrito. El precio es la suma de sus botellas.</p>
+        <p className={styles.hint}>Kits de {KIT_MIN} a {KIT_MAX} botellas de un mismo aliado (por ejemplo, el kit del mes con 3), listos para agregar al carrito. El precio es la suma de sus botellas y el envío es gratis desde {pesos(envio.umbralCentavos)}.</p>
         {editando !== "nuevo" && (
           <Button type="button" onClick={() => (setEditando("nuevo"), setAviso(null), setConfirmando(null))}>
             Agregar kit
@@ -38,18 +48,19 @@ export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos:
       {aviso && <Notice kind={aviso.ok ? "ok" : "error"}>{aviso.texto}</Notice>}
       {editando === "nuevo" && (
         <div className={`${styles.card} ${styles.cardStrong}`}>
-          <KitForm vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
+          <KitForm envio={envio} vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
         </div>
       )}
       <ul className={styles.kits}>
         {kits.map((k) => {
           const total = k.items.reduce((s, i) => s + i.cantidad * (porId.get(i.productoId)?.precioCentavos ?? 0), 0);
+          const botellas = k.items.reduce((s, i) => s + i.cantidad, 0);
           const agotado = k.items.some((i) => !porId.get(i.productoId)?.disponible);
           const oculto = !k.activo || k.items.some((i) => !porId.get(i.productoId)?.activo);
           return (
             <li key={k.id} className={`${styles.card} ${editando === k.id ? styles.cardStrong : ""}`}>
               {editando === k.id ? (
-                <KitForm kit={k} vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
+                <KitForm envio={envio} kit={k} vinos={vinos} aliados={aliados} onDone={(m) => (setEditando(null), setAviso({ ok: true, texto: m }))} onCancel={() => setEditando(null)} />
               ) : (
                 <div className={styles.kit}>
                   <div className={styles.kitHead}>
@@ -65,8 +76,9 @@ export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos:
                       <h3>{k.nombre}</h3>
                       <p className={styles.meta}>
                         {`${aliados.find((a) => a.id === k.aliadoId)?.nombre ?? ""} · `}
-                        {pesos(total)}
+                        {botellas} botellas · {pesos(total)}
                       </p>
+                      <p className={styles.meta}>{textoEnvio(envio, k.aliadoId, total, botellas)}</p>
                     </div>
                     <span className={styles.status} data-tono={oculto ? "muted" : agotado ? "aviso" : "ok"}>
                       <span aria-hidden="true" />
@@ -122,7 +134,7 @@ export function KitsManager({ kits, vinos, aliados }: { kits: KitPanel[]; vinos:
   );
 }
 
-function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vinos: Vino[]; aliados: { id: string; nombre: string }[]; onDone: (m: string) => void; onCancel: () => void }) {
+function KitForm({ kit, vinos, aliados, envio, onDone, onCancel }: { envio: EnvioPublico; kit?: KitPanel; vinos: Vino[]; aliados: { id: string; nombre: string }[]; onDone: (m: string) => void; onCancel: () => void }) {
   const [aliadoId, setAliadoId] = useState(kit?.aliadoId ?? (aliados.find((a) => vinos.some((v) => v.aliadoId === a.id)) ?? aliados[0])?.id ?? "");
   const [nombre, setNombre] = useState(kit?.nombre ?? "");
   const [descripcion, setDescripcion] = useState(kit?.descripcion ?? "");
@@ -143,9 +155,10 @@ function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vi
   // Un kit lleva vinos de un solo aliado, mezclados como se quiera.
   const delAliado = vinos.filter((v) => v.aliadoId === aliadoId && v.activo);
   const total = delAliado.reduce((s, v) => s + (cant[v.id] ?? 0), 0);
+  const valido = total >= KIT_MIN && total <= KIT_MAX;
   const precio = delAliado.reduce((s, v) => s + (cant[v.id] ?? 0) * v.precioCentavos, 0);
   const items = delAliado.filter((v) => (cant[v.id] ?? 0) > 0).map((v) => ({ productoId: v.id, cantidad: cant[v.id] }));
-  const mover = (id: string, d: number) => setCant((c) => ({ ...c, [id]: Math.max(0, Math.min(KIT_BOTELLAS, (c[id] ?? 0) + d)) }));
+  const mover = (id: string, d: number) => setCant((c) => ({ ...c, [id]: Math.max(0, Math.min(KIT_MAX, (c[id] ?? 0) + d)) }));
 
   return (
     <form action={action} className={styles.form} noValidate>
@@ -166,7 +179,7 @@ function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vi
       {aliadoId && (
         <fieldset className={styles.picker}>
           <legend>
-            Botellas <span className={total === KIT_BOTELLAS ? styles.okCount : styles.count}>{total} de {KIT_BOTELLAS}</span>
+            Botellas <span className={valido ? styles.okCount : styles.count}>{total === 0 ? `elige de ${KIT_MIN} a ${KIT_MAX}` : total}</span>
             <span className={styles.pickerTotal}>{pesos(precio)}</span>
           </legend>
           <ul>
@@ -184,13 +197,14 @@ function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vi
                     <Icon name="minus" size={16} />
                   </button>
                   <output aria-live="polite">{cant[v.id] ?? 0}</output>
-                  <button type="button" onClick={() => mover(v.id, 1)} disabled={total >= KIT_BOTELLAS} aria-label={`Agregar una de ${v.nombre}`}>
+                  <button type="button" onClick={() => mover(v.id, 1)} disabled={total >= KIT_MAX} aria-label={`Agregar una de ${v.nombre}`}>
                     <Icon name="plus" size={16} />
                   </button>
                 </span>
               </li>
             ))}
           </ul>
+          {total > 0 && <p className={styles.small} aria-live="polite">{total < KIT_MIN ? `Agrega al menos ${KIT_MIN} botellas.` : textoEnvio(envio, aliadoId, precio, total)}</p>}
           {e.items && <p className={styles.err}>{e.items}</p>}
         </fieldset>
       )}
@@ -233,7 +247,7 @@ function KitForm({ kit, vinos, aliados, onDone, onCancel }: { kit?: KitPanel; vi
       </div>
       <Checkbox name="activo" label="Mostrar en la tienda" checked={activo} onChange={(ev) => setActivo(ev.target.checked)} />
       <div className={styles.actions}>
-        <Button type="submit" loading={saving} disabled={total !== KIT_BOTELLAS}>
+        <Button type="submit" loading={saving} disabled={!valido}>
           {kit ? "Guardar kit" : "Agregar kit"}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>

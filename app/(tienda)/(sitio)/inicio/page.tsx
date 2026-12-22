@@ -8,7 +8,7 @@ import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { WineScanLink } from "@/app/_ui/WineScanLink";
-import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
+import { etiquetaKits, KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { WineCard } from "@/app/_ui/WineCard";
 import { vinosDestacados } from "@/lib/catalog/destacados";
 import { etiquetaSeleccion } from "@/lib/seleccion";
@@ -36,7 +36,7 @@ export const metadata: Metadata = seo({
 const confianza = (umbral: string, max: number) => [
   { icon: "bottle" as const, title: "Desde 1 botella", text: `Hasta ${max} por compra, de las selecciones que quieras.` },
   { icon: "truck" as const, title: `Envío gratis desde ${umbral}`, text: "Por selección. Debajo de ese monto, el envío se calcula en tu carrito." },
-  { icon: "box" as const, title: "A todo México", text: "Un solo pago; cada selección llega en su propio envío." },
+  { icon: "box" as const, title: "A todo México", text: "Llega en 3 a 7 días hábiles; cada selección, en su propio envío." },
 ];
 
 export default async function TiendaInicio() {
@@ -151,10 +151,10 @@ export default async function TiendaInicio() {
       {kits.length > 0 && (
         <section className={styles.section} aria-labelledby="kits-title">
           <div className={styles.sectionHead}>
-            <NumberedLabel n={4}>Kits con envío gratis</NumberedLabel>
+            <NumberedLabel n={4}>{etiquetaKits(kits, envio.umbralCentavos)}</NumberedLabel>
             <Heading id="kits-title">¿Prefieres que Rafa elija?</Heading>
             <p className={styles.lede}>
-              Seis botellas que Rafa combinó para empezar: blancos para el calor, tintos para diario, burbujas para
+              Botellas que Rafa combinó para empezar: blancos para el calor, tintos para diario, burbujas para
               celebrar. Se agregan juntas y puedes sumar más vinos.
             </p>
           </div>

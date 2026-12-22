@@ -96,6 +96,8 @@ const CAMPO_LABEL: Record<string, string> = {
   precio_antes_centavos: "Precio antes (tachado)",
   destacado: "Destacado en portada",
   premio: "Premio",
+  puntuacion: "Calificación (puntos)",
+  puntuacion_fuente: "Quién la califica",
   descripcion: "Descripción",
   descripcion_aliado: "Texto del aliado",
   imagen_url: "Foto",

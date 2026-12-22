@@ -5,8 +5,8 @@ import { Savings } from "./Savings";
 import { MonoTag } from "./Typography";
 import styles from "./KitCard.module.css";
 
-// Tarjeta de kit prearmado (Manual · 12) con sus 6 botellas desglosadas. Venta por botella (15 dic 2026): son los
-// "Kits con envío gratis"; el botón (accion) pone sus 6 botellas en el carrito.
+// Tarjeta de kit prearmado (Manual · 12) con sus botellas desglosadas. Venta por botella (15 dic 2026): son los
+// kits prearmados; el botón (accion) pone todas sus botellas en el carrito.
 
 export type KitLine = { name: string; quantity: number; priceCents: number };
 
@@ -44,7 +44,7 @@ export function KitCard({
       <header className={styles.head}>
         <div>
           <MonoTag>
-            <Icon name="box" size={14} /> Kit de 6{selectionName ? ` · ${selectionName}` : ""}
+            <Icon name="box" size={14} /> Kit de {lines.reduce((s, l) => s + l.quantity, 0)}{selectionName ? ` · ${selectionName}` : ""}
           </MonoTag>
           <h3 className={styles.title}>{name}</h3>
         </div>

@@ -25,7 +25,7 @@ const MENUS: { id: string; label: string; items: Item[] }[] = [
       { href: "/vinos#blancos-rosado", label: "Blancos y rosados" },
       { href: "/vinos#espumosos", label: "Espumosos" },
       { href: "/vinos#selecciones", label: "Selecciones" },
-      { href: "/vinos#kits", label: "Kits con envío gratis" },
+      { href: "/vinos#kits", label: "Kits prearmados" },
     ],
   },
   {

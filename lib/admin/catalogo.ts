@@ -34,6 +34,8 @@ export type VinoPanel = {
   /** Margen mínimo de Viviendo Vino para el aliado de este vino (solo admin). */
   margenMinimoBps: number | null;
   premio: string;
+  puntuacion: string;
+  puntuacionFuente: string;
   descripcion: string;
   descripcionAliado: string;
   imagen: string | null;
@@ -78,7 +80,7 @@ export async function getCatalogoPanel(user: AdminUser) {
 
   let qp = db
     .from("productos")
-    .select(`${COLS_VINO_PANEL}, destacado`)
+    .select(`${COLS_VINO_PANEL}, destacado, puntuacion, puntuacion_fuente`)
     .order("orden");
   let qk = db.from("kits_prearmados").select("id, aliado_id, slug, nombre, descripcion, activo, orden, imagen_url").order("orden");
   let qa = db.from("aliados").select("id, nombre, nombre_publico, activo").order("nombre");
@@ -88,10 +90,10 @@ export async function getCatalogoPanel(user: AdminUser) {
     qa = qa.eq("id", user.aliadoId!);
   }
   const [p, c, k, i, a, cc, ap] = await Promise.all([
-    // Sin la migración de destacados (20261218000000), se lee sin esa columna.
+    // Sin la migración de la calificación (20261224000000), se lee sin esas columnas.
     qp.then((r) => {
       if (r.error?.code !== "42703") return r;
-      const q = db.from("productos").select(COLS_VINO_PANEL).order("orden");
+      const q = db.from("productos").select(`${COLS_VINO_PANEL}, destacado`).order("orden");
       return soloSuyos ? q.eq("aliado_id", user.aliadoId!) : q;
     }),
     db.from("categorias").select("slug, nombre, orden").order("orden"),
@@ -142,6 +144,8 @@ export async function getCatalogoPanel(user: AdminUser) {
       precioAliadoCentavos: veAcordado ? (x.precio_aliado_centavos ?? null) : null,
       margenMinimoBps: soloSuyos ? null : (margenDe.get(x.aliado_id) ?? MARGEN_MINIMO_BPS),
       premio: txt(x.premio),
+      puntuacion: txt((x as { puntuacion?: number | null }).puntuacion),
+      puntuacionFuente: txt((x as { puntuacion_fuente?: string | null }).puntuacion_fuente),
       descripcion: x.descripcion,
       descripcionAliado: soloSuyos || !veAcordado ? "" : txt(x.descripcion_aliado),
       imagen: x.imagen_url ?? null,

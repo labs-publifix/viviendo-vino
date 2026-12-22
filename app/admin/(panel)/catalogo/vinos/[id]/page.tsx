@@ -85,16 +85,20 @@ export default async function Page({ params }: PageProps<"/admin/catalogo/vinos/
         precioAntesCentavos: w.precioAntesCentavos,
         precioAliadoCentavos: w.precioAliadoCentavos,
         premio: w.premio,
+        puntuacion: w.puntuacion,
+        puntuacion_fuente: w.puntuacionFuente,
         descripcion: w.descripcion,
         descripcion_aliado: w.descripcionAliado,
         imagen: w.imagen,
         activo: w.activo,
+        destacado: w.destacado,
         kits: w.kits,
         perfil: perfilDeFila((await supabaseAdmin().from("wine_profiles").select("*").eq("slug", w.slug).maybeSingle()).data),
       }}
       categorias={categorias}
       aliados={aliados}
       inventario={inventario}
+      otrosDestacados={vinos.filter((x) => x.destacado && x.id !== w.id).length}
       audio={
         <AudioRafa
           id={w.id}

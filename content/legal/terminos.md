@@ -46,7 +46,7 @@ No es necesario crear una cuenta para comprar: las compras se realizan como invi
 
 - Los vinos están organizados en **selecciones**; cada selección la prepara y la envía un importador aliado. En una misma compra puedes combinar vinos de distintas selecciones: la pagas en un solo cobro y recibes un envío por cada selección.
 
-- Los **kits** son combinaciones de 6 botellas de una misma selección, armadas por viviendovino.com. Se agregan juntas al carrito y puedes cambiar sus cantidades.
+- Los **kits** son combinaciones de varias botellas de una misma selección, armadas por viviendovino.com. Se agregan juntas al carrito y puedes cambiar sus cantidades.
 
 - Las fotografías son ilustrativas. La etiqueta, la añada o el diseño de la botella pueden variar según el lote disponible del importador.
 

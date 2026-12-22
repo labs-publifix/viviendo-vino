@@ -72,7 +72,7 @@ function Vigente({ p }: { p: Promo }) {
           Ver vinos
         </ButtonLink>
         <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
-          Kits con envío gratis
+          Ver kits
         </ButtonLink>
       </div>
     </>
@@ -94,7 +94,7 @@ function NoDisponible({ codigo }: { codigo: string | null }) {
           Ver vinos
         </ButtonLink>
         <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
-          Kits con envío gratis
+          Ver kits
         </ButtonLink>
       </div>
     </>

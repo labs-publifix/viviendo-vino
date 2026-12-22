@@ -34,6 +34,15 @@ export function WineCard({ wine, state = wine.available ? "default" : "sold-out"
           <BottlePlaceholder kind={wine.category === "espumosos" ? "sparkling" : "still"} label={wine.name} />
         )}
         {pista && <EscucharRafa pista={pista} />}
+        {wine.rating && (
+          <span className={styles.puntos}>
+            {wine.rating.points}
+            <small>
+              <span aria-hidden="true">pts</span>
+              <span className="vv-sr-only"> de 100 puntos</span>
+            </small>
+          </span>
+        )}
       </div>
 
       <div className={styles.body}>

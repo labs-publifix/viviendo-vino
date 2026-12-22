@@ -167,18 +167,18 @@ function Aliados({ d, user }: { d: Inicio; user: AdminUser }) {
   return (
     <section className={s.section} aria-labelledby="aliados">
       <div className={s.sectionHead}>
-        <h2 id="aliados">{esAliado ? "Tu saldo" : "Por transferir a cada aliado"}</h2>
+        <h2 id="aliados">{esAliado ? "Tu saldo" : "Por pagar a cada aliado"}</h2>
       </div>
       <ul className={s.aliados}>
         {d.aliados.map((a) => (
           <li key={a.id}>
             <Link href={esAliado ? "/admin/finanzas" : `/admin/finanzas?aliado=${a.id}`}>
-              <b>{esAliado ? "Por recibir de pedidos entregados" : a.nombre}</b>
+              <b>{esAliado ? "Con envíos incluidos" : a.nombre}</b>
               <span>
-                {esAliado ? "Saldo" : "Por transferir"} <strong>{formatMXN(a.por_transferir)}</strong>
+                {esAliado ? "Total por recibir" : "Total por pagar, con envíos"} <strong>{formatMXN(a.por_transferir + a.en_camino)}</strong>
               </span>
               <span>
-                En camino <strong>{formatMXN(a.en_camino)}</strong>
+                Entregado: <strong>{formatMXN(a.por_transferir)}</strong> · sin entregar: <strong>{formatMXN(a.en_camino)}</strong>
                 {a.ultima_transferencia ? ` · última transferencia ${fechaCorta(a.ultima_transferencia)}` : ""}
               </span>
             </Link>

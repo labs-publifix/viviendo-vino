@@ -192,6 +192,10 @@
 .nota { margin: 0; font-size: 13px; color: var(--muted); }
 .ficha { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--s-2); min-height: 44px; color: var(--fg); font-weight: 600; text-underline-offset: 4px; }
 
+.enlaces { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
+.catalogo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.catalogo p { margin: 0; flex: 1 1 260px; font-size: var(--t-body-lg); font-weight: 600; }
+
 /* En celular el vino y su precio van junto a la foto: el botón de agregar queda cerca del primer vistazo. */
 @media (max-width: 767px) {
   .principal { grid-template-columns: 116px minmax(0, 1fr); gap: var(--s-4); align-items: start; }

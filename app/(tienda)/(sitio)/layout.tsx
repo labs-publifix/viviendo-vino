@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { AgeGate, AGE_GATE_SCRIPT } from "@/app/_ui/AgeGate";
 import { Analytics } from "@/app/_ui/Analytics";
 import { AnnouncementBar } from "@/app/_ui/AnnouncementBar";
@@ -31,8 +31,11 @@ export default function SitioLayout({ children }: { children: ReactNode }) {
       <main id="contenido">{children}</main>
       <Footer />
       <Analytics />
-      <MedirCarrito />
-      <AvisoCarrito />
+      {/* Leen la ruta: van en Suspense para que la ficha de un vino se pueda regenerar al guardarlo en el panel. */}
+      <Suspense fallback={null}>
+        <MedirCarrito />
+        <AvisoCarrito />
+      </Suspense>
       <ReproductorRafa />
     </>
   );

@@ -176,3 +176,11 @@ test("resumenFinanzas separa envíos pagados y apoyos por envío gratis", () => 
   assert.equal(r.apoyos, 18734);
   assert.equal(r.paraAliado, 57500 + 177434);
 });
+
+test("resumenFinanzas: total por pagar = botellas + envíos + apoyos − transferido, entregado o no", () => {
+  const v = (estado, aliado, envioAliado, gratis) => ({ estado, total: aliado * 2, margen: aliado, aliado, mp: 0, envioAliado, gratis });
+  const r = resumenFinanzas([v("entregado", 50000, 17500, false), v("pagado", 200000, 18734, true), v("cancelado", 99999, 17500, false)], [{ monto: 30000 }]);
+  assert.equal(r.porPagar, 220000);
+  assert.equal(r.botellas + r.envios + r.apoyos - r.transferido, r.porPagar);
+  assert.equal(r.saldo + r.enCamino, r.porPagar);
+});

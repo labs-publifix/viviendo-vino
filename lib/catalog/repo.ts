@@ -37,7 +37,7 @@ export type PresetKit = {
 };
 export type Catalog = { wines: Wine[]; selections: SelectionInfo[]; categories: CategoryInfo[]; kits: PresetKit[]; kitSize: number };
 
-const KIT_SIZE = 6;
+const KIT_SIZE = 6; // solo para precios de referencia por selección; un kit prearmado puede llevar otras cantidades
 const PRODUCT_COLUMNS =
   "id, aliado_id, slug, nombre_oficial, productor, categoria_slug, tipo, uva, region, denominacion, anada, volumen_ml, precio_centavos, premio, descripcion, imagen_url, disponible, orden";
 // Columna nueva (migración 20261030000000_precio_antes.sql). Si la base aún no la tiene, se lee sin ella y la
@@ -47,7 +47,9 @@ const PRODUCT_COLUMNS_CON_PRECIO_ANTES = `${PRODUCT_COLUMNS}, precio_antes_centa
 // elige sola.
 const PRODUCT_COLUMNS_CON_DESTACADO = `${PRODUCT_COLUMNS_CON_PRECIO_ANTES}, destacado`;
 // La voz de Rafa (migración 20261219000000_voz_de_rafa.sql). Sin ella, ningún vino tiene audio.
-const PRODUCT_COLUMNS_COMPLETAS = `${PRODUCT_COLUMNS_CON_DESTACADO}, audio_url, audio_segundos, audio_picos, audio_texto`;
+const PRODUCT_COLUMNS_CON_AUDIO = `${PRODUCT_COLUMNS_CON_DESTACADO}, audio_url, audio_segundos, audio_picos, audio_texto`;
+// Calificación (migración 20261224000000_kits_y_calificacion.sql). Sin ella, ningún vino muestra puntos.
+const PRODUCT_COLUMNS_COMPLETAS = `${PRODUCT_COLUMNS_CON_AUDIO}, puntuacion, puntuacion_fuente`;
 
 function client() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -59,6 +61,10 @@ function client() {
 function must<T>(res: { data: T | null; error: { message: string } | null }, what: string): T {
   if (res.error || !res.data) throw new Error(`Catálogo: no se pudo leer ${what}: ${res.error?.message ?? "sin datos"}`);
   return res.data;
+}
+
+function calificacionDe(p: { puntuacion?: number | null; puntuacion_fuente?: string | null }): Wine["rating"] {
+  return p.puntuacion ? { points: p.puntuacion, source: p.puntuacion_fuente?.trim() || null } : null;
 }
 
 /** Precio del kit de 6 más barato que se puede armar hoy (null si el catálogo está vacío). */
@@ -92,6 +98,7 @@ export async function getCatalog(): Promise<Catalog> {
       .select(PRODUCT_COLUMNS_COMPLETAS)
       .order("orden")
       // 42703: falta la columna; 42501: falta el permiso de lectura de la columna (grant del mismo SQL).
+      .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_AUDIO).order("orden") : r))
       .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_DESTACADO).order("orden") : r))
       .then((r) => (r.error?.code === "42703" || r.error?.code === "42501" ? db.from("productos").select(PRODUCT_COLUMNS_CON_PRECIO_ANTES).order("orden") : r))
       .then((r) => (r.error?.code === "42703" ? db.from("productos").select(PRODUCT_COLUMNS).order("orden") : r)),
@@ -136,6 +143,7 @@ export async function getCatalog(): Promise<Catalog> {
       priceCents: p.precio_centavos as number,
       compareAtCents: ((p as { precio_antes_centavos?: number | null }).precio_antes_centavos ?? null) || null,
       award: (p.premio as string | null) ?? null,
+      rating: calificacionDe(p as { puntuacion?: number | null; puntuacion_fuente?: string | null }),
       description: p.descripcion as string,
       imageUrl: (p.imagen_url as string | null) ?? null,
       // Con inventario: agotado cuando no quedan botellas para vender; sin él, el interruptor de siempre.
@@ -175,13 +183,14 @@ export async function getCatalog(): Promise<Catalog> {
   const wineById = new Map(wines.map((w) => [w.id, w]));
   const wineBySlug = new Map(wines.map((w) => [w.slug, w]));
   const itemRows = must(items, "kits");
-  const presetKits: PresetKit[] = must(kits, "kits")
+  const presetKits = must(kits, "kits")
     .map((k) => {
-      const lines = itemRows
-        .filter((i) => i.kit_id === k.id)
+      const renglones = itemRows.filter((i) => i.kit_id === k.id);
+      const lines = renglones
         .map((i) => ({ wine: wineById.get(i.producto_id as string), quantity: i.cantidad as number }))
         .filter((l): l is { wine: Wine; quantity: number } => Boolean(l.wine));
       return {
+        completo: lines.length > 0 && lines.length === renglones.length,
         slug: k.slug as string,
         name: k.nombre as string,
         description: (k.descripcion as string | null) ?? "",
@@ -192,8 +201,10 @@ export async function getCatalog(): Promise<Catalog> {
         imageUrl: ((k as { imagen_url?: string | null }).imagen_url as string | null | undefined) ?? null,
       };
     })
-    // Un kit con alguna etiqueta inactiva deja de sumar 6 y no se muestra; tampoco uno que mezcle aliados.
-    .filter((k): k is PresetKit => Boolean(k.selection) && k.items.every((i) => wineBySlug.get(i.slug)?.selection === k.selection) && k.items.reduce((s, i) => s + i.quantity, 0) === KIT_SIZE);
+    // Un kit con alguna etiqueta oculta queda incompleto y no se muestra; tampoco uno que mezcle aliados.
+    .flatMap(({ completo, selection, ...k }): PresetKit[] =>
+      completo && selection && k.items.every((i) => wineBySlug.get(i.slug)?.selection === selection) ? [{ ...k, selection }] : [],
+    );
 
   return { wines, selections, categories, kits: presetKits, kitSize: KIT_SIZE };
 }

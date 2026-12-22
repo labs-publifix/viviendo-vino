@@ -59,7 +59,16 @@ test("validarVino", () => {
   assert.deepEqual(Object.keys(bad.errors).sort(), ["anada", "categoria_slug", "descripcion", "precio", "tipo"]);
 });
 
-test("validarKit: 6 botellas, activas y del aliado del kit (se mezclan libremente)", () => {
+test("validarVino: calificación de 1 a 100, opcional, con quién la otorga", () => {
+  const con = (puntuacion, puntuacion_fuente = "") => validarVino({ ...vinoBase, puntuacion, puntuacion_fuente }, opciones);
+  assert.deepEqual([con("").data.puntuacion, con("").data.puntuacion_fuente], [null, null]);
+  assert.deepEqual([con("92", " Guía X ").data.puntuacion, con("92", " Guía X ").data.puntuacion_fuente], [92, "Guía X"]);
+  assert.equal(con("100").ok, true);
+  for (const malo of ["0", "101", "9.5", "-3", "noventa", "1e2"]) assert.ok(con(malo).errors?.puntuacion, malo);
+  assert.ok(con("", "Guía X").errors.puntuacion, "sin puntos no hay fuente");
+});
+
+test("validarKit: de 2 a 24 botellas, activas y del aliado del kit (se mezclan libremente)", () => {
   const vinos = [
     { id: "a", activo: true, aliadoId: "x" },
     { id: "b", activo: true, aliadoId: "x" },
@@ -68,7 +77,9 @@ test("validarKit: 6 botellas, activas y del aliado del kit (se mezclan librement
     { id: "e", activo: true, aliadoId: "y" },
   ];
   assert.equal(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "b", cantidad: 3 }], vinos, "x"), null);
-  assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "b", cantidad: 2 }], vinos, "x"), /suma 5/);
+  assert.equal(validarKit([{ productoId: "a", cantidad: 2 }, { productoId: "b", cantidad: 1 }], vinos, "x"), null, "kit de 3");
+  assert.match(validarKit([{ productoId: "a", cantidad: 1 }], vinos, "x"), /suma 1/);
+  assert.match(validarKit([{ productoId: "a", cantidad: 24 }, { productoId: "b", cantidad: 1 }], vinos, "x"), /suma 25/);
   assert.equal(validarKit([{ productoId: "a", cantidad: 2 }, { productoId: "b", cantidad: 2 }, { productoId: "c", cantidad: 2 }], vinos, "x"), null);
   assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "e", cantidad: 3 }], vinos, "x"), /ya no existe/, "un vino de otro aliado no entra");
   assert.match(validarKit([{ productoId: "a", cantidad: 3 }, { productoId: "d", cantidad: 3 }], vinos, "x"), /visibles/);

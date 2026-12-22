@@ -45,6 +45,38 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
             </nav>
           )}
 
+          <section className={s.porPagar} aria-labelledby="por-pagar">
+            <div>
+              <h2 id="por-pagar">{esAliado ? "Total por recibir" : `Total por pagar a ${f.aliado.nombre}`}</h2>
+              <p className={`${s.totalPagar} ${r.porPagar < 0 ? s.negativo : ""}`}>{formatMXN(r.porPagar)}</p>
+              <p className={s.muted}>
+                {formatMXN(r.saldo)} de pedidos ya entregados {esAliado ? "" : "(se puede transferir hoy) "}y {formatMXN(r.enCamino)} de pedidos pagados que aún no se entregan.
+              </p>
+            </div>
+            <dl>
+              <div>
+                <dt>Botellas, a precio acordado</dt>
+                <dd>{formatMXN(r.botellas)}</dd>
+              </div>
+              <div>
+                <dt>Envíos que pagaron los clientes</dt>
+                <dd>+ {formatMXN(r.envios)}</dd>
+              </div>
+              <div>
+                <dt>Apoyo de Viviendo Vino en envíos gratis</dt>
+                <dd>+ {formatMXN(r.apoyos)}</dd>
+              </div>
+              <div>
+                <dt>Ya transferido</dt>
+                <dd>− {formatMXN(r.transferido)}</dd>
+              </div>
+              <div className={s.sumaTotal}>
+                <dt>{esAliado ? "Por recibir" : "Por pagar"}</dt>
+                <dd>{formatMXN(r.porPagar)}</dd>
+              </div>
+            </dl>
+          </section>
+
           {esAliado ? (
             <dl className={styles.stats}>
               <div>
@@ -89,42 +121,22 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
             </dl>
           )}
 
-          <ul className={s.facts}>
-            {!esAliado && (
+          {!esAliado && (
+            <ul className={s.facts}>
               <li>
                 <span>Entregado (ya se le debe)</span>
                 <strong>{formatMXN(r.ganado)}</strong>
               </li>
-            )}
-            {!esAliado && (
               <li>
                 <span>Transferido</span>
                 <strong>{formatMXN(r.transferido)}</strong>
               </li>
-            )}
-            <li>
-              <span>En camino (se suma al entregarse)</span>
-              <strong>{formatMXN(r.enCamino)}</strong>
-            </li>
-            {(r.envios > 0 || r.apoyos > 0) && (
-              <li>
-                <span>{esAliado ? "Incluye envíos pagados por clientes" : "De lo del aliado: envíos pagados por clientes"}</span>
-                <strong>{formatMXN(r.envios)}</strong>
-              </li>
-            )}
-            {(r.envios > 0 || r.apoyos > 0) && (
-              <li>
-                <span>{esAliado ? "Incluye apoyos por envío gratis" : "De lo del aliado: apoyos por envío gratis (salen del margen)"}</span>
-                <strong>{formatMXN(r.apoyos)}</strong>
-              </li>
-            )}
-            {!esAliado && (
               <li>
                 <span>Mercado Pago</span>
                 <strong>estimado hasta conectar el cobro</strong>
               </li>
-            )}
-          </ul>
+            </ul>
+          )}
           {r.saldo < 0 && <p className={s.muted}>El saldo es negativo: se transfirió más de lo entregado hasta hoy (un adelanto).</p>}
           {pruebas > 0 && (
             <p className={s.muted}>
@@ -154,7 +166,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                       { key: "fecha", label: "Fecha", kind: "fecha" },
                       { key: "estadoLabel", label: "Estado", kind: "estado" },
                       { key: "botellas", label: "Botellas", kind: "num" },
-                      { key: "aliado", label: "Para ti", kind: "num" },
+                      { key: "parteBotellas", label: "Por botellas", kind: "num" },
+                      { key: "parteEnvio", label: "Por envío", kind: "num" },
+                      { key: "aliado", label: "Total para ti", kind: "num" },
                     ]
                   : [
                       { key: "folio", label: "Pedido", kind: "link", primary: true },
@@ -162,7 +176,9 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                       { key: "estadoLabel", label: "Estado", kind: "estado" },
                       { key: "total", label: "Cobrado", kind: "num" },
                       { key: "descuento", label: "Descuento", kind: "num" },
-                      { key: "aliado", label: "Para el aliado", kind: "num" },
+                      { key: "parteBotellas", label: "Aliado: botellas", kind: "num" },
+                      { key: "parteEnvio", label: "Aliado: envío", kind: "num" },
+                      { key: "aliado", label: "Total aliado", kind: "num" },
                       { key: "margen", label: "Margen", kind: "num" },
                       { key: "neto", label: "Neto (− MP)", kind: "num" },
                     ]
@@ -178,6 +194,8 @@ export default async function Page({ searchParams }: PageProps<"/admin/finanzas"
                 botellas: v.botellas,
                 total: formatMXN(v.total),
                 descuento: v.descuento ? `−${formatMXN(v.descuento)}` : "—",
+                parteBotellas: formatMXN(v.aliado - v.envioAliado),
+                parteEnvio: formatMXN(v.envioAliado),
                 aliado: formatMXN(v.aliado),
                 margen: formatMXN(v.margen),
                 neto: formatMXN(v.margen - v.mp),

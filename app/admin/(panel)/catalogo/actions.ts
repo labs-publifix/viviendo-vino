@@ -21,7 +21,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SAVE_ERROR = "No se pudo guardar. Intenta otra vez.";
 const FOTO_MAX = 1.5 * 1024 * 1024;
 const VINO_COLS =
-  "id, aliado_id, slug, nombre_oficial, productor, categoria_slug, grupo_id, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, descripcion, descripcion_aliado, imagen_url, disponible, activo";
+  "id, aliado_id, slug, nombre_oficial, productor, categoria_slug, grupo_id, tipo, uva, region, denominacion, anada, volumen_ml, grado_alcohol, precio_centavos, precio_antes_centavos, precio_aliado_centavos, premio, puntuacion, puntuacion_fuente, descripcion, descripcion_aliado, imagen_url, disponible, activo, destacado";
 
 function done(paginas: string[] = []) {
   updateTag("catalogo");
@@ -62,7 +62,7 @@ async function subirFoto(file: File, slug: string): Promise<string | { error: st
 
 // ---------- Vino (solo admin) ----------
 
-const CAMPOS_VINO = ["nombre_oficial", "productor", "categoria_slug", "tipo", "uva", "region", "denominacion", "anada", "volumen_ml", "grado_alcohol", "precio", "precio_antes", "precio_aliado", "premio", "descripcion", "descripcion_aliado"] as const;
+const CAMPOS_VINO = ["nombre_oficial", "productor", "categoria_slug", "tipo", "uva", "region", "denominacion", "anada", "volumen_ml", "grado_alcohol", "precio", "precio_antes", "precio_aliado", "premio", "puntuacion", "puntuacion_fuente", "descripcion", "descripcion_aliado"] as const;
 
 export async function guardarVino(_prev: VinoState, form: FormData): Promise<VinoState> {
   const user = await requireAdmin(["admin"]);
@@ -106,6 +106,7 @@ export async function guardarVino(_prev: VinoState, form: FormData): Promise<Vin
   );
   if (!v.ok || !perfil.ok) return { errors: { ...(v.ok ? {} : v.errors), ...(perfil.ok ? {} : perfil.errors) }, margenBajo: v.margenBajo };
   const activo = form.get("activo") === "on";
+  const destacado = form.get("destacado") === "on";
 
   const slug = antes?.slug ?? (await slugLibre("productos", slugify(v.data.nombre_oficial)));
   let imagen_url: string | undefined;
@@ -116,7 +117,7 @@ export async function guardarVino(_prev: VinoState, form: FormData): Promise<Vin
     imagen_url = r;
   }
 
-  const fila = { ...v.data, activo, ...(imagen_url ? { imagen_url } : {}) };
+  const fila = { ...v.data, activo, destacado, ...(imagen_url ? { imagen_url } : {}) };
   let nuevoId = id;
   if (id) {
     const { error } = await db.from("productos").update(fila).eq("id", id);
@@ -277,12 +278,12 @@ export async function guardarKit(_prev: KitState, form: FormData): Promise<KitSt
     if (error) return { error: SAVE_ERROR };
     kitId = data.id;
   }
-  // Las botellas se reemplazan en una sola transacción (la base vuelve a validar 6 botellas del aliado del kit).
+  // Las botellas se reemplazan en una sola transacción (la base vuelve a validar cantidad y aliado).
   const { error: e2 } = await db.rpc("admin_guardar_kit_items", { p_kit: kitId, p_items: limpias.map((l) => ({ producto_id: l.productoId, cantidad: l.cantidad })) });
   if (e2) {
     console.error("admin/catalogo: no se guardaron las botellas del kit", e2.code);
     if (!id) await db.from("kits_prearmados").delete().eq("id", kitId);
-    return { error: "No se pudieron guardar las botellas del kit. Revisa que sean 6 botellas de este aliado." };
+    return { error: "No se pudieron guardar las botellas del kit. Revisa que sean de 2 a 24 botellas de este aliado." };
   }
   await audit(
     user,

@@ -28,6 +28,8 @@ export type Wine = {
   /** Precio "antes", tachado en la tienda si es mayor que priceCents (solo informativo; se cobra priceCents). */
   compareAtCents?: number | null;
   award: string | null;
+  /** Calificación de 1 a 100 y quién la otorga (opcional). */
+  rating?: { points: number; source: string | null } | null;
   /** Descripción en voz de marca (la del aliado se guarda aparte y no se publica). */
   description: string;
   imageUrl: string | null;

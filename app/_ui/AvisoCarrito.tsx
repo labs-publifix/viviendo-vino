@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { EVENTO_AGREGADO, type DetalleAgregado } from "@/lib/cart/store";
+import { EntregaEstimada } from "./EntregaEstimada";
 import { Icon } from "./Icon";
 import styles from "./AvisoCarrito.module.css";
 
@@ -38,7 +39,7 @@ export function AvisoCarrito() {
       <p className={styles.texto}>
         <strong>Agregaste {que}.</strong>
         <span>
-          Llevas {aviso.botellas} {aviso.botellas === 1 ? "botella" : "botellas"} en tu carrito.
+          Llevas {aviso.botellas} {aviso.botellas === 1 ? "botella" : "botellas"} en tu carrito. <EntregaEstimada compacta />
         </span>
       </p>
       <Link href="/carrito" className={styles.ver} onClick={() => setAviso(null)}>

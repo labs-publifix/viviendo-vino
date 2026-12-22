@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { BottlePlaceholder } from "@/app/_ui/BottlePlaceholder";
 import { AgregarVinoFicha } from "@/app/_ui/AgregarVino";
+import { EntregaEstimada } from "@/app/_ui/EntregaEstimada";
 import { Icon } from "@/app/_ui/Icon";
 import { KitsPrearmados } from "@/app/_ui/KitsPrearmados";
 import { Price } from "@/app/_ui/Price";
@@ -81,6 +82,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
     { label: "Denominación", value: wine.appellation },
     { label: "Añada", value: wine.vintage ? String(wine.vintage) : null },
     { label: "Productor", value: wine.producer },
+    { label: "Calificación", value: wine.rating ? `${wine.rating.points} de 100 puntos${wine.rating.source ? ` · ${wine.rating.source}` : ""}` : null },
     { label: "Selección", value: wine.selectionName },
     { label: "Botella", value: `${wine.volumeMl} ml` },
   ].filter((f): f is { label: string; value: string } => Boolean(f.value));
@@ -154,6 +156,15 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             {wine.producer} · {TYPE_LABELS[wine.type]} · {etiquetaSeleccion(wine.selectionName)}
           </MonoTag>
           <h1 className={styles.title}>{wine.name}</h1>
+          {wine.rating && (
+            <p className={styles.puntos}>
+              <strong>{wine.rating.points}</strong>
+              <span>
+                de 100 puntos
+                {wine.rating.source && <small>{wine.rating.source}</small>}
+              </span>
+            </p>
+          )}
           {wine.award && (
             <p className={styles.award}>
               <Icon name="check" size={14} /> {wine.award}
@@ -176,6 +187,7 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             ) : (
               <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino de la selección.</p>
             )}
+            {wine.available && <EntregaEstimada />}
             <ul className={styles.perks}>
               <li>
                 <Icon name="truck" size={18} /> Envío gratis desde {formatMXN(envio.umbralCentavos)} por selección

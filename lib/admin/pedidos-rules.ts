@@ -146,6 +146,10 @@ export type ResumenFinanzas = {
   /** Lo del aliado en pedidos pagados que aún no se entregan. */
   enCamino: number;
   transferido: number;
+  /** Todo lo del aliado (botellas, envíos y apoyos), entregado o no, menos lo ya transferido. */
+  porPagar: number;
+  /** De lo del aliado: solo las botellas a su precio acordado. */
+  botellas: number;
   /** Ganado − transferido. Negativo = se le adelantó dinero. */
   saldo: number;
   /** De lo del aliado: envíos que pagaron los clientes (se le pasan íntegros). */
@@ -162,13 +166,16 @@ export function resumenFinanzas(ventas: VentaFin[], transferencias: Transferenci
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
   const ganado = sum(v.filter((x) => x.estado === "entregado").map((x) => x.aliado));
   const transferido = sum(transferencias.map((t) => t.monto));
+  const paraAliado = sum(v.map((x) => x.aliado));
   return {
     ventas: v.length,
     vendido: sum(v.map((x) => x.total)),
     margen: sum(v.map((x) => x.margen)),
     mp: sum(v.map((x) => x.mp)),
     margenNeto: sum(v.map((x) => x.margen - x.mp)),
-    paraAliado: sum(v.map((x) => x.aliado)),
+    paraAliado,
+    porPagar: paraAliado - transferido,
+    botellas: paraAliado - sum(v.map((x) => x.envioAliado ?? 0)),
     ganado,
     enCamino: sum(v.filter((x) => x.estado !== "entregado").map((x) => x.aliado)),
     transferido,

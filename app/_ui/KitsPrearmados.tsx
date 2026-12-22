@@ -7,8 +7,11 @@ import { formatMXN } from "@/lib/money";
 import { AgregarVarias } from "./AgregarVino";
 import { KitCard } from "./KitCard";
 
-// Kits prearmados (venta por botella, 15 dic 2026): seis botellas recomendadas de una selección que se agregan juntas
+// Kits prearmados (venta por botella, 15 dic 2026): botellas recomendadas de una selección que se agregan juntas
 // al carrito. Cada kit dice su envío real: gratis si llega al umbral de su selección; si no, cuánto cuesta.
+/** Título de la sección: solo promete envío gratis si todos los kits lo tienen. */
+export const etiquetaKits = (kits: readonly PresetKit[], umbralCentavos: number) => (kits.every((k) => k.totalCents >= umbralCentavos) ? "Kits con envío gratis" : "Kits prearmados");
+
 export function KitsPrearmados({ kits, selections, wines, envio }: { kits: readonly PresetKit[]; selections: readonly SelectionInfo[]; wines: readonly Wine[]; envio: EnvioPublico }) {
   const agotados = new Set(wines.filter((w) => !w.available).map((w) => w.slug));
   return kits.map((k) => {

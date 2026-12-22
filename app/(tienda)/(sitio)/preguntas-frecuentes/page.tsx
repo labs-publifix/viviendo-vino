@@ -44,8 +44,8 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
     items: [
       { q: "¿Puedo comprar una sola botella?", a: <p>Sí. Compras desde 1 botella y hasta 24 por compra.</p> },
       {
-        q: "¿Qué son los kits de 6?",
-        a: <p>Seis botellas de una misma selección, elegidas por Viviendo Vino. Se agregan juntas a tu carrito y puedes sumar más vinos o cambiar las cantidades.</p>,
+        q: "¿Qué son los kits prearmados?",
+        a: <p>Varias botellas de una misma selección, elegidas por Viviendo Vino. Se agregan juntas a tu carrito y puedes sumar más vinos o cambiar las cantidades.</p>,
       },
       {
         q: "¿Puedo mezclar vinos de distintas selecciones?",
@@ -87,7 +87,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
       },
       {
         q: "¿Cuánto tarda mi pedido?",
-        a: <p>Hasta 7 días hábiles a partir de la fecha de compra. Esto incluye de 1 a 2 días hábiles para preparar tu pedido y el tiempo de traslado de la paquetería.</p>,
+        a: <p>De 3 a 7 días hábiles a partir de la fecha de compra. En la ficha de cada vino y en tu carrito ves las fechas estimadas. Esto incluye de 1 a 2 días hábiles para preparar tu pedido y el tiempo de traslado de la paquetería.</p>,
       },
       {
         q: "¿Cómo sé dónde va mi pedido?",
