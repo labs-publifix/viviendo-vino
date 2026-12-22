@@ -87,7 +87,7 @@ Para una tarde de calor, un blanco o el rosado. Para una comida larga, un tinto.
 Tienes dos atajos:
 
 - **Kits**: combinaciones de 6 botellas que puedes agregar tal cual a tu carrito y luego cambiar. Por ejemplo, el kit [Blancos frescos](/arma-tu-kit?kit=blancos-frescos&agregar=1) reúne cuatro blancos del Véneto y Puglia.
-- **El quiz**: contestas unas preguntas y te sugerimos una caja de 6 botellas según lo que te gusta. [Haz el quiz](/quiz).
+- **El quiz**: dinos qué plan tienes y te sugerimos un vino para empezar y dos alternativas. [Haz el quiz](/quiz).
 
 Si te cuesta decidir entre estilos, lee [cómo saber qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta) antes de armar tu caja.
 

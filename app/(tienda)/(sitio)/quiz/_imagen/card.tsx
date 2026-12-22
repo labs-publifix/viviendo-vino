@@ -77,7 +77,7 @@ export function ogCard(perfil: (typeof PERFILES)[number] | null) {
         </div>
         <span style={{ marginTop: "auto", fontSize: 96, fontWeight: 900, lineHeight: 1, letterSpacing: -4, maxWidth: 1000 }}>{perfil.nombre}</span>
         <span style={{ marginTop: 28, fontSize: 32, lineHeight: 1.35, color: C.tenue, maxWidth: 940 }}>{perfil.frase}</span>
-        <span style={{ marginTop: 36, fontFamily: "Mono", fontSize: 26, color: C.carmin }}>¿Y tú? Descubre tu perfil · @viviendovino</span>
+        <span style={{ marginTop: 36, fontFamily: "Mono", fontSize: 26, color: C.carmin }}>¿Qué vino va con tu plan? · @viviendovino</span>
       </div>
     ),
     { width: 1200, height: 630, fonts: FONTS, headers: { "cache-control": "public, max-age=3600, s-maxage=86400" } },

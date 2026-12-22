@@ -27,6 +27,7 @@ export const ORIGEN_LABEL: Record<string, string> = {
   reproductor: "Barra fija de abajo",
   sistema: "Controles del teléfono",
   blog: "Artículo del blog",
+  quiz: "Resultado del Quiz IA",
 };
 
 export const pct = (a: number, b: number) => (b > 0 ? Math.round((100 * a) / b) : 0);

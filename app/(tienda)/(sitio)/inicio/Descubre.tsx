@@ -16,7 +16,8 @@ import styles from "./descubre.module.css";
 
 const INSTAGRAM = SOCIAL.find((s) => s.id === "instagram")!;
 
-export async function Descubre() {
+/** `conQuiz`: el bloque 06 del Quiz IA; no se muestra cuando la portada ya abre con él. */
+export async function Descubre({ conQuiz }: { conQuiz: boolean }) {
   const recientes = (await getArticles()).slice(0, 3).map(toSummary);
   return (
     <>
@@ -56,24 +57,26 @@ export async function Descubre() {
         </DarkBlock>
       </div>
 
-      <section className={`${styles.section} ${styles.teaser}`} aria-labelledby="quiz-title">
-        <div className={styles.copy}>
-          <NumberedLabel n={6}>Quiz IA</NumberedLabel>
-          <Heading id="quiz-title">¿No sabes cuál elegir? Te ayudamos.</Heading>
-          <p className={styles.lede}>Contesta unas preguntas y te sugerimos 6 botellas, según lo que te gusta.</p>
-          <p className={styles.detail}>
-            <Icon name="clock" size={16} /> Toma unos 90 segundos.
-          </p>
-          <div className={styles.actions}>
-            <ButtonLink href="/quiz">Hacer el quiz</ButtonLink>
+      {conQuiz && (
+        <section className={`${styles.section} ${styles.teaser}`} aria-labelledby="quiz-title">
+          <div className={styles.copy}>
+            <NumberedLabel n={6}>Quiz IA</NumberedLabel>
+            <Heading id="quiz-title">¿No sabes cuál elegir? Te ayudamos.</Heading>
+            <p className={styles.lede}>Dinos qué plan tienes y qué habrá en la mesa. Te decimos qué botella llevar, desde 1.</p>
+            <p className={styles.detail}>
+              <Icon name="clock" size={16} /> Son cinco toques.
+            </p>
+            <div className={styles.actions}>
+              <ButtonLink href="/quiz">Hacer el quiz</ButtonLink>
+            </div>
           </div>
-        </div>
 
-        {/* Foto real de personas haciendo el quiz (9 dic 2026): antes era una ilustración que parecía parte de la interfaz. */}
-        <div className={styles.visual}>
-          <QuizFoto sizes="(min-width: 1200px) 560px, (min-width: 900px) 46vw, 100vw" className={styles.quizPhoto} />
-        </div>
-      </section>
+          {/* Foto real de personas haciendo el quiz (9 dic 2026): antes era una ilustración que parecía parte de la interfaz. */}
+          <div className={styles.visual}>
+            <QuizFoto sizes="(min-width: 1200px) 560px, (min-width: 900px) 46vw, 100vw" className={styles.quizPhoto} />
+          </div>
+        </section>
+      )}
 
       <section className={`${styles.section} ${styles.about}`} aria-labelledby="nosotros-title">
         {/* eslint-disable-next-line @next/next/no-img-element -- foto optimizada */}

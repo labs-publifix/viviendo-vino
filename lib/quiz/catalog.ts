@@ -1,10 +1,11 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import { getCatalog, kitMinimo } from "@/lib/catalog/repo";
+import { getCatalog } from "@/lib/catalog/repo";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import catalogProfiles from "@/wine-scan/knowledge/catalog-profiles.json";
 import vinosQuiz from "@/quiz/config/vinos.json";
 import type { QuizCatalog } from "./engine";
+import type { VinoTienda } from "./plan-result";
 import { mergeCatalog, type ExtraRow, type ProfileRow } from "./merge";
 
 // Catálogo del quiz: perfiles de la tabla wine_profiles (alimentada desde catalog-profiles.json) unidos con los
@@ -45,8 +46,8 @@ async function profilesFromDb(): Promise<{ profiles: ProfileRow[]; extras: Recor
   }
 }
 
-/** `group`: la selección (id del aliado) del vino; el quiz arma cada caja dentro de una sola. */
-export type WineInfo = { slug: string; name: string; priceCents: number; compareAtCents?: number | null; imageUrl: string | null; available: boolean; group: string; ficha?: string | null };
+/** `group`: la selección (id del aliado) del vino. `ficha`: datos para la IA de un vino sin ficha en el repo. */
+export type WineInfo = VinoTienda & { ficha: string | null };
 export type GroupName = { code: string; name: string };
 
 let warned = "";
@@ -56,8 +57,6 @@ export async function getQuizCatalog(): Promise<{
   info: Map<string, WineInfo>;
   groups: GroupName[];
   presets: { slug: string; name: string; description: string; totalCents: number; savingsCents?: number }[];
-  /** Kit de 6 más barato de hoy: base de los rangos de presupuesto. */
-  kitMin: number | null;
 }> {
   const [store, db] = await Promise.all([getCatalog(), profilesFromDb()]);
   const source = db ?? { profiles: JSON_PROFILES, extras: JSON_EXTRAS };
@@ -76,10 +75,9 @@ export async function getQuizCatalog(): Promise<{
   if (unavailable.length > 0) console.info("quiz: vinos sin stock (no se recomiendan):", unavailable.join(", "));
   return {
     catalog,
-    info: new Map(store.wines.map((w) => [w.slug, { slug: w.slug, name: w.name.replace(/\s*\(Double Gold\)/i, ""), priceCents: w.priceCents, compareAtCents: w.compareAtCents ?? null, imageUrl: w.imageUrl, available: w.available, group: w.selection, ficha: FICHAS.has(w.slug) ? null : fichaTienda(w) }])),
+    info: new Map(store.wines.map((w) => [w.slug, { slug: w.slug, name: w.name.replace(/\s*\(Double Gold\)/i, ""), priceCents: w.priceCents, compareAtCents: w.compareAtCents ?? null, imageUrl: w.imageUrl, available: w.available, stock: w.stock ?? null, group: w.selection, selectionName: w.selectionName, description: w.description, audio: w.audio ?? null, ficha: FICHAS.has(w.slug) ? null : fichaTienda(w) }])),
     groups: store.selections.map((g) => ({ code: g.id, name: g.name })),
     presets: store.kits.map((k) => ({ slug: k.slug, name: k.name, description: k.description, totalCents: k.totalCents, savingsCents: k.savingsCents })),
-    kitMin: kitMinimo(store),
   };
 }
 

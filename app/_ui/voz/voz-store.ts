@@ -10,7 +10,7 @@ import type { Pista } from "@/lib/audio/pista";
 
 export type { Pista };
 
-export type Origen = "tarjeta" | "foto" | "ficha" | "reproductor" | "sistema" | "blog";
+export type Origen = "tarjeta" | "foto" | "ficha" | "reproductor" | "sistema" | "blog" | "quiz";
 export type EstadoVoz = "cargando" | "sonando" | "pausa" | "fin" | "error";
 
 type Snapshot = { pista: Pista | null; estado: EstadoVoz; visibles: ReadonlySet<string> };

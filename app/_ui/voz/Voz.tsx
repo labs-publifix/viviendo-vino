@@ -156,7 +156,7 @@ export function VozDeRafa({
   pista: Pista;
   texto: string | null;
   /** "blog": la tarjeta dentro de un artículo (se mide aparte). */
-  origen?: Extract<Origen, "ficha" | "blog">;
+  origen?: Extract<Origen, "ficha" | "blog" | "quiz">;
   titulo?: string;
   /** Pie opcional bajo la onda (en el blog: el vino, su precio y "Agregar"). */
   children?: React.ReactNode;

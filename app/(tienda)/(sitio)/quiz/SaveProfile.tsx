@@ -35,7 +35,7 @@ export function SaveProfile({ quizId, regalo }: { quizId: string; regalo: boolea
     const email = String(data.get("email") ?? "").trim();
     const next: typeof errors = {};
     if (!EMAIL.test(email)) next.email = "Revisa tu correo: falta algo, como la @ o el dominio.";
-    if (data.get("consent") !== "on") next.consent = "Acepta el aviso de privacidad para recibir tu perfil.";
+    if (data.get("consent") !== "on") next.consent = "Acepta el aviso de privacidad para recibir tu resultado.";
     setErrors(next);
     if (Object.keys(next).length > 0) {
       form.querySelector<HTMLElement>(next.email ? "[name=email]" : "[name=consent]")?.focus();
@@ -67,7 +67,7 @@ export function SaveProfile({ quizId, regalo }: { quizId: string; regalo: boolea
   if (status === "done") {
     return (
       <Notice kind="ok" title="Listo, revisa tu correo">
-        Te enviamos {regalo ? "el perfil" : "tu perfil"}, la caja y la guía en PDF. Si no lo ves en unos minutos, busca en spam o en promociones.
+        Te enviamos tu resultado y la guía en PDF. Si no lo ves en unos minutos, busca en spam o en promociones.
       </Notice>
     );
   }
@@ -76,8 +76,8 @@ export function SaveProfile({ quizId, regalo }: { quizId: string; regalo: boolea
     <div className={styles.save}>
       <button type="button" className={styles.saveToggle} aria-expanded={open} aria-controls="guardar-perfil" onClick={toggle}>
         <span>
-          <span className={styles.saveTitle}>{regalo ? "Guarda este perfil" : "Guarda tu perfil"}</span>
-          <span className={styles.saveText}>y recibe la guía de {regalo ? "este" : "tu"} perfil en PDF.</span>
+          <span className={styles.saveTitle}>Recibe tu resultado por correo</span>
+          <span className={styles.saveText}>Con los vinos y la guía en PDF {regalo ? "de su" : "de tu"} perfil.</span>
         </span>
         <span className={`${styles.chevron} ${open ? styles.chevronOpen : ""}`} aria-hidden="true">
           <Icon name="chevron" size={18} />
@@ -106,7 +106,7 @@ export function SaveProfile({ quizId, regalo }: { quizId: string; regalo: boolea
           </div>
           {errors.form && <Notice kind="error">{errors.form}</Notice>}
           <Button type="submit" block size="lg" loading={status === "sending"}>
-            {status === "sending" ? "Enviando…" : "Enviarme mi perfil"}
+            {status === "sending" ? "Enviando…" : "Enviarme mi resultado"}
           </Button>
         </form>
       )}

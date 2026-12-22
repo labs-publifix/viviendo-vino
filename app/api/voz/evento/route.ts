@@ -12,7 +12,7 @@ const bodySchema = z.object({
   oyente: z.string().uuid(),
   vino: z.string().regex(/^[a-z0-9-]{1,120}$/),
   tipo: z.enum(["inicio", "p25", "p50", "p75", "completo", "carrito"]),
-  origen: z.enum(["tarjeta", "foto", "ficha", "reproductor", "sistema", "blog"]).optional(),
+  origen: z.enum(["tarjeta", "foto", "ficha", "reproductor", "sistema", "blog", "quiz"]).optional(),
 });
 
 export async function POST(request: Request) {

@@ -231,7 +231,7 @@ export const SERVICIOS: Servicio[] = [
           },
           {
             titulo: "Quiz de IA",
-            texto: "Unas preguntas sobre gustos y presupuesto y el sistema arma un kit de 6 botellas a la medida. Convierte la duda de qué comprar en una recomendación concreta.",
+            texto: "El cliente dice qué plan tiene, qué va a comer y cuánto quiere gastar, y el sistema le recomienda la botella que va. Convierte la duda de qué comprar en una recomendación concreta.",
             enlace: { texto: "Hacer el quiz", href: "/quiz" },
           },
           {

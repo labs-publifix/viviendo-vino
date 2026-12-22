@@ -5,14 +5,12 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import vinosQuiz from "@/quiz/config/vinos.json";
 import { WINE_FACTS } from "./catalog";
-import { PERFILES } from "./config";
-import type { Kit } from "./engine";
-import { buildSystemPrompt, commentMessage, narrativeMessage, type NarrativeInput } from "./prompt";
-import { CommentSchema, NarrativeSchema, checkNarrative, type CommentInterpretation, type Narrative } from "./schema";
+import { mensajeInterpretar, mensajeTexto, promptDeSistema, type EntradaTexto } from "./plan-prompt";
+import { InterpretacionSchema, TextoPlanSchema, revisarTexto, type Interpretacion, type TextoPlan } from "./plan-schema";
 
-// Las dos llamadas a Claude del quiz: interpretar el comentario libre (solo si lo hay) y redactar el resultado.
-// La IA nunca elige vinos: recibe la caja que ya armó el código. La clave (ANTHROPIC_API_KEY) solo existe en el
-// servidor y nunca se registra. Tiempo total acotado para mostrar el resultado en menos de ~8 segundos.
+// Las dos llamadas a Claude del quiz: entender un plan escrito con palabras y redactar el porqué de cada vino. La IA
+// nunca elige vinos: recibe los que ya eligió el código, y la persona los ve antes de que llegue el texto. La clave
+// (ANTHROPIC_API_KEY) solo existe en el servidor y nunca se registra.
 
 export const DEFAULT_MODEL = "claude-sonnet-5-5";
 export const quizModel = () => process.env.QUIZ_MODEL?.trim() || DEFAULT_MODEL;
@@ -22,22 +20,21 @@ export const emptyUsage = (): Usage => ({ input: 0, output: 0, cacheRead: 0, cac
 type Fail = "timeout" | "overloaded" | "refusal" | "invalid" | "config" | "error";
 export type AiResult<T> = { ok: true; data: T } | { ok: false; reason: Fail };
 
-// next.config.ts incluye wine-scan/knowledge/voice.md en el despliegue de /api/quiz/submit.
+// next.config.ts incluye wine-scan/knowledge/voice.md en el despliegue de /api/quiz/interpretar y /api/quiz/texto.
 const VOICE = readFileSync(join(process.cwd(), "wine-scan/knowledge/voice.md"), "utf8");
-export const SYSTEM_PROMPT = buildSystemPrompt({
+export const SYSTEM_PROMPT = promptDeSistema({
   voice: VOICE,
-  perfiles: PERFILES.map((p) => ({ id: p.id, nombre: p.nombre, frase: p.frase, descripcion: p.descripcion })),
   vinos: WINE_FACTS,
   familiasAromaticas: vinosQuiz.familias_aromaticas,
   platos: vinosQuiz.platos,
 });
 
-const COMMENT_FORMAT = (() => {
-  const { type, schema } = zodOutputFormat(CommentSchema);
+const INTERPRETAR_FORMAT = (() => {
+  const { type, schema } = zodOutputFormat(InterpretacionSchema);
   return { type, schema };
 })();
-const NARRATIVE_FORMAT = (() => {
-  const { type, schema } = zodOutputFormat(NarrativeSchema);
+const TEXTO_FORMAT = (() => {
+  const { type, schema } = zodOutputFormat(TextoPlanSchema);
   return { type, schema };
 })();
 
@@ -60,7 +57,7 @@ function addUsage(usage: Usage, u: Anthropic.Usage) {
  * reintenta una sola vez con la nota del problema. `deadline` es el momento (ms) en que hay que rendirse.
  */
 async function call<T>(opts: {
-  task: "comentario" | "narrativa";
+  task: "interpretar" | "texto";
   message: (retryNote: string | null) => string;
   format: { type: "json_schema"; schema: Record<string, unknown> };
   parse: (raw: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } };
@@ -133,28 +130,28 @@ async function call<T>(opts: {
   return { ok: false, reason: "invalid" };
 }
 
-/** Tarea A: comentario libre → restricciones acotadas. Si falla, el quiz sigue sin restricciones. */
-export function interpretComment(comentario: string, regalo: boolean, deadline: number, usage: Usage) {
-  return call<CommentInterpretation>({
-    task: "comentario",
-    message: (note) => commentMessage(comentario, regalo) + (note ? `\n\nLa respuesta anterior no cumplió las reglas: ${note}. Corrígelo.` : ""),
-    format: COMMENT_FORMAT,
-    parse: (raw) => CommentSchema.safeParse(raw),
-    maxTokens: 800,
+/** Tarea A: un plan escrito con palabras → respuestas acotadas. Si falla, se usan palabras clave (heuristica.ts). */
+export function interpretar(comentario: string, deadline: number, usage: Usage) {
+  return call<Interpretacion>({
+    task: "interpretar",
+    message: (nota) => mensajeInterpretar(comentario) + (nota ? `\n\nLa respuesta anterior no cumplió las reglas: ${nota}. Corrígelo.` : ""),
+    format: INTERPRETAR_FORMAT,
+    parse: (raw) => InterpretacionSchema.safeParse(raw),
+    maxTokens: 600,
     deadline,
     usage,
   });
 }
 
-/** Tarea B: textos del resultado para la caja que ya armó el código. */
-export function writeNarrative(input: NarrativeInput, kit: Pick<Kit, "lineas">, deadline: number, usage: Usage) {
-  return call<Narrative>({
-    task: "narrativa",
-    message: (note) => narrativeMessage(input, note),
-    format: NARRATIVE_FORMAT,
-    parse: (raw) => NarrativeSchema.safeParse(raw),
-    check: (n) => checkNarrative(n, kit),
-    maxTokens: 2500,
+/** Tarea B: el porqué de los vinos que ya eligió el código. */
+export function redactar(entrada: EntradaTexto, deadline: number, usage: Usage) {
+  return call<TextoPlan>({
+    task: "texto",
+    message: (nota) => mensajeTexto(entrada, nota),
+    format: TEXTO_FORMAT,
+    parse: (raw) => TextoPlanSchema.safeParse(raw),
+    check: (t) => revisarTexto(t, entrada.vinos.map((v) => v.slug)),
+    maxTokens: 1500,
     deadline,
     usage,
   });

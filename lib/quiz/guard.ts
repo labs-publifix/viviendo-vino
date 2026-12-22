@@ -13,8 +13,11 @@ export const quizEnabled = () => process.env.QUIZ_ENABLED?.trim().toLowerCase() 
 const WINDOW_MS = 60 * 60 * 1000;
 const hits = new Map<string, number[]>();
 
-/** Tope por hora de quizzes completados por IP (QUIZ_RATE_LIMIT_PER_HOUR, 20 por omisión). */
-export const overHourlyCap = (ipHash: string, now = Date.now()) => overCap(`quiz:${ipHash}`, Number(process.env.QUIZ_RATE_LIMIT_PER_HOUR) || 20, now);
+/** Tope por hora de recomendaciones por IP (QUIZ_RATE_LIMIT_PER_HOUR, 60 por omisión: afinar y repetir también cuentan). */
+export const overHourlyCap = (ipHash: string, now = Date.now()) => overCap(`quiz:${ipHash}`, Number(process.env.QUIZ_RATE_LIMIT_PER_HOUR) || 60, now);
+/** Llamadas a la IA por IP: son las que cuestan. Pasado el tope, el quiz sigue con textos prearmados y palabras clave. */
+export const overTextCap = (ipHash: string, now = Date.now()) => overCap(`texto:${ipHash}`, 25, now);
+export const overInterpretCap = (ipHash: string, now = Date.now()) => overCap(`interpretar:${ipHash}`, 20, now);
 /** Eventos de la interfaz y guardados por correo: topes amplios, solo contra abuso. */
 export const overEventCap = (ipHash: string, now = Date.now()) => overCap(`evento:${ipHash}`, 300, now);
 export const overSaveCap = (ipHash: string, now = Date.now()) => overCap(`correo:${ipHash}`, 10, now);

@@ -7,7 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 // agregado al carrito…). Sin datos personales. Responde siempre rápido; la escritura va después de responder.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const TIPOS = ["inicio", "pregunta", "comentario", "resultado", "compartido", "copiado", "tarjeta", "carrito", "prearmado", "segundo_kit", "guardar", "repetir", "repetir_perfil", "visita_compartida"] as const;
+const TIPOS = ["inicio", "pregunta", "comentario", "resultado", "compartido", "copiado", "tarjeta", "carrito", "prearmado", "segundo_kit", "guardar", "repetir", "repetir_perfil", "visita_compartida", "afinar", "cerrar", "ver_vinos"] as const;
 const CUENTA_COMO_COMPARTIDO = new Set(["compartido", "copiado", "tarjeta"]);
 
 const schema = z.object({
@@ -15,6 +15,8 @@ const schema = z.object({
   session_id: z.string().regex(UUID).optional().catch(undefined),
   quiz_id: z.string().regex(UUID).optional().catch(undefined),
   pregunta: z.number().int().min(1).max(9).optional().catch(undefined),
+  /** El carrito al que se agregó el vino: dice después si terminó en compra. */
+  carrito_id: z.string().regex(UUID).optional().catch(undefined),
   origen: z.string().regex(/^[a-z0-9_-]{1,40}$/i).optional().catch(undefined),
 });
 
@@ -37,8 +39,8 @@ export async function POST(request: Request) {
       if (error) console.error("quiz: no se guardó el evento", error.code);
       if (!e.quiz_id) return;
       if (e.tipo === "carrito") {
-        // Solo la primera vez: guarda cuándo pasó del resultado al armador.
-        const { error: err } = await db.from("quiz_sessions").update({ agrego_carrito: true, agrego_carrito_at: new Date().toISOString() }).eq("id", e.quiz_id).is("agrego_carrito_at", null);
+        // Solo la primera vez: cuándo se agregó y a qué carrito.
+        const { error: err } = await db.from("quiz_sessions").update({ agrego_carrito: true, agrego_carrito_at: new Date().toISOString(), ...(e.carrito_id ? { carrito_id: e.carrito_id } : {}) }).eq("id", e.quiz_id).is("agrego_carrito_at", null);
         if (err) console.error("quiz: no se marcó agregar al carrito", err.code);
       } else if (CUENTA_COMO_COMPARTIDO.has(e.tipo)) {
         const { data } = await db.from("quiz_sessions").select("compartido").eq("id", e.quiz_id).maybeSingle();

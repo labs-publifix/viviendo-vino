@@ -18,6 +18,8 @@ import { getCatalog } from "@/lib/catalog/repo";
 import { getEnvioPublico } from "@/lib/envio/repo";
 import { formatMXN } from "@/lib/money";
 import { SOCIAL } from "@/lib/social";
+import { quizEnPortada } from "@/lib/tienda-config";
+import { QuizPlan } from "../quiz/QuizPlan";
 import { Descubre } from "./Descubre";
 import styles from "./inicio.module.css";
 
@@ -44,38 +46,13 @@ export default async function TiendaInicio() {
   const envio = await getEnvioPublico(selections.map((g) => g.id));
   const umbral = formatMXN(envio.umbralCentavos);
   const destacados = vinosDestacados(wines);
+  const conQuiz = await quizEnPortada();
 
   return (
     <>
       <JsonLd data={grafo(negocio(), sitioWeb())} />
-      <DarkBlock aria-labelledby="hero-title" image={{
-          src: "/img/hero/hero-rafa-720.webp",
-          width: 1086,
-          height: 1448,
-          clean: true,
-          srcSet: {
-            avif: "/img/hero/hero-rafa-480.avif 480w, /img/hero/hero-rafa-720.avif 720w, /img/hero/hero-rafa-1086.avif 1086w",
-            webp: "/img/hero/hero-rafa-480.webp 480w, /img/hero/hero-rafa-720.webp 720w, /img/hero/hero-rafa-1086.webp 1086w",
-          },
-          // Celular y tableta: a todo el ancho. Escritorio: el 42 % derecho del bloque.
-          sizes: "(max-width: 1023px) 100vw, 42vw",
-        }}>
-        <div className={styles.hero}>
-          <NumberedLabel tone="dark">La selección de Rafa Aguirre</NumberedLabel>
-          <h1 id="hero-title" className={styles.heroTitle}>
-            Vinos que vale la pena <em>descubrir.</em>
-          </h1>
-          <p className={styles.heroLede}>Más de 20 años recorriendo bodegas para elegir vinos con algo que contar.</p>
-          <div className={styles.heroActions}>
-            <ButtonLink href="/vinos" tone="dark" size="lg">
-              Ver todos los vinos
-            </ButtonLink>
-            <WineScanLink tone="dark" className={styles.heroScan}>
-              ¿Tienes una botella enfrente? Escanéala
-            </WineScanLink>
-          </div>
-        </div>
-      </DarkBlock>
+      {/* Primer contacto: el Quiz IA (22 dic 2026). El hero de Rafa vuelve con un interruptor en Panel › Contenido. */}
+      {conQuiz ? <QuizPlan origen="portada" /> : <HeroRafa />}
 
       <section id="como-funciona" className={styles.trust} aria-label="Cómo funciona">
         <ul className={styles.trustList}>
@@ -193,8 +170,8 @@ export default async function TiendaInicio() {
         </section>
       )}
 
-      {/* 05 Wine Scan, 06 Quiz IA, Nosotros, Blog e Instagram (el espacio final antes del cierre va en Instagram). */}
-      <Descubre />
+      {/* 05 Wine Scan, 06 Quiz IA (solo si no está ya en el hero), Nosotros y Blog. */}
+      <Descubre conQuiz={!conQuiz} />
 
       <DarkBlock aria-labelledby="cierre-title">
         <div className={styles.closing}>
@@ -235,5 +212,38 @@ export default async function TiendaInicio() {
         </section>
       </DarkBlock>
     </>
+  );
+}
+
+function HeroRafa() {
+  return (
+    <DarkBlock aria-labelledby="hero-title" image={{
+        src: "/img/hero/hero-rafa-720.webp",
+        width: 1086,
+        height: 1448,
+        clean: true,
+        srcSet: {
+          avif: "/img/hero/hero-rafa-480.avif 480w, /img/hero/hero-rafa-720.avif 720w, /img/hero/hero-rafa-1086.avif 1086w",
+          webp: "/img/hero/hero-rafa-480.webp 480w, /img/hero/hero-rafa-720.webp 720w, /img/hero/hero-rafa-1086.webp 1086w",
+        },
+        // Celular y tableta: a todo el ancho. Escritorio: el 42 % derecho del bloque.
+        sizes: "(max-width: 1023px) 100vw, 42vw",
+      }}>
+      <div className={styles.hero}>
+        <NumberedLabel tone="dark">La selección de Rafa Aguirre</NumberedLabel>
+        <h1 id="hero-title" className={styles.heroTitle}>
+          Vinos que vale la pena <em>descubrir.</em>
+        </h1>
+        <p className={styles.heroLede}>Más de 20 años recorriendo bodegas para elegir vinos con algo que contar.</p>
+        <div className={styles.heroActions}>
+          <ButtonLink href="/vinos" tone="dark" size="lg">
+            Ver todos los vinos
+          </ButtonLink>
+          <WineScanLink tone="dark" className={styles.heroScan}>
+            ¿Tienes una botella enfrente? Escanéala
+          </WineScanLink>
+        </div>
+      </div>
+    </DarkBlock>
   );
 }

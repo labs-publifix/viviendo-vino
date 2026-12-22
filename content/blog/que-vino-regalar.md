@@ -72,7 +72,7 @@ Si el Prosecco ya es un clásico en su mesa, sorpréndelo con un espumoso rosado
 
 Puedes mezclar los vinos que quieras de la selección. Cada selección llega en su propio envío, y el envío es gratis cuando sus botellas suman el monto que indicamos en [Envíos](/envios). El costo exacto lo ves en el carrito antes de pagar.
 
-> ¿No te decides? Haz el [quiz](/quiz) pensando en la persona y te sugerimos seis botellas según sus gustos.
+> ¿No te decides? Haz el [quiz](/quiz), elige "Un regalo" y te decimos qué botella llevarle según lo que suele tomar.
 
 ## Cuándo pedir para que llegue a tiempo
 

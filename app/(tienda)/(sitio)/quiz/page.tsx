@@ -1,39 +1,30 @@
 import type { Metadata } from "next";
-import { seo } from "@/lib/seo";
-import { JsonLd } from "@/app/_ui/JsonLd";
-import { aplicacion, grafo, migas } from "@/lib/jsonld";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/app/_ui/JsonLd";
 import { storeEnabled } from "@/lib/catalog/enabled";
-import { getCatalog, kitMinimo } from "@/lib/catalog/repo";
-import { preguntasActuales } from "@/lib/quiz/config";
-import { Quiz } from "./Quiz";
-import styles from "./quiz.module.css";
+import { aplicacion, grafo, migas } from "@/lib/jsonld";
+import { seo } from "@/lib/seo";
+import { QuizPlan } from "./QuizPlan";
 
-// Quiz IA (/quiz): 8 preguntas → caja de 6 botellas lista para el carrito. Concepto: quiz/concepto-quiz-ia.md.
-// Oculto en producción hasta la apertura: proxy.ts responde 404 y, por si acaso, storeEnabled() también.
+// Quiz IA (/quiz): el plan de la persona → qué vino llevar, desde 1 botella. Es la misma experiencia del hero de la
+// portada; esta página la usan el menú, el blog, los correos y los enlaces compartidos.
+
+const DESCRIPCION = "Dinos qué plan tienes y qué habrá en la mesa. En cinco toques te decimos qué botella llevar, con su precio y dos opciones más.";
 
 export const metadata: Metadata = seo({
-  titulo: "Quiz IA: descubre tu perfil de vino · Viviendo Vino",
-  descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos lista para el carrito. Ocho preguntas, unos 90 segundos.",
+  titulo: "Quiz IA: ¿qué vino va con tu plan? · Viviendo Vino",
+  descripcion: DESCRIPCION,
   ruta: "/quiz",
-  tituloSocial: "¿Qué perfil de vino eres? · Viviendo Vino",
-  descripcionSocial: "Ocho preguntas sobre café, limonada y ocasiones. Al final, tu caja de 6 vinos.",
+  tituloSocial: "¿Qué vino va con tu plan? · Viviendo Vino",
+  descripcionSocial: "Cinco toques y te decimos qué botella llevar, desde 1.",
 });
 
-export default async function QuizPage() {
+export default function QuizPage() {
   if (!storeEnabled()) notFound();
-  // Rangos de presupuesto proporcionales a los precios de hoy (si el catálogo no responde, los de base).
-  const kitMin = await getCatalog().then(kitMinimo, () => null);
-  const presupuesto = preguntasActuales(kitMin).preguntas.find((q) => q.id === "presupuesto")?.opciones ?? [];
   return (
-    <div className={styles.page}>
-      <JsonLd
-        data={grafo(
-          aplicacion({ nombre: "Quiz IA de Viviendo Vino", ruta: "/quiz", descripcion: "Dinos cómo eres y te armamos una caja de 6 vinos lista para el carrito. Ocho preguntas, unos 90 segundos." }),
-          migas([["Inicio", "/"], ["Quiz IA", "/quiz"]]),
-        )}
-      />
-      <Quiz presupuesto={presupuesto.map((o) => ({ id: o.id, texto: o.texto }))} />
-    </div>
+    <>
+      <JsonLd data={grafo(aplicacion({ nombre: "Quiz IA de Viviendo Vino", ruta: "/quiz", descripcion: DESCRIPCION }), migas([["Inicio", "/"], ["Quiz IA", "/quiz"]]))} />
+      <QuizPlan origen="quiz" />
+    </>
   );
 }

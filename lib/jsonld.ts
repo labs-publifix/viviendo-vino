@@ -23,7 +23,7 @@ export function negocio(): Json {
     url: `${SITE_URL}/`,
     logo: { "@type": "ImageObject", url: LOGO },
     image: `${SITE_URL}/img/og/inicio.jpg`,
-    description: "Tienda en línea de vino en kits de 6 botellas, con selecciones de distintas regiones y el envío a todo México incluido en el precio.",
+    description: "Tienda en línea de vino desde 1 botella, con selecciones de distintas regiones y envío a todo México.",
     email: CONTACTO.correo.texto,
     telephone: `+52 ${CONTACTO.telefono.texto}`,
     address: {

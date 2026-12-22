@@ -1,6 +1,6 @@
 import "server-only";
-import { getCatalog, kitMinimo } from "@/lib/catalog/repo";
-import { PERFILES, PREGUNTAS, preguntasActuales } from "@/lib/quiz/config";
+import { PERFILES } from "@/lib/quiz/config";
+import { pasosDe } from "@/lib/quiz/plan";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 // Métricas de Contenido (/admin/contenido): Quiz IA y Wine Scan, con lo que ya se guarda (sin datos personales).
@@ -80,7 +80,12 @@ function contar(values: (string | null | undefined)[], labels: Record<string, st
   return [...m.entries()].map(([key, value]) => ({ key, label: labels[key] ?? key, value })).sort((a, b) => b.value - a.value);
 }
 
-const opciones = (id: string, preguntas = PREGUNTAS) => Object.fromEntries((preguntas.preguntas.find((q) => q.id === id)?.opciones ?? []).map((o) => [o.id, o.texto]));
+// Nombres de las respuestas del quiz: las de hoy (plan y precio por botella) y las de la versión anterior (caja de 6),
+// para que el historial se siga leyendo.
+const textos = (id: string) => Object.fromEntries((pasosDe("cena").find((p) => p.id === id)?.opciones ?? []).map((o) => [o.id, o.texto]));
+const PLAN_TXT: Record<string, string> = { diario: "Para el día a día (antes)", explorar: "Para explorar (antes)", ...textos("plan") };
+const PRECIO_TXT: Record<string, string> = { "hasta-2100": "Caja de hasta $2,100 (antes)", "2100-2800": "Caja de $2,100 a $2,800 (antes)", "2800-4000": "Caja de $2,800 a $4,000 (antes)", "sin-tope": "Caja sin tope (antes)", ...textos("precio") };
+const PREGUNTAS_HOY = pasosDe("cena");
 const pct = (a: number, b: number) => (b > 0 ? Math.round((100 * a) / b) : 0);
 
 function check<T>(r: { data: T[] | null; error: { code?: string } | null }, what: string): T[] {
@@ -91,7 +96,7 @@ function check<T>(r: { data: T[] | null; error: { code?: string } | null }, what
   return r.data ?? [];
 }
 
-type QuizReciente = { id: string; created_at: string; perfil: string; ocasion: string; presupuesto: string; agrego_carrito: boolean; correo_guardado: boolean; compartido: number | null; repeticion: boolean };
+type QuizReciente = { id: string; created_at: string; perfil: string; ocasion: string; presupuesto: string; agrego_carrito: boolean; correo_guardado: boolean; compartido: number | null; repeticion: boolean; recomendado: string | null };
 type ScanReciente = { id: string; created_at: string; accion: string; vino_detectado: string | null; confianza: string | null; slug_recomendado: string | null; feedback: number | null };
 
 export async function getQuizMetricas(p: Periodo, pagina = 1) {
@@ -99,20 +104,26 @@ export async function getQuizMetricas(p: Periodo, pagina = 1) {
   const since = desde(p);
   let qs = db
     .from("quiz_sessions")
-    .select("created_at, session_id, perfil, ocasion, presupuesto, agrego_carrito, correo_guardado, compartido, repeticion, texto_prearmado, narrativa_en_cache, latencia_ms")
+    .select("created_at, session_id, version, ocasion, presupuesto, agrego_carrito, carrito_id, correo_guardado, compartido, repeticion, texto_prearmado, narrativa_en_cache, latencia_ms, recomendado:recomendacion->vinos->0->>slug")
     .limit(MAX);
-  let qe = db.from("quiz_events").select("tipo, pregunta, session_id").limit(MAX);
+  let qe = db.from("quiz_events").select("created_at, tipo, pregunta, session_id").limit(MAX);
   if (since) {
     qs = qs.gte("created_at", since);
     qe = qe.gte("created_at", since);
   }
-  const qr = historial<QuizReciente>("quiz_sessions", "id, created_at, perfil, ocasion, presupuesto, agrego_carrito, correo_guardado, compartido, repeticion", pagina);
+  const qr = historial<QuizReciente>("quiz_sessions", "id, created_at, perfil, ocasion, presupuesto, agrego_carrito, correo_guardado, compartido, repeticion, recomendado:recomendacion->vinos->0->>slug", pagina);
   const [sesiones, eventos, ultimos] = await Promise.all([qs, qe, qr]).then(([s, e, r]) => [check(s, "las sesiones del quiz"), check(e, "los eventos del quiz"), r] as const);
   const perfilNombre = Object.fromEntries(PERFILES.map((x) => [x.id, x.nombre]));
-  const ocasionTxt = opciones("ocasion");
-  // Rangos con los precios de hoy (los ids no cambian; los montos sí, con el kit más barato).
-  const preguntasHoy = preguntasActuales(await getCatalog().then(kitMinimo, () => null));
-  const presupuestoTxt = opciones("presupuesto", preguntasHoy);
+
+  // Compras pagadas de los carritos a los que se agregó un vino desde el quiz.
+  const carritos = [...new Set(sesiones.map((x) => x.carrito_id).filter((x): x is string => Boolean(x)))];
+  const [pagados, productos] = await Promise.all([
+    carritos.length ? db.from("pedidos").select("carrito_id, total_centavos").eq("prueba", false).not("pagado_at", "is", null).in("carrito_id", carritos).limit(MAX).then((r) => check(r, "las compras del quiz")) : Promise.resolve([]),
+    db.from("productos").select("slug, nombre_oficial").then((r) => check(r, "los vinos")),
+  ]);
+  const conCompra = new Set(pagados.map((x) => x.carrito_id as string));
+  const ventas = pagados.reduce((t, x) => t + Number(x.total_centavos), 0);
+  const vinoTxt = Object.fromEntries(productos.map((x) => [x.slug as string, x.nombre_oficial as string]));
 
   // Personas distintas por paso (session_id anónimo del navegador; sin él, cada evento cuenta como una).
   const distintas = (filter: (e: (typeof eventos)[number]) => boolean) => {
@@ -143,28 +154,33 @@ export async function getQuizMetricas(p: Periodo, pagina = 1) {
   const terminaron = fin.total;
   const carrito = personas((s) => s.agrego_carrito).total;
   const correo = personas((s) => s.correo_guardado).total;
+  const compraron = personas((s) => Boolean(s.carrito_id && conCompra.has(s.carrito_id))).total;
   const compartieron = personas((s) => (s.compartido ?? 0) > 0).total;
 
-  // La pregunta 1 se muestra al empezar (su evento es "inicio"); las demás registran "pregunta" al llegar.
-  const preguntas = PREGUNTAS.preguntas.map((q, i) => ({
+  // La pregunta 1 se muestra sola (su evento es "inicio"); las demás registran "pregunta" al llegar. Solo cuenta el
+  // quiz de hoy: el anterior tenía otras 8 preguntas. Un regalo se salta la 2, y quien escribe su plan, las que ya dijo.
+  const nuevas = sesiones.filter((s) => s.version === 2);
+  const primera = Math.min(...nuevas.map((s) => Date.parse(s.created_at))) - 10 * 60 * 1000;
+  const deHoy = (e: (typeof eventos)[number]) => Date.parse(e.created_at) >= primera;
+  const preguntas = PREGUNTAS_HOY.map((q, i) => ({
     key: q.id,
-    label: `${i + 1}. ${(q as unknown as { titulo: string }).titulo}`,
-    value: i === 0 ? empezaron : distintas((e) => e.tipo === "pregunta" && e.pregunta === i + 1),
+    label: `${i + 1}. ${q.titulo}`,
+    value: distintas((e) => deHoy(e) && (i === 0 ? e.tipo === "inicio" : e.tipo === "pregunta" && e.pregunta === i + 1)),
   }));
   const latencias = sesiones.map((s) => s.latencia_ms).filter((v): v is number => typeof v === "number");
 
   return {
-    resumen: { empezaron, terminaron, carrito, correo, compartieron, tasaFin: pct(terminaron, empezaron), tasaCarrito: pct(carrito, empezaron) },
+    resumen: { empezaron, terminaron, carrito, compraron, ventas, correo, compartieron, tasaFin: pct(terminaron, empezaron), tasaCarrito: pct(carrito, empezaron) },
     embudo: [
       { key: "empezaron", label: "Empezaron el quiz", value: empezaron },
-      { key: "terminaron", label: "Vieron su resultado", value: terminaron },
-      { key: "carrito", label: "Agregaron su kit al carrito", value: carrito },
-      { key: "correo", label: "Guardaron su resultado por correo", value: correo },
+      { key: "terminaron", label: "Vieron su vino", value: terminaron },
+      { key: "carrito", label: "Agregaron al carrito", value: carrito },
+      { key: "compraron", label: "Pagaron su compra", value: compraron },
     ],
     preguntas,
-    perfiles: contar(
-      sesiones.map((s) => s.perfil),
-      perfilNombre,
+    vinos: contar(
+      nuevas.map((s) => s.recomendado as string | null),
+      vinoTxt,
     ),
     // Historial completo (sin importar el periodo), paginado: dice si el quiz se está usando hoy.
     ahora: Date.now(),
@@ -173,8 +189,8 @@ export async function getQuizMetricas(p: Periodo, pagina = 1) {
       (r): Reciente => ({
         id: r.id,
         at: r.created_at,
-        titulo: perfilNombre[r.perfil] ?? r.perfil,
-        detalle: [ocasionTxt[r.ocasion] ?? r.ocasion, presupuestoTxt[r.presupuesto] ?? r.presupuesto].filter(Boolean).join(" · "),
+        titulo: r.recomendado ? (vinoTxt[r.recomendado] ?? r.recomendado) : `Caja de 6 · ${perfilNombre[r.perfil] ?? r.perfil}`,
+        detalle: [PLAN_TXT[r.ocasion] ?? r.ocasion, PRECIO_TXT[r.presupuesto] ?? r.presupuesto].filter(Boolean).join(" · "),
         marcas: [
           r.agrego_carrito && "Al carrito",
           r.correo_guardado && "Guardó por correo",
@@ -185,11 +201,11 @@ export async function getQuizMetricas(p: Periodo, pagina = 1) {
     ),
     ocasiones: contar(
       sesiones.map((s) => s.ocasion),
-      opciones("ocasion"),
+      PLAN_TXT,
     ),
     presupuestos: contar(
       sesiones.map((s) => s.presupuesto),
-      presupuestoTxt,
+      PRECIO_TXT,
     ),
     porDia: porDia(
       sesiones.map((s) => s.created_at),
@@ -197,8 +213,8 @@ export async function getQuizMetricas(p: Periodo, pagina = 1) {
     ),
     tecnico: {
       latenciaMedia: latencias.length ? Math.round(latencias.reduce((a, b) => a + b, 0) / latencias.length) : null,
-      textoRespaldo: pct(sesiones.filter((s) => s.texto_prearmado).length, terminaron),
-      narrativaCache: pct(sesiones.filter((s) => s.narrativa_en_cache).length, terminaron),
+      textoRespaldo: pct(sesiones.filter((s) => s.texto_prearmado).length, sesiones.length),
+      narrativaCache: pct(sesiones.filter((s) => s.narrativa_en_cache).length, sesiones.length),
       repeticiones: sesiones.filter((s) => s.repeticion).length,
     },
   };

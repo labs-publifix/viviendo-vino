@@ -4,7 +4,7 @@
 // audio ni la compra. Solo para el navegador.
 
 export type MomentoVoz = "inicio" | "p25" | "p50" | "p75" | "completo" | "carrito";
-type OrigenVoz = "tarjeta" | "foto" | "ficha" | "reproductor" | "sistema" | "blog";
+type OrigenVoz = "tarjeta" | "foto" | "ficha" | "reproductor" | "sistema" | "blog" | "quiz";
 
 const KEY_OYENTE = "vv_oyente_id";
 const KEY_ESCUCHAS = "vv_voz_escuchas";

@@ -53,7 +53,7 @@ const GROUPS: { title: string; items: { q: string; a: ReactNode }[] }[] = [
       },
       {
         q: "¿Qué es el quiz de IA?",
-        a: <p>Un cuestionario breve que usa inteligencia artificial para recomendarte vinos según tus gustos. Es gratuito y sus resultados son orientativos. Si quieres, puedes recibirlos por correo.</p>,
+        a: <p>Nos dices qué plan tienes, qué habrá en la mesa y cuánto quieres gastar, y te recomendamos una botella y dos alternativas de la tienda. La inteligencia artificial entiende lo que escribes y explica cada recomendación. Es gratuito y sus resultados son orientativos. Si quieres, puedes recibirlos por correo.</p>,
       },
       {
         q: "¿Qué hacen con mi correo si lo dejo en el quiz?",

@@ -1,32 +1,31 @@
 import "server-only";
-import { formatMXN } from "@/lib/money";
 import { renderBrandEmail } from "./brand-layout";
 
-// Correo de "Guarda tu perfil" del Quiz IA: resumen del perfil y de la caja, enlace al resultado y la guía en
+// Correo de "Guarda tu perfil" del Quiz IA: resumen del perfil y de los vinos recomendados, enlace al resultado y la guía en
 // PDF del perfil. Es un correo de servicio (lo pidió la persona): no lleva enlace de baja. El PDF va como enlace.
 
 export function renderQuizProfileEmail(input: {
   perfil: string;
   frase: string;
   regalo: boolean;
-  kit: { nombre: string; cantidad: number }[];
-  totalCentavos: number | null;
+  /** Un renglón por vino, ya con su precio. */
+  vinos: string[];
   resultUrl: string;
   pdfUrl: string;
 }) {
   const subject = input.regalo ? `El perfil para tu regalo: ${input.perfil}` : `Tu perfil de vino: ${input.perfil}`;
   const { html, text } = renderBrandEmail({
     title: subject,
-    preheader: "Tu perfil, tu caja de 6 y la guía en PDF de tu perfil.",
+    preheader: "Tu perfil, los vinos que van con tu plan y la guía en PDF.",
     eyebrow: "Quiz IA",
     heading: input.regalo ? "El perfil para tu regalo" : "Tu perfil de vino",
     highlight: { label: "Perfil", value: input.perfil, sub: input.frase },
     paragraphs: [
-      input.kit.length > 0
-        ? `Esta es la caja de 6 que armamos${input.totalCentavos ? ` (${formatMXN(input.totalCentavos)} en vinos; el envío es gratis desde $2,000 por selección)` : ""}. En el enlace de tu resultado puedes agregarla al carrito y cambiar las botellas que quieras:`
-        : "En el enlace de tu resultado puedes ver tu perfil y armar tu caja.",
+      input.vinos.length > 0
+        ? "Estos son los vinos que elegimos para tu plan. Puedes comprar desde 1 botella, y en el enlace de tu resultado los agregas al carrito:"
+        : "En el enlace de tu resultado puedes ver tu perfil.",
     ],
-    items: input.kit.map((l) => `${l.cantidad} × ${l.nombre}`),
+    items: input.vinos,
     cta: { label: "Descargar la guía de mi perfil", url: input.pdfUrl },
     secondary: { label: "Ver mi resultado", url: input.resultUrl },
     reason: "Recibes este correo porque guardaste tu perfil del quiz en viviendovino.com. Evita el exceso. Venta solo a mayores de 18 años.",

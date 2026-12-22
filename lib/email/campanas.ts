@@ -88,7 +88,7 @@ export const CAMPANAS: Campana[] = [
       extrasTitulo: "Descubre más en la tienda",
       extras: [
         { etiqueta: "Nuevo · Wine Scan", titulo: "¿Te gustó un vino? Escanea su etiqueta.", texto: "Toma una foto de la etiqueta de cualquier vino, en un restaurante o en casa, y te sugerimos uno parecido de nuestras selecciones.", label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("cuatro-para-empezar")}` },
-        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Contesta ocho preguntas sobre lo que te gusta y te sugerimos tus vinos. Toma unos 90 segundos.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("cuatro-para-empezar")}` },
+        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Dinos qué plan tienes y qué habrá en la mesa, y te decimos qué botella llevar. Son cinco toques.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("cuatro-para-empezar")}` },
         { etiqueta: "Blog", titulo: "Historias de cada botella", texto: "Qué vino regalar en Navidad, cuántas botellas comprar para tu cena y la historia de cada vino de la selección.", label: "Leer el blog", url: `${SITE_URL}/blog?${utm("cuatro-para-empezar")}` },
       ],
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",

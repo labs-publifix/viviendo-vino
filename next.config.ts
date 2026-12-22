@@ -19,7 +19,8 @@ const nextConfig: NextConfig = {
     // Wine Scan lee su base de conocimiento (prompt de sistema y perfiles del catálogo) en cada instancia.
     "/api/wine-scan": ["./wine-scan/knowledge/**/*"],
     // El Quiz IA lee la guía de voz de Wine Scan para su prompt de sistema.
-    "/api/quiz/submit": ["./wine-scan/knowledge/voice.md"],
+    "/api/quiz/interpretar": ["./wine-scan/knowledge/voice.md"],
+    "/api/quiz/texto": ["./wine-scan/knowledge/voice.md"],
     // Imágenes del perfil del quiz (tarjeta para historias y vista previa de enlaces): fuentes y logo.
     "/quiz/tarjeta/*": ["./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff", "./node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff", "./public/brand/logo-fondo-oscuro.svg"],
     "/quiz/og/*": ["./node_modules/@fontsource/inter/files/inter-latin-*-normal.woff", "./node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-500-normal.woff", "./public/brand/logo-fondo-oscuro.svg"],

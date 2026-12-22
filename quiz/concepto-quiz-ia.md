@@ -1,5 +1,10 @@
 # Quiz de IA de Viviendo Vino — Concepto de punta a punta
 
+> **Actualización del 22 de diciembre de 2026.** La tienda vende desde 1 botella, así que el quiz cambió: ahora pregunta
+> "¿Qué vino va con tu plan?" (4 o 5 toques, o el plan escrito con palabras) y recomienda **un vino y dos alternativas**,
+> con cuántas llevar y el envío a la vista. Es el primer contacto de la portada. Reglas: `lib/quiz/plan.ts`; textos:
+> `lib/quiz/plan-prompt.ts`. Lo de abajo es el concepto original (8 preguntas y caja de 6) y queda como historia.
+
 **Estado:** aprobado por el dueño del proyecto el 25 de octubre de 2026, con las decisiones de la sección 12.
 **Uso de este documento:** es la fuente de verdad del concepto del quiz (`/quiz`). Léelo completo antes de trabajar. El prompt de construcción detallado llegará aparte; este documento define el qué y el porqué, y el prompt definirá el cómo.
 

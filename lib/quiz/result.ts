@@ -1,11 +1,14 @@
-// Resultado público del quiz: lo que ve el navegador (y el enlace compartible). Se arma en el servidor con lo que
+// Resultado de la versión anterior del quiz (caja de 6), solo para los enlaces y correos que ya existen; el quiz de hoy
+// usa plan-result.ts. Es lo que ve el navegador. Se arma en el servidor con lo que
 // decidió el motor, los textos (IA o prearmados) y los datos actuales de la tienda (nombre, precio, foto, stock).
 // No incluye el comentario libre ni datos internos.
 
 import { formatMXN, kitSavingsCents } from "@/lib/money";
 import { TEXTOS, perfilById } from "./config";
 import type { Aviso, Familia, Kit, Rol } from "./engine";
-import type { Narrative } from "./schema";
+
+/** Textos que la IA escribió para una caja de 6 (guardados en la sesión). */
+export type Narrative = { frase_perfil: string; vinos: { slug: string; motivo: string }[]; invitacion_reto: string | null; nota_ocasion: string | null };
 
 export type WineRef = { slug: string; name: string; priceCents: number; compareAtCents?: number | null; imageUrl: string | null; available: boolean };
 

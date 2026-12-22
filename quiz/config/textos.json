@@ -1,17 +1,10 @@
 {
   "version": 1,
-  "nota": "Textos del Quiz IA que no escribe la IA: mensajes de carga, avisos y los textos prearmados que se muestran si la API falla o tarda de más (con QUIZ_ENABLED=false el quiz entero se pausa con un mensaje amable). Voz neutra de marca (wine-scan/knowledge/voice.md): tú, frases cortas, sin jerga ni clichés. 'motivo' explica por qué el vino entra en tu zona; 'reto' lo presenta como invitación cuando es la botella para probar algo distinto.",
-  "carga": ["Leyendo tu paladar…", "Buscando tu zona…", "Armando tu caja…", "Revisando que todo esté en stock…"],
-  "carga_regalo": ["Leyendo el paladar de esa persona…", "Buscando su zona…", "Armando la caja…", "Revisando que todo esté en stock…"],
+  "nota": "Textos del Quiz IA que no escribe la IA. 'vinos' es el porqué de cada etiqueta que se muestra mientras llega el texto de la IA o si no llega: 'motivo' cuando va con el plan, 'reto' cuando se propone para salir de lo conocido. 'roles', 'avisos', 'familias' e 'invitacion_reto' son de la versión anterior (caja de 6) y solo los usan los resultados ya compartidos. Voz neutra de marca (wine-scan/knowledge/voice.md).",
   "roles": {
     "zona": "Tu zona",
     "cerca": "Cerca de tu zona",
     "reto": "Tu reto"
-  },
-  "roles_ayuda": {
-    "zona": "Lo más parecido a lo que te gusta.",
-    "cerca": "Vecinos que muy probablemente te gusten.",
-    "reto": "Algo distinto, para probar."
   },
   "invitacion_reto": "Esta botella está fuera de tu zona a propósito. Ábrela sin prisa y fíjate qué te gusta y qué no: eso afina tu siguiente caja.",
   "avisos": {
@@ -60,7 +53,7 @@
       "reto": "Su tanino es más firme, esa sensación que seca un poco la boca. Con carne asada se suaviza: pruébalo así."
     },
     "merlot-veneto-igt-2024": {
-      "motivo": "Cuerpo medio, fruta madura de ciruela y cereza y tanino suave. Es el tinto amable de la caja.",
+      "motivo": "Cuerpo medio, fruta madura de ciruela y cereza y tanino suave. Es el tinto amable de la tienda.",
       "reto": "Más suave de lo que sueles buscar. Es buen punto de partida para comparar con los tintos con más cuerpo."
     },
     "montepulciano-d-abruzzo-doc-2024": {

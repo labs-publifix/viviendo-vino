@@ -8,7 +8,7 @@ export function QuizFoto({ sizes, className, prioridad = false }: { sizes: strin
   return (
     <picture>
       <source type="image/avif" srcSet={set("avif")} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- foto ya optimizada en varios tamaños */}
+      { }
       <img
         src="/img/quiz/final-1280.webp"
         srcSet={set("webp")}

@@ -6,14 +6,16 @@ import { EMAIL_ERROR } from "@/lib/messages";
 import { getQuizCatalog } from "@/lib/quiz/catalog";
 import { perfilById } from "@/lib/quiz/config";
 import { hashIp, overSaveCap } from "@/lib/quiz/guard";
+import { formatMXN } from "@/lib/money";
 import { buildResult } from "@/lib/quiz/result";
-import { getStoredSession } from "@/lib/quiz/store";
+import { resultadoDe } from "@/lib/quiz/plan-server";
+import { getSesionPlan, getStoredSession } from "@/lib/quiz/store";
 import { SITE_URL } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { emailSchema } from "@/lib/waitlist-schema";
 
 // POST /api/quiz/save-profile: correo opcional, solo después del resultado. Manda por Resend el resumen del
-// perfil y de la caja, el enlace al resultado y la guía en PDF del perfil. El servidor decide qué PDF manda
+// perfil y de los vinos recomendados, el enlace al resultado y la guía en PDF del perfil. El servidor decide qué PDF manda
 // (nunca una URL del navegador) y no revela si el correo ya lo pidió. El correo no va a los logs.
 
 const MIN_FILL_MS = 1200;
@@ -45,7 +47,9 @@ export async function POST(request: Request) {
   // Bot: responde éxito sin guardar ni enviar.
   if (website || (startedAt !== undefined && Date.now() - startedAt < MIN_FILL_MS)) return ok();
 
-  const session = await getStoredSession(quiz_id);
+  const plan = await getSesionPlan(quiz_id);
+  const anterior = plan ? null : await getStoredSession(quiz_id);
+  const session = plan ? { id: plan.id, perfil: plan.recomendacion.perfil } : anterior;
   if (!session) return fail(404, "Este resultado ya no está disponible. Haz el quiz de nuevo.");
 
   const db = supabaseAdmin();
@@ -70,8 +74,17 @@ export async function POST(request: Request) {
   }
 
   const perfil = perfilById(session.perfil)!;
-  const store = await getQuizCatalog();
-  const result = buildResult(session, store.info, store.groups, store.presets);
+  let regalo = plan?.respuestas.plan === "regalo";
+  let vinos: string[] = [];
+  if (plan) {
+    const r = await resultadoDe(plan);
+    vinos = r ? [r.principal, ...r.alternativas].map((v) => `${v.nombre} · ${formatMXN(v.precioCentavos)}`) : [];
+  } else if (anterior) {
+    const store = await getQuizCatalog();
+    const r = buildResult(anterior, store.info, store.groups, store.presets);
+    regalo = r.regalo;
+    vinos = r.kit?.lineas.map((l) => `${l.cantidad} × ${l.nombre}`) ?? [];
+  }
   // Los enlaces apuntan al mismo despliegue donde se pidió (dev o producción).
   const origin = process.env.VERCEL_ENV === "production" ? SITE_URL : new URL(request.url).origin;
   // public/guias/<guia>.pdf (npm run guides:build; tests/quiz.test.mjs revisa que existan los 6).
@@ -82,10 +95,9 @@ export async function POST(request: Request) {
     if (!apiKey || !from) throw new Error("Faltan RESEND_API_KEY o EMAIL_FROM");
     const { subject, html, text } = renderQuizProfileEmail({
       perfil: perfil.nombre,
-      frase: result.perfil.fraseCorta,
-      regalo: result.regalo,
-      kit: result.kit?.lineas.map((l) => ({ nombre: l.nombre, cantidad: l.cantidad })) ?? [],
-      totalCentavos: result.kit?.totalCentavos ?? null,
+      frase: regalo ? perfil.frase_regalo : perfil.frase,
+      regalo,
+      vinos,
       resultUrl: `${origin}/quiz/r/${session.id}?origen=correo`,
       pdfUrl,
     });
