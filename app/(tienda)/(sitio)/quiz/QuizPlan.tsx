@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
+import { alVolverAlInicio } from "@/lib/quiz/volver-al-inicio";
 import { Icon } from "@/app/_ui/Icon";
 import { NumberedLabel } from "@/app/_ui/Typography";
 import { sessionId, track, visitOrigin } from "@/lib/quiz/client";
@@ -60,6 +61,7 @@ export function QuizPlan({ origen }: { origen: "portada" | "quiz" }) {
   const bloque = useRef<HTMLDivElement>(null);
   const capa = useRef<HTMLDivElement>(null);
   const enHistorial = useRef(false);
+  const turno = useRef(0);
 
   const pasos = pasosDe(r.plan);
   const porPreguntar = pasos.filter((p) => p.id === "plan" || !entendido.includes(p.id));
@@ -95,6 +97,7 @@ export function QuizPlan({ origen }: { origen: "portada" | "quiz" }) {
   const buscar = async (resp: RespuestasPlan, ex: Extra, tapar = true) => {
     if (tapar) setVista("buscando");
     setError(null);
+    const mio = ++turno.current;
     try {
       const res = await fetch("/api/quiz/plan", {
         method: "POST",
@@ -103,6 +106,7 @@ export function QuizPlan({ origen }: { origen: "portada" | "quiz" }) {
       });
       const json = (await res.json().catch(() => null)) as { ok?: boolean; error?: string; resultado?: ResultadoPlan; compartible?: boolean } | null;
       if (!res.ok || !json?.ok || !json.resultado) throw new Error(json?.error);
+      if (mio !== turno.current) return;
       veces.current++;
       const data = json.resultado;
       flushSync(() => {
@@ -112,6 +116,7 @@ export function QuizPlan({ origen }: { origen: "portada" | "quiz" }) {
       });
       track("resultado", { quiz_id: json.compartible ? data.id : undefined });
     } catch (err) {
+      if (mio !== turno.current) return;
       setVista((v) => (v === "buscando" ? "preguntas" : v));
       setError((err instanceof Error && err.message) || "No pudimos elegir tu vino. Revisa tu conexión y vuelve a intentar.");
     }
@@ -186,21 +191,38 @@ export function QuizPlan({ origen }: { origen: "portada" | "quiz" }) {
     }
   };
 
-  const reiniciar = () => {
-    track("repetir");
+  const limpiar = useCallback(() => {
+    turno.current++; // si había una búsqueda en camino, su respuesta ya no cuenta
     setR({});
     setExtra({});
     setComentario("");
     setEntendido([]);
     setActual("plan");
     setResultado(null);
+    setElegida(null);
+    setAfinando(false);
     setVista("preguntas");
     setError(null);
+  }, []);
+
+  const reiniciar = () => {
+    track("repetir");
+    limpiar();
     window.requestAnimationFrame(() => {
       bloque.current?.scrollIntoView({ block: "start" });
       titulo.current?.focus({ preventScroll: true });
     });
   };
+
+  // El logo (o "Quiz" en el menú) regresa a la primera pregunta aunque ya estés en esta dirección.
+  useLayoutEffect(
+    () =>
+      alVolverAlInicio(origen === "portada" ? "/" : "/quiz", () => {
+        limpiar();
+        window.scrollTo(0, 0);
+      }),
+    [origen, limpiar],
+  );
 
   const afinar = async (a: Afinar) => {
     const listas = completas({ ...r, afinar: a });
