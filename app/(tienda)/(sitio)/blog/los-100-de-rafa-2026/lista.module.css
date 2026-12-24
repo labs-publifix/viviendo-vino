@@ -7,9 +7,9 @@
 .abrir { flex: none; display: inline-flex; align-items: center; gap: var(--s-2); height: 48px; padding: 0 20px; border: 1px solid var(--vv-negro); border-radius: var(--vv-radius-pill); background: transparent; color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .abrir b { display: grid; place-items: center; min-width: 22px; height: 22px; border-radius: 11px; background: var(--vv-vino); color: var(--vv-hueso); font-size: 12px; }
 .controles { display: flex; flex-direction: column; gap: var(--s-4); }
-.campo { display: flex; flex-direction: column; gap: 6px; }
-.campo label { font-family: var(--font-label); font-size: var(--t-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.campo select { height: 48px; padding: 0 36px 0 14px; border: 1px solid rgb(10 2 6 / 0.45); border-radius: 10px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230a0206' stroke-width='1.8'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--fg); font: inherit; appearance: none; }
+.grupo p { margin: 0 0 var(--s-2); font-family: var(--font-label); font-size: var(--t-label); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.grupo > div { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.compraDentro { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .solo { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; font-weight: 600; cursor: pointer; }
 .solo input { width: 22px; height: 22px; accent-color: var(--vv-vino); }
 .cuenta { display: flex; align-items: center; gap: var(--s-4); min-height: 44px; margin: var(--s-3) 0; }
@@ -83,7 +83,7 @@
   .pp { grid-column: 4; }
   .rotulo { display: block; font-size: 12px; color: var(--muted); }
   .ver { grid-column: 5; grid-row: 6; align-self: end; white-space: nowrap; }
-  .compra { grid-column: 2 / -1; grid-row: 7; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .compra { grid-column: 2 / -1; grid-row: 7; }
   .compra:empty { display: none; }
   .enTienda .compra { margin-top: var(--s-2); }
   .detalle:not([hidden]) { display: block; padding: var(--s-3) 0 0 62px; }
@@ -101,7 +101,8 @@
   .enEscritorio { display: block; }
   .abrir { display: none; }
   .controles { flex-direction: row; align-items: flex-end; gap: var(--s-3); }
-  .campo select { min-width: 150px; }
+  .controles > div { width: 168px; }
+  .controles [role="option"] { white-space: nowrap; }
   .solo { white-space: nowrap; margin-left: var(--s-2); }
   .tabla { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
   .tabla thead th { position: sticky; top: var(--alto-menu, 69px); z-index: 2; padding: 12px 8px; background: var(--vv-negro); color: var(--vv-hueso); font-family: var(--font-label); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-align: left; text-transform: uppercase; white-space: nowrap; }
@@ -114,14 +115,16 @@
   .fila td, .fila th { padding: 12px 8px; border-top: 1px solid var(--line); vertical-align: middle; }
   .enTienda .fila > *, .enTienda .detalle > * { background: var(--surface); }
   .lugar { padding-left: 14px !important; font-size: 20px; }
-  .nombre { width: 27%; font-size: 15px; }
+  .nombre { width: 25%; font-size: 15px; }
   .fila .nombre { display: table-cell; }
   .nombre .foto { float: left; margin-right: 12px; }
-  .productor { width: 15%; }
+  .productor { width: 14%; }
   .region { width: 13%; color: var(--muted); }
   .tipo { white-space: nowrap; }
   .puntaje, .pp { white-space: nowrap; }
   .rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .compra { width: 130px; }
+  /* Precio arriba, botón abajo, sin encimarse aunque haya precio anterior y descuento. */
+  .compra { width: 176px; }
+  .compraDentro { flex-direction: column; align-items: flex-start; gap: 10px; }
   .detalle td { padding: 0 8px 18px 66px; font-size: 15px; }
 }

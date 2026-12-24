@@ -5,7 +5,7 @@ import { AgregarVino } from "@/app/_ui/AgregarVino";
 import { ButtonLink } from "@/app/_ui/Button";
 import { JsonLd } from "@/app/_ui/JsonLd";
 import { Price } from "@/app/_ui/Price";
-import { RAFA_QUOTE, RAFA_FACTS } from "@/lib/about";
+import { RAFA_FACTS, RAFA_PHOTO, RAFA_QUOTE } from "@/lib/about";
 import { AUTHOR, formatDate } from "@/lib/blog/meta";
 import { storeEnabled } from "@/lib/catalog/enabled";
 import { getCatalog } from "@/lib/catalog/repo";
@@ -189,10 +189,8 @@ export default async function Page() {
       </section>
 
       <section className={styles.quien} aria-labelledby="quien">
-        <picture>
-          <source type="image/avif" srcSet="/img/top100/copa-640.avif 640w, /img/top100/copa-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 100vw" />
-          <img src="/img/top100/copa-1080.webp" srcSet="/img/top100/copa-640.webp 640w, /img/top100/copa-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 100vw" width={1080} height={680} alt="" loading="lazy" decoding="async" />
-        </picture>
+        {/* eslint-disable-next-line @next/next/no-img-element -- la foto de Nosotros, ya optimizada */}
+        <img src={RAFA_PHOTO.src} width={RAFA_PHOTO.width} height={RAFA_PHOTO.height} alt="Rafa Aguirre sonríe con una copa de vino tinto frente a una pared de botellas" loading="lazy" decoding="async" />
         <div>
           <p className={styles.mono}>Detrás de cada copa</p>
           <h2 id="quien">Rafa Aguirre</h2>

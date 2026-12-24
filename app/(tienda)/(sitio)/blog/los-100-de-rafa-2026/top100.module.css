@@ -35,7 +35,7 @@
 
 /* Quién elige */
 .quien { background: var(--noche); color: var(--vv-hueso); }
-.quien picture, .quien img { display: block; width: 100%; height: auto; }
+.quien img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 50% 45%; }
 .quien > div { padding: var(--s-7) var(--gutter) var(--s-8); }
 .quien h2 { margin: var(--s-3) 0 var(--s-5); }
 .quien p { max-width: 60ch; }
@@ -86,9 +86,10 @@
 .vaCon .mono { display: block; margin-bottom: 4px; color: var(--suave); }
 
 /* Revista a la mitad */
-.mitad { display: grid; gap: var(--s-6); overflow: hidden; background: var(--noche); color: var(--vv-hueso); padding: var(--s-8) var(--gutter) 0; }
+.mitad { display: grid; gap: var(--s-6); overflow: hidden; background: var(--noche); color: var(--vv-hueso); padding: var(--s-8) var(--gutter); }
 .mitad p { max-width: 40ch; margin: var(--s-4) 0 var(--s-5); font-size: 20px; }
-.mitad img { width: min(260px, 66vw); height: 320px; margin: 0 auto; object-fit: cover; object-position: top; border-radius: 12px 12px 0 0; box-shadow: 0 -8px 40px rgb(10 2 6 / 0.35); }
+/* La portada, siempre completa. */
+.mitad img { width: min(260px, 66vw); height: auto; margin: 0 auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line-dark), 0 16px 48px rgb(0 0 0 / 0.5); }
 
 /* Lista */
 .capitulos { display: grid; gap: var(--s-6); margin: var(--s-6) 0 var(--s-7); padding: 0; list-style: none; }
@@ -133,8 +134,7 @@
   .hero h1 b { font-size: clamp(220px, 23vw, 320px); }
   .carta { grid-template-columns: 1fr 1fr; gap: var(--s-8); }
   .quien { display: grid; grid-template-columns: 1fr 1fr; }
-  .quien picture { position: relative; min-height: 100%; }
-  .quien img { position: absolute; inset: 0; height: 100%; object-fit: cover; object-position: 40% 50%; }
+  .quien img { height: 100%; aspect-ratio: auto; object-position: 50% 35%; }
   .quien > div { max-width: calc(var(--container) / 2); padding: var(--s-9) var(--gutter) var(--s-9) var(--s-8); }
   .leer { grid-template-columns: 1fr 1fr; }
   .top10 ol { grid-template-columns: 1fr 1fr; }
@@ -146,6 +146,6 @@
   .fantasma { font-size: 440px; }
   .mitad { grid-template-columns: 1fr 360px; align-items: center; padding: 0 max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); }
   .mitad > div { padding: var(--s-9) 0; }
-  .mitad img { align-self: end; width: 320px; height: 420px; }
+  .mitad img { width: 280px; margin: var(--s-7) auto; }
 }
 @media (min-width: 1100px) { .botellas { grid-template-columns: repeat(6, 1fr); } .botellas .compra { flex-direction: column; align-items: flex-start; } }

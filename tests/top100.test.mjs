@@ -3,7 +3,7 @@ import test from "node:test";
 import { PAISES, SEIS, TOP100 } from "../lib/top100/datos.ts";
 import { ORIGEN_TOP100 } from "../lib/top100/meta.ts";
 import { activos, filtrar, SIN_FILTROS } from "../lib/top100/filtros.ts";
-import { altaRevista, cambioRevista, llegoPorRevista } from "../lib/top100/suscripcion.ts";
+import { altaRevista, elegirPdf, cambioRevista, llegoPorRevista } from "../lib/top100/suscripcion.ts";
 import { estadoEspera, origenLabel } from "../lib/admin/comunidad-format.ts";
 
 test("top100: los datos cuadran con los totales de la revista", () => {
@@ -66,4 +66,10 @@ test("revista: la lista de espera no pierde a nadie y los nuevos no reciben sus 
   assert.equal(origenLabel(ORIGEN_TOP100, {}, {}), "Revista · Los 100 de Rafa 2026");
   assert.equal(estadoEspera({ consent: false }), "sin_novedades");
   assert.equal(estadoEspera({ consent: true }), "activa");
+});
+
+test("revista: entrega el PDF aunque se haya subido con otro nombre", () => {
+  assert.equal(elegirPdf(["otra.pdf", "R.pdf"], "R.pdf"), "R.pdf");
+  assert.equal(elegirPdf([".emptyFolderPlaceholder", "f1e7-Revista (1).PDF"], "R.pdf"), "f1e7-Revista (1).PDF");
+  assert.equal(elegirPdf([".emptyFolderPlaceholder"], "R.pdf"), null);
 });

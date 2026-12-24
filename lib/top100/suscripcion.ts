@@ -21,3 +21,7 @@ export const cambioRevista = (novedades: boolean, ahora: string) =>
 /** Llegó a la lista por la revista (no estaba en la lista de espera): sus correos no pueden hablarle de esa lista. */
 export const llegoPorRevista = (r: { source: string | null; created_at: string }, listaCerradaMs: number) =>
   r.source === ORIGEN_TOP100 && Date.parse(r.created_at) >= listaCerradaMs;
+
+/** El PDF a entregar: el del nombre esperado o, si no está, el primero de la lista (viene del más nuevo al más viejo). */
+export const elegirPdf = (nombres: string[], esperado: string): string | null =>
+  nombres.find((n) => n === esperado) ?? nombres.find((n) => /\.pdf$/i.test(n)) ?? null;

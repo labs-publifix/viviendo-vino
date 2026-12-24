@@ -7,7 +7,7 @@ import { isRateLimited } from "@/lib/rate-limit";
 import { SITE_URL } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { RUTA_TOP100, SLUG_TOP100 } from "@/lib/top100/meta";
-import { enlaceRevista, VENCE_CORREO_S, VENCE_PANTALLA_S } from "@/lib/top100/revista";
+import { enlacesRevista, VENCE_CORREO_S, VENCE_PANTALLA_S } from "@/lib/top100/revista";
 import { altaRevista, cambioRevista } from "@/lib/top100/suscripcion";
 import { emailSchema } from "@/lib/waitlist-schema";
 
@@ -48,8 +48,9 @@ export async function POST(request: Request) {
   if (startedAt !== undefined && Date.now() - startedAt < MIN_FILL_MS) return fail(400, "Fue muy rápido. Vuelve a tocar el botón.");
 
   // Primero el enlace: si la revista no está disponible, no se piden datos a cambio de nada.
-  const [url, urlCorreo] = await Promise.all([enlaceRevista(VENCE_PANTALLA_S), enlaceRevista(VENCE_CORREO_S)]);
-  if (!url || !urlCorreo) return fail(503, "La revista no está disponible en este momento. Intenta de nuevo más tarde.");
+  const enlaces = await enlacesRevista(VENCE_PANTALLA_S, VENCE_CORREO_S);
+  if (!enlaces) return fail(503, "La revista no está disponible en este momento. Intenta de nuevo más tarde.");
+  const [url, urlCorreo] = enlaces;
 
   const db = supabaseAdmin();
   const ahora = new Date().toISOString();

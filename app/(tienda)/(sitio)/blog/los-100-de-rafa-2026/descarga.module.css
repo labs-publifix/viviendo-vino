@@ -14,8 +14,8 @@
 .cerrar { position: absolute; top: var(--s-2); right: var(--s-2); z-index: 1; }
 .cerrar button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .cerrar button:hover { background: rgb(10 2 6 / 0.06); }
-.portada { display: none; background: var(--vv-negro); }
-.portada img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.portada { display: none; align-items: center; padding: var(--s-4); background: var(--vv-negro); }
+.portada img { display: block; width: 100%; height: auto; border-radius: 8px; }
 .cuerpo { padding: var(--s-6) var(--s-5) var(--s-5); }
 .dialogo .cuerpo h2 { margin: 0 0 var(--s-4); padding-right: var(--s-6); font-size: 28px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.05; }
 .etiqueta { margin: 0 0 var(--s-3); font-family: var(--font-label); font-size: var(--t-label); letter-spacing: 0.1em; text-transform: uppercase; color: var(--vv-vino); }
@@ -28,6 +28,6 @@
 .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 @media (min-width: 700px) {
   .dialogo[open] { grid-template-columns: 260px 1fr; }
-  .portada { display: block; }
+  .portada { display: flex; }
   .cuerpo { padding: var(--s-7) var(--s-6) var(--s-6); }
 }

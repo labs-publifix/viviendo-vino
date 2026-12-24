@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useDeferredValue, useId, useMemo, useRef, useState } from "react";
 import { AgregarVino } from "@/app/_ui/AgregarVino";
 import { Button } from "@/app/_ui/Button";
+import { Chip } from "@/app/_ui/Chip";
 import { Icon } from "@/app/_ui/Icon";
 import { Price } from "@/app/_ui/Price";
+import { Select } from "@/app/_ui/Select";
 import { PAISES, TIPO_LABEL, TOP100, type Pais, type Tipo, type VinoTop } from "@/lib/top100/datos";
 import { activos, filtrar, SIN_FILTROS, type Filtros, type Orden } from "@/lib/top100/filtros";
 import { Bandera } from "./Bandera";
@@ -23,48 +25,51 @@ const ORDENES: { id: Orden; texto: string }[] = [
   { id: "puntaje", texto: "Puntaje" },
   { id: "precioPlacer", texto: "Precio-placer" },
 ];
+const TIPOS = Object.keys(TIPO_LABEL) as Tipo[];
 const FALTA_PP = TOP100.some((v) => v.precioPlacer === null);
 
-function Controles({ f, cambiar }: { f: Filtros; cambiar: (c: Partial<Filtros>) => void }) {
-  const id = useId();
+type PropsFiltros = { f: Filtros; cambiar: (c: Partial<Filtros>) => void };
+
+const Solo = ({ f, cambiar }: PropsFiltros) => (
+  <label className={styles.solo}>
+    <input type="checkbox" checked={f.tienda} onChange={(e) => cambiar({ tienda: e.target.checked })} />
+    Solo en la tienda
+  </label>
+);
+
+/** Escritorio: menús con el diseño del sitio. */
+function Controles({ f, cambiar }: PropsFiltros) {
   return (
     <div className={styles.controles}>
-      <div className={styles.campo}>
-        <label htmlFor={`${id}p`}>País</label>
-        <select id={`${id}p`} value={f.pais} onChange={(e) => cambiar({ pais: e.target.value as Pais | "" })}>
-          <option value="">Todos</option>
-          {PAISES.map((p) => (
-            <option key={p.pais} value={p.pais}>
-              {p.pais} ({p.vinos})
-            </option>
-          ))}
-        </select>
+      <Select label="País" value={f.pais} onChange={(v) => cambiar({ pais: v as Pais | "" })} options={[{ value: "", label: "Todos" }, ...PAISES.map((p) => ({ value: p.pais, label: `${p.pais} (${p.vinos})` }))]} />
+      <Select label="Tipo" value={f.tipo} onChange={(v) => cambiar({ tipo: v as Tipo | "" })} options={[{ value: "", label: "Todos" }, ...TIPOS.map((t) => ({ value: t, label: TIPO_LABEL[t] }))]} />
+      <Select label="Ordenar por" value={f.orden} onChange={(v) => cambiar({ orden: v as Orden })} options={ORDENES.map((o) => ({ value: o.id, label: o.texto }))} />
+      <Solo f={f} cambiar={cambiar} />
+    </div>
+  );
+}
+
+/** Celular: todas las opciones a la vista, para tocar una vez. */
+function ControlesPanel({ f, cambiar }: PropsFiltros) {
+  const id = useId();
+  const grupo = (titulo: string, opciones: { valor: string; texto: React.ReactNode }[], actual: string, elegir: (v: string) => void) => (
+    <div role="group" aria-labelledby={`${id}${titulo}`} className={styles.grupo}>
+      <p id={`${id}${titulo}`}>{titulo}</p>
+      <div>
+        {opciones.map((o) => (
+          <Chip key={o.valor} pressed={actual === o.valor} onClick={() => elegir(o.valor)}>
+            {o.texto}
+          </Chip>
+        ))}
       </div>
-      <div className={styles.campo}>
-        <label htmlFor={`${id}t`}>Tipo</label>
-        <select id={`${id}t`} value={f.tipo} onChange={(e) => cambiar({ tipo: e.target.value as Tipo | "" })}>
-          <option value="">Todos</option>
-          {(Object.keys(TIPO_LABEL) as Tipo[]).map((t) => (
-            <option key={t} value={t}>
-              {TIPO_LABEL[t]}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className={styles.campo}>
-        <label htmlFor={`${id}o`}>Ordenar por</label>
-        <select id={`${id}o`} value={f.orden} onChange={(e) => cambiar({ orden: e.target.value as Orden })}>
-          {ORDENES.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.texto}
-            </option>
-          ))}
-        </select>
-      </div>
-      <label className={styles.solo}>
-        <input type="checkbox" checked={f.tienda} onChange={(e) => cambiar({ tienda: e.target.checked })} />
-        Solo en la tienda
-      </label>
+    </div>
+  );
+  return (
+    <div className={styles.controles}>
+      <Solo f={f} cambiar={cambiar} />
+      {grupo("País", [{ valor: "", texto: "Todos" }, ...PAISES.map((p) => ({ valor: p.pais, texto: `${p.pais} (${p.vinos})` }))], f.pais, (v) => cambiar({ pais: v as Pais | "" }))}
+      {grupo("Tipo", [{ valor: "", texto: "Todos" }, ...TIPOS.map((t) => ({ valor: t, texto: TIPO_LABEL[t] }))], f.tipo, (v) => cambiar({ tipo: v as Tipo | "" }))}
+      {grupo("Ordenar por", ORDENES.map((o) => ({ valor: o.id, texto: o.texto })), f.orden, (v) => cambiar({ orden: v as Orden }))}
     </div>
   );
 }
@@ -136,10 +141,10 @@ function Fila({ v, tienda }: { v: VinoTop; tienda?: EnTienda }) {
         </td>
         <td role="cell" className={styles.compra}>
           {tienda && (
-            <>
+            <div className={styles.compraDentro}>
               <Price cents={tienda.precio} compareCents={tienda.antes} size="sm" />
               {tienda.disponible ? <AgregarVino slug={v.slug!} nombre={tienda.nombre} stock={tienda.stock} /> : <span className={styles.agotado}>Agotado por ahora</span>}
-            </>
+            </div>
           )}
         </td>
       </tr>
@@ -215,7 +220,7 @@ export function Lista({ tienda }: { tienda: Record<string, EnTienda> }) {
               <Icon name="close" size={20} />
             </button>
           </div>
-          <Controles f={f} cambiar={cambiar} />
+          <ControlesPanel f={f} cambiar={cambiar} />
           <Button type="button" block size="lg" onClick={() => panel.current?.close()}>
             Ver {cuenta}
           </Button>
