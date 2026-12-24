@@ -4,6 +4,7 @@ import { DarkBlock } from "@/app/_ui/DarkBlock";
 import { Icon } from "@/app/_ui/Icon";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { RAFA_PHOTO } from "@/lib/about";
+import { EspecialTop100 } from "@/app/_ui/EspecialTop100";
 import { getArticles, toSummary } from "@/lib/blog/content";
 import { SOCIAL } from "@/lib/social";
 import { QuizFoto } from "../quiz/QuizFoto";
@@ -108,6 +109,10 @@ export async function Descubre({ conQuiz }: { conQuiz: boolean }) {
               Ver guías en PDF
             </ButtonLink>
           </div>
+        </div>
+
+        <div className={styles.especial}>
+          <EspecialTop100 />
         </div>
 
         {/* Los 3 artículos más recientes del blog (content/blog/), con la misma tarjeta de color. */}

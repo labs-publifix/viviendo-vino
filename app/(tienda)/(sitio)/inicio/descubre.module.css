@@ -114,3 +114,5 @@
   .blogHead { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: var(--s-6); }
   .blogHead .actions { flex: none; padding-top: 0; }
 }
+
+.especial { margin: var(--s-6) 0; }

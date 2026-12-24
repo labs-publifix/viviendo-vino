@@ -1,3 +1,5 @@
+import { ORIGEN_TOP100 } from "../top100/meta.ts";
+
 // Formato de Comunidad (/admin/comunidad), sin imports de Next para usarlo igual en el servidor y en las pruebas.
 
 const TZ = "America/Mexico_City";
@@ -26,14 +28,17 @@ export function origenLabel(source: string | null | undefined, perfiles: Record<
     const match = Object.keys(guias).find((k) => k === slug || k.startsWith(slug));
     return `Guía · ${match ? guias[match] : slug}`;
   }
+  if (s === ORIGEN_TOP100) return "Revista · Los 100 de Rafa 2026";
   return `Enlace · ${s}`;
 }
 
-export type EstadoEspera = "activa" | "baja" | "compro";
-export const ESTADO_LABEL: Record<EstadoEspera, string> = { activa: "Activa", baja: "Se dio de baja", compro: "Ya compró" };
+export type EstadoEspera = "activa" | "baja" | "compro" | "sin_novedades";
+export const ESTADO_LABEL: Record<EstadoEspera, string> = { activa: "Activa", baja: "Se dio de baja", compro: "Ya compró", sin_novedades: "Sin novedades" };
 
-export function estadoEspera(row: { unsubscribed_at?: string | null; purchased_at?: string | null }): EstadoEspera {
+export function estadoEspera(row: { unsubscribed_at?: string | null; purchased_at?: string | null; consent?: boolean | null }): EstadoEspera {
   if (row.unsubscribed_at) return "baja";
+  // Pidió la revista pero no aceptó correos de novedades: no entra a las campañas.
+  if (row.consent === false) return "sin_novedades";
   if (row.purchased_at) return "compro";
   return "activa";
 }

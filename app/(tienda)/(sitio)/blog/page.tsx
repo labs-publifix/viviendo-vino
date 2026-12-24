@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { ArticleCard } from "@/app/_ui/ArticleCard";
 import { ButtonLink } from "@/app/_ui/Button";
 import { DarkBlock } from "@/app/_ui/DarkBlock";
+import { EspecialTop100 } from "@/app/_ui/EspecialTop100";
 import { Heading, NumberedLabel } from "@/app/_ui/Typography";
 import { getArticles, getCategories, toSummary } from "@/lib/blog/content";
 import { storeEnabled } from "@/lib/catalog/enabled";
@@ -37,6 +38,10 @@ export default async function Blog() {
           Artículos y guías de maridaje escritos por Rafa Aguirre, en palabras sencillas. Las guías también las puedes descargar en PDF.
         </p>
       </header>
+
+      <section className={styles.section} aria-label="Artículo especial">
+        <EspecialTop100 nivel={2} />
+      </section>
 
       {featured ? (
         <>

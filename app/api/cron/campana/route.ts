@@ -2,9 +2,11 @@ import { timingSafeEqual } from "node:crypto";
 import { Resend } from "resend";
 import { CONTACTO } from "@/lib/contacto";
 import { campana, renderCampana, slugsConPrecio, type Campana, type PreciosCampana } from "@/lib/email/campanas";
+import { SIGNUP_CLOSE_MS } from "@/lib/launch";
 import { SITE_URL } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { unsubscribeToken } from "@/lib/tokens";
+import { llegoPorRevista } from "@/lib/top100/suscripcion";
 
 // Envío manual de una campaña a la lista de espera. Lo llama el workflow "Campaña a la lista de espera"
 // (.github/workflows/campana.yml) con Authorization: Bearer CRON_SECRET. Tres modos:
@@ -19,7 +21,7 @@ const BATCH_SIZE = 100;
 const PAGE = 1000;
 const BUZON = CONTACTO.correo.texto;
 
-type Signup = { id: string; email: string };
+type Signup = { id: string; email: string; source: string | null; created_at: string };
 
 function authorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
@@ -45,7 +47,7 @@ async function pendientes(c: Campana): Promise<Signup[]> {
   const db = supabaseAdmin();
   const signups: Signup[] = [];
   for (let from = 0; ; from += PAGE) {
-    let q = db.from("waitlist_signups").select("id, email").is("unsubscribed_at", null).eq("consent", true);
+    let q = db.from("waitlist_signups").select("id, email, source, created_at").is("unsubscribed_at", null).eq("consent", true);
     if (c.audience === "not_purchased") q = q.is("purchased_at", null);
     const { data, error } = await q.order("created_at").range(from, from + PAGE - 1);
     if (error) throw new Error(`signups: ${error.code} ${error.message}`);
@@ -59,7 +61,8 @@ async function pendientes(c: Campana): Promise<Signup[]> {
     for (const r of data) enviados.add(r.signup_id as string);
     if (data.length < PAGE) break;
   }
-  return signups.filter((s) => !enviados.has(s.id));
+  // Los textos hablan de la lista de espera: quien llegó después por la revista Top 100 no los recibe.
+  return signups.filter((s) => !enviados.has(s.id) && !llegoPorRevista(s, SIGNUP_CLOSE_MS));
 }
 
 const bajaUrl = (id: string) => `${SITE_URL}/api/waitlist/unsubscribe?token=${encodeURIComponent(unsubscribeToken(id))}`;

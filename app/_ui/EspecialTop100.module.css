@@ -1,0 +1,15 @@
+.especial { display: grid; overflow: hidden; border-radius: var(--r-card); background: radial-gradient(ellipse 60% 80% at 100% 0%, rgb(154 32 48 / 0.5), transparent 75%), radial-gradient(ellipse 45% 50% at 0% 100%, rgb(100 31 83 / 0.4), transparent), var(--vv-negro); color: var(--vv-hueso); text-decoration: none; }
+.especial picture { display: block; overflow: hidden; }
+.especial img { display: block; width: 100%; height: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 40% 40%; }
+.texto { padding: var(--s-5); }
+.texto p { margin: 0; max-width: 42ch; }
+.etiqueta { font-family: var(--font-label); font-size: var(--t-label); letter-spacing: 0.09em; text-transform: uppercase; color: var(--vv-orquidea); }
+.especial h2, .especial h3 { margin: var(--s-3) 0 var(--s-3); font-size: 28px; font-weight: 900; letter-spacing: -0.035em; line-height: 1; }
+.especial b { display: block; margin-left: -0.05em; font-size: 112px; letter-spacing: -0.08em; line-height: 0.88; }
+.ver { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 760px) {
+  .especial { grid-template-columns: 1fr 1fr; }
+  .texto { align-self: center; padding: var(--s-7); }
+  .especial h2, .especial h3 { font-size: 36px; }
+  .especial b { font-size: 168px; }
+}

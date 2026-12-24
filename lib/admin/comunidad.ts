@@ -2,6 +2,7 @@ import "server-only";
 import { getArticles } from "@/lib/blog/content";
 import { PERFILES } from "@/lib/quiz/config";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { SLUG_TOP100, TITULO_TOP100 } from "@/lib/top100/meta";
 import { WINE_TYPE_LABELS, type WineType } from "@/lib/wine-types";
 import { ESTADO_LABEL, estadoEspera, fechaCdmx, origenLabel, type EstadoEspera } from "./comunidad-format";
 
@@ -26,9 +27,9 @@ export type QuizRow = { id: string; email: string; perfil: string; novedades: bo
 export type GuiaRow = { id: string; email: string; guia: string; novedades: boolean; fecha: string; creado: string; enviado: boolean };
 
 const perfilNames = () => Object.fromEntries(PERFILES.map((p) => [p.id, p.nombre]));
-async function guideTitles() {
+async function guideTitles(): Promise<Record<string, string>> {
   const articles = await getArticles();
-  return Object.fromEntries(articles.filter((a) => a.tipo === "guia").map((a) => [a.slug, a.titulo]));
+  return { ...Object.fromEntries(articles.filter((a) => a.tipo === "guia").map((a) => [a.slug, a.titulo])), [SLUG_TOP100]: `Revista · ${TITULO_TOP100}` };
 }
 
 function fail(what: string, error: { code?: string; message?: string }): never {
@@ -41,7 +42,7 @@ export async function getEspera(): Promise<EsperaRow[]> {
   const [signups, sends, guias] = await Promise.all([
     db
       .from("waitlist_signups")
-      .select("id, email, wine_types, source, created_at, confirmation_sent_at, unsubscribed_at, purchased_at")
+      .select("id, email, wine_types, source, consent, created_at, confirmation_sent_at, unsubscribed_at, purchased_at")
       .order("created_at", { ascending: false })
       .limit(MAX_ROWS),
     db.from("waitlist_email_sends").select("signup_id").limit(MAX_ROWS * 6),
@@ -114,8 +115,8 @@ export async function getResumen() {
   const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString();
   const head = { count: "exact" as const, head: true };
   const [activas, nuevas, quiz, guias] = await Promise.all([
-    db.from("waitlist_signups").select("id", head).is("unsubscribed_at", null),
-    db.from("waitlist_signups").select("id", head).is("unsubscribed_at", null).gte("created_at", weekAgo),
+    db.from("waitlist_signups").select("id", head).is("unsubscribed_at", null).eq("consent", true),
+    db.from("waitlist_signups").select("id", head).is("unsubscribed_at", null).eq("consent", true).gte("created_at", weekAgo),
     db.from("quiz_saved_profiles").select("id", head),
     db.from("guide_requests").select("id", head),
   ]);

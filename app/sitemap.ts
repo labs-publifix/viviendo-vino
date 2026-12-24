@@ -4,6 +4,7 @@ import { getCatalog } from "@/lib/catalog/repo";
 import { SERVICIOS, rutaServicio } from "@/lib/servicios/contenido";
 import { urlAbsoluta } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
+import { FECHA_TOP100, RUTA_TOP100 } from "@/lib/top100/meta";
 
 // Con la tienda cerrada solo la portada (lista de espera). Con STORE_OPEN=true, todas las páginas públicas: catálogo,
 // fichas, Descubrir (Wine Scan, Quiz IA, blog, Nosotros), servicios, contacto e información legal. Carrito, checkout
@@ -38,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/terminos`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/privacidad`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE_URL}/blog`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE_URL}${RUTA_TOP100}`, lastModified: FECHA_TOP100, changeFrequency: "monthly", priority: 0.8, images: [`${SITE_URL}/img/top100/og.jpg`] },
     ...(await getArticles())
       .filter((a) => !a.ejemplo && !a.programado)
       .map((a) => ({ url: `${SITE_URL}/blog/${a.slug}`, lastModified: a.actualizado ?? a.fecha, changeFrequency: "monthly" as const, priority: 0.6 })),

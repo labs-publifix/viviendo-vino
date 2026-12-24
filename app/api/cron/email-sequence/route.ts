@@ -38,6 +38,7 @@ async function eligibleSignups(step: SequenceStep): Promise<Signup[]> {
       .from("waitlist_signups")
       .select("id, email")
       .is("unsubscribed_at", null)
+      .eq("consent", true)
       .lte("created_at", cutoff);
     if (step.audience === "not_purchased") query = query.is("purchased_at", null);
     const { data, error } = await query.order("created_at").range(from, from + PAGE - 1);
