@@ -31,6 +31,7 @@ test("top100: cada vino está completo y ordenado por puntaje", () => {
 test("top100: solo seis tienen 26 en precio-placer y todos se venden", () => {
   assert.deepEqual(TOP100.filter((v) => v.precioPlacer === 26), SEIS);
   assert.ok(SEIS.every((v) => v.slug));
+  assert.deepEqual(TOP100.filter((v) => v.precioPlacer === null).map((v) => v.lugar), [1, 8, 16]);
   assert.ok(TOP100.every((v) => (v.precioPlacer ?? 0) <= 26));
 });
 
@@ -40,7 +41,8 @@ test("top100: buscar, filtrar y ordenar", () => {
   assert.equal(n({ pais: "México" }).length, 3);
   assert.equal(n({ tienda: true }).length, 19);
   assert.deepEqual(n({ tienda: true, tipo: "rosado" }), [59]);
-  assert.deepEqual(n({ orden: "precioPlacer" }).slice(0, 7), [51, 56, 57, 61, 66, 67, 4]);
+  assert.deepEqual(n({ orden: "precioPlacer" }).slice(0, 7), [51, 56, 57, 61, 66, 67, 17]);
+  assert.deepEqual(n({ orden: "precioPlacer" }).slice(-3), [1, 8, 16]);
   assert.equal(n({ orden: "precioPlacer" }).length, 100);
   assert.deepEqual(n({ orden: "puntaje" }), n({}));
   assert.deepEqual(n({ texto: "zzz" }), []);

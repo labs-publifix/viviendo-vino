@@ -125,7 +125,7 @@ function Fila({ v, tienda }: { v: VinoTop; tienda?: EnTienda }) {
           {v.precioPlacer === null ? (
             <span className={styles.sinPp}>
               <span aria-hidden="true">—</span>
-              <span className="vv-sr-only">sin detalle</span>
+              <span className="vv-sr-only">sin nota</span>
             </span>
           ) : (
             <>
@@ -149,6 +149,17 @@ function Fila({ v, tienda }: { v: VinoTop; tienda?: EnTienda }) {
           <p className={styles.vaCon}>
             <span>Va con</span> {v.vaCon}
           </p>
+          {v.calidad !== null && (
+            <p className={styles.vaCon}>
+              <span>Calidad</span> {v.calidad}/50
+              {v.recompra !== null && (
+                <>
+                  {" "}
+                  · <span>Recompra</span> {v.recompra}/20
+                </>
+              )}
+            </p>
+          )}
         </td>
       </tr>
     </tbody>
@@ -243,7 +254,7 @@ export function Lista({ tienda }: { tienda: Record<string, EnTienda> }) {
       )}
       <p className={styles.pie}>
         Puntaje sobre 100. Precio-placer sobre 30: cuánto disfrutas por lo que pagas.
-        {FALTA_PP && " “—”: la revista no detalla esa nota."} S/A: sin añada.
+        {FALTA_PP && " “—”: sin nota."} S/A: sin añada.
       </p>
     </div>
   );

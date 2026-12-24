@@ -1,8 +1,8 @@
 import vinos from "./vinos.json" with { type: "json" };
 
 // "Los 100 de Rafa 2026" (24 dic 2026). Los datos salen de la revista digital (vinos.json): nombres, notas de cata,
-// maridajes y puntajes tal como se publicaron. precioPlacer (sobre 30) está en null donde la revista no lo imprime:
-// al recibir el Excel de Rafa solo se completa vinos.json. Precio y existencias nunca van aquí: salen del catálogo.
+// maridajes y puntajes tal como se publicaron. calidad, precioPlacer y recompra vienen del Excel de Rafa
+// (24 dic 2026); null donde Rafa no puso nota (N.º 1, 8 y 16). Precio y existencias nunca van aquí: salen del catálogo.
 
 export type Tipo = "tinto" | "blanco" | "rosado" | "espumoso";
 export type Pais = "España" | "Italia" | "Francia" | "Estados Unidos" | "Argentina" | "México" | "Australia" | "Alemania";
