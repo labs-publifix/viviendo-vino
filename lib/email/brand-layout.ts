@@ -26,6 +26,8 @@ export type BrandEmail = {
   cta?: { label: string; url: string };
   /** Pone el botón justo después de los párrafos, antes de vinos y extras. */
   ctaArriba?: boolean;
+  /** Segundo botón, de contorno, debajo del principal (solo con ctaArriba). */
+  ctaContorno?: { label: string; url: string };
   /** Lista corta después de los párrafos (por ejemplo, las botellas de una caja). */
   items?: string[];
   /** Listas por grupo (por ejemplo, un envío por selección): título, una línea de detalle y sus renglones. */
@@ -207,6 +209,22 @@ function botonHtml(cta: NonNullable<BrandEmail["cta"]>): string {
 `;
 }
 
+function botonContornoHtml(cta: NonNullable<BrandEmail["ctaContorno"]>): string {
+  return `
+        <tr>
+          <td align="center" class="px" style="padding:14px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" style="border:2px solid #9a2030;border-radius:999px;">
+                  <a href="${escapeHtml(cta.url)}" style="display:inline-block;padding:12px 28px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:700;color:#9a2030;text-decoration:none;border-radius:999px;">${escapeHtml(cta.label)}</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+`;
+}
+
 export function renderBrandEmail(email: BrandEmail): { html: string; text: string } {
   const paragraphs = email.paragraphs
     .map((p, i) => `<p style="margin:${i === email.paragraphs.length - 1 ? "0" : "0 0 18px 0"};">${escapeHtml(p)}</p>`)
@@ -280,7 +298,7 @@ ${email.highlight && !email.highlightDespues ? highlightHtml(email.highlight) : 
             ${paragraphs}
           </td>
         </tr>
-${email.cta && email.ctaArriba ? botonHtml(email.cta) : ""}
+${email.cta && email.ctaArriba ? botonHtml(email.cta) + (email.ctaContorno ? botonContornoHtml(email.ctaContorno) : "") : ""}
 ${
   email.items?.length
     ? `
@@ -410,7 +428,7 @@ ${
     "",
     ...(h && !email.highlightDespues ? destacado : []),
     ...email.paragraphs.flatMap((p) => [p, ""]),
-    ...(email.cta && email.ctaArriba ? [`${email.cta.label}: ${email.cta.url}`, ""] : []),
+    ...(email.cta && email.ctaArriba ? [`${email.cta.label}: ${email.cta.url}`, ...(email.ctaContorno ? [`${email.ctaContorno.label}: ${email.ctaContorno.url}`] : []), ""] : []),
     ...(h && email.highlightDespues ? destacado : []),
     ...(email.items?.length ? [...email.items.map((i) => `- ${i}`), ""] : []),
     ...(email.groups ?? []).flatMap((g) => [g.title.toUpperCase(), ...(g.meta ? [g.meta] : []), ...g.items.map((i) => `- ${i}`), ""]),

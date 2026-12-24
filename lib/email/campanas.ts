@@ -81,10 +81,11 @@ export const CAMPANAS: Campana[] = [
         "Hola:",
         "Hoy es Nochebuena y queremos desearte una feliz Navidad, con buena mesa y con la gente que quieres. Gracias por estar en la lista de espera de Viviendo Vino.",
         "También queremos compartirte algo que acabamos de publicar: Los 100 de Rafa 2026. Son los cien vinos que Rafa Aguirre probó este año y recomienda para 2027, con su puntaje, sus notas de cata y con qué va cada uno.",
-        "Puedes ver la lista completa en el sitio y descargar la revista digital para llevarla en el celular.",
+        "Puedes ver la lista completa en el sitio o descargar la revista en PDF. Como ya eres parte de la lista de espera, la tuya se descarga directo, sin formularios.",
       ],
       cta: { label: "Ver los 100 de Rafa", url: `${SITE_URL}${RUTA_TOP100}?${utm("navidad-top100")}` },
       ctaArriba: true,
+      ctaContorno: { label: "Descargar la revista en PDF", url: "{pdf}" },
       vinosTitulo: "De la lista, en nuestra tienda",
       vinos: [
         delTop100("amarone-della-valpolicella-classico-docg-2017", "Amarone della Valpolicella 2017", "Intenso, para una gran cena"),
@@ -133,7 +134,9 @@ function conPrecios(c: Campana, precios: PreciosCampana): Campana["content"] {
   return JSON.parse(json);
 }
 
-export function renderCampana(c: Campana, unsubscribeUrl: string, precios: PreciosCampana) {
-  const { html, text } = renderBrandEmail({ ...conPrecios(c, precios), title: c.subject, unsubscribeUrl });
+export function renderCampana(c: Campana, unsubscribeUrl: string, precios: PreciosCampana, pdfUrl: string) {
+  const { ctaContorno, ...content } = conPrecios(c, precios);
+  const contorno = ctaContorno && { ...ctaContorno, url: ctaContorno.url.replace("{pdf}", pdfUrl) };
+  const { html, text } = renderBrandEmail({ ...content, ctaContorno: contorno, title: c.subject, unsubscribeUrl });
   return { subject: c.subject, html, text };
 }

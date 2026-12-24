@@ -1,11 +1,11 @@
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import { Resend } from "resend";
 import { CONTACTO } from "@/lib/contacto";
 import { campana, renderCampana, slugsConPrecio, type Campana, type PreciosCampana } from "@/lib/email/campanas";
 import { SIGNUP_CLOSE_MS } from "@/lib/launch";
 import { SITE_URL } from "@/lib/site";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { unsubscribeToken } from "@/lib/tokens";
+import { revistaToken, unsubscribeToken } from "@/lib/tokens";
 import { llegoPorRevista } from "@/lib/top100/suscripcion";
 
 // Envío manual de una campaña a la lista de espera. Lo llama el workflow "Campaña a la lista de espera"
@@ -66,6 +66,8 @@ async function pendientes(c: Campana): Promise<Signup[]> {
 }
 
 const bajaUrl = (id: string) => `${SITE_URL}/api/waitlist/unsubscribe?token=${encodeURIComponent(unsubscribeToken(id))}`;
+/** Descarga directa de la revista, personal y con vencimiento. */
+const pdfUrl = (id: string) => `${SITE_URL}/api/top100/pdf?t=${encodeURIComponent(revistaToken(id))}`;
 
 async function enviar(c: Campana, lista: Signup[], p: PreciosCampana) {
   const resend = new Resend(process.env.RESEND_API_KEY);
@@ -88,7 +90,7 @@ async function enviar(c: Campana, lista: Signup[], p: PreciosCampana) {
     const { error } = await resend.batch.send(
       lote.map((s) => {
         const url = bajaUrl(s.id);
-        const { subject, html, text } = renderCampana(c, url, p);
+        const { subject, html, text } = renderCampana(c, url, p, pdfUrl(s.id));
         return {
           from,
           to: s.email,
@@ -138,7 +140,7 @@ async function handle(request: Request) {
     };
 
     if (modo === "prueba") {
-      const { subject, html, text } = renderCampana(c, `${SITE_URL}/api/waitlist/unsubscribe?token=prueba`, p);
+      const { subject, html, text } = renderCampana(c, `${SITE_URL}/api/waitlist/unsubscribe?token=prueba`, p, pdfUrl(randomUUID()));
       const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({
         from: process.env.EMAIL_FROM!,
         to: BUZON,

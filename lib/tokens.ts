@@ -28,3 +28,23 @@ export function verifyUnsubscribeToken(token: string | null | undefined): string
   if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null;
   return id;
 }
+
+// Token para bajar la revista desde un correo: "<id>.<vence, en segundos>.<firma>". La firma es de otro tipo que la de
+// baja, así que uno no sirve en lugar del otro.
+const REVISTA_DIAS = 30;
+
+const signRevista = (id: string, vence: number) => createHmac("sha256", secret()).update(`revista:${id}:${vence}`).digest("base64url");
+
+export function revistaToken(id: string, ahora = Date.now()): string {
+  const vence = Math.floor(ahora / 1000) + REVISTA_DIAS * 86400;
+  return `${id}.${vence}.${signRevista(id, vence)}`;
+}
+
+/** Devuelve el id del registro si la firma es válida y no ha vencido. */
+export function verifyRevistaToken(token: string | null | undefined, ahora = Date.now()): string | null {
+  const m = /^([0-9a-f-]{36})\.(\d{10})\.([\w-]{43})$/i.exec(token ?? "");
+  if (!m || Number(m[2]) * 1000 < ahora) return null;
+  const expected = Buffer.from(signRevista(m[1], Number(m[2])));
+  const given = Buffer.from(m[3]);
+  return expected.length === given.length && timingSafeEqual(expected, given) ? m[1] : null;
+}
