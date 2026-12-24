@@ -24,6 +24,8 @@ export type BrandEmail = {
   paragraphs: string[];
   /** Botón principal. Opcional: un aviso puede no tener acción (p. ej. "va en camino"). */
   cta?: { label: string; url: string };
+  /** Pone el botón justo después de los párrafos, antes de vinos y extras. */
+  ctaArriba?: boolean;
   /** Lista corta después de los párrafos (por ejemplo, las botellas de una caja). */
   items?: string[];
   /** Listas por grupo (por ejemplo, un envío por selección): título, una línea de detalle y sus renglones. */
@@ -188,6 +190,23 @@ function extrasHtml(extras: NonNullable<BrandEmail["extras"]>, titulo?: string):
 `;
 }
 
+function botonHtml(cta: NonNullable<BrandEmail["cta"]>): string {
+  return `
+        <!-- Botón -->
+        <tr>
+          <td align="center" class="px" style="padding:36px 40px 0 40px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#9a2030" style="background-color:#9a2030;border-radius:999px;">
+                  <a href="${cta.url}" style="display:inline-block;padding:14px 30px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:700;color:#f3ece4;text-decoration:none;border-radius:999px;">${escapeHtml(cta.label)}</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+`;
+}
+
 export function renderBrandEmail(email: BrandEmail): { html: string; text: string } {
   const paragraphs = email.paragraphs
     .map((p, i) => `<p style="margin:${i === email.paragraphs.length - 1 ? "0" : "0 0 18px 0"};">${escapeHtml(p)}</p>`)
@@ -261,7 +280,7 @@ ${email.highlight && !email.highlightDespues ? highlightHtml(email.highlight) : 
             ${paragraphs}
           </td>
         </tr>
-
+${email.cta && email.ctaArriba ? botonHtml(email.cta) : ""}
 ${
   email.items?.length
     ? `
@@ -344,24 +363,7 @@ ${
 `
     : ""
 }
-${
-  email.cta
-    ? `
-        <!-- Botón -->
-        <tr>
-          <td align="center" class="px" style="padding:36px 40px 0 40px;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-              <tr>
-                <td align="center" bgcolor="#9a2030" style="background-color:#9a2030;border-radius:999px;">
-                  <a href="${email.cta.url}" style="display:inline-block;padding:14px 30px;font-family:${FONT};font-size:15px;line-height:20px;font-weight:700;color:#f3ece4;text-decoration:none;border-radius:999px;">${escapeHtml(email.cta.label)}</a>
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-`
-    : ""
-}
+${email.cta && !email.ctaArriba ? botonHtml(email.cta) : ""}
 ${
   email.secondary
     ? `
@@ -408,6 +410,7 @@ ${
     "",
     ...(h && !email.highlightDespues ? destacado : []),
     ...email.paragraphs.flatMap((p) => [p, ""]),
+    ...(email.cta && email.ctaArriba ? [`${email.cta.label}: ${email.cta.url}`, ""] : []),
     ...(h && email.highlightDespues ? destacado : []),
     ...(email.items?.length ? [...email.items.map((i) => `- ${i}`), ""] : []),
     ...(email.groups ?? []).flatMap((g) => [g.title.toUpperCase(), ...(g.meta ? [g.meta] : []), ...g.items.map((i) => `- ${i}`), ""]),
@@ -417,7 +420,7 @@ ${
     ...(email.extras?.length ? [...(email.extrasTitulo ? [email.extrasTitulo.toUpperCase()] : []), ...email.extras.flatMap((e) => [`${e.titulo}: ${e.texto}`, `${e.label}: ${e.url}`]), ""] : []),
     ...(email.closing ?? []).flatMap((t) => [t, ""]),
     ...(email.signature ? [email.signature, ""] : []),
-    ...(email.cta ? [`${email.cta.label}: ${email.cta.url}`] : []),
+    ...(email.cta && !email.ctaArriba ? [`${email.cta.label}: ${email.cta.url}`] : []),
     ...(email.secondary ? [`${email.secondary.label}: ${email.secondary.url}`] : []),
     "",
     "--",

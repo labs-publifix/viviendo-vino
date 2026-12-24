@@ -1,6 +1,9 @@
 import "server-only";
 import { CONTACTO } from "@/lib/contacto";
+import { textoEntrega } from "@/lib/envio/entrega";
 import { SITE_URL } from "@/lib/site";
+import { TOP100 } from "@/lib/top100/datos";
+import { RUTA_TOP100 } from "@/lib/top100/meta";
 import { renderBrandEmail, type BrandEmail } from "./brand-layout";
 
 // Campañas a la lista de espera que se mandan una sola vez, a mano (no por fecha como la secuencia de lanzamiento).
@@ -21,6 +24,13 @@ export type Campana = {
 const RAZON = `Recibes este correo porque te registraste en la lista de espera de viviendovino.com. No te vamos a llenar la bandeja: si prefieres no recibir más noticias nuestras, date de baja con un clic. Viviendo Vino · ${CONTACTO.domicilio.texto}`;
 
 const utm = (campana: string) => `utm_source=lista-de-espera&utm_medium=email&utm_campaign=${campana}`;
+
+/** Tarjeta de un vino de la tienda que está en Los 100 de Rafa, con su lugar y puntaje tomados de la lista. */
+function delTop100(slug: string, nombre: string, meta: string) {
+  const v = TOP100.find((x) => x.slug === slug);
+  if (!v) throw new Error(`${slug} no está en Los 100 de Rafa`);
+  return { titulo: `N.º ${v.lugar} · ${v.puntaje} puntos`, nombre, meta, precio: `{precio:${slug}}`, img: `/email/campana/${slug}.jpg`, url: `${SITE_URL}/vinos/${slug}?${utm("navidad-top100")}` };
+}
 
 export const CAMPANAS: Campana[] = [
   {
@@ -59,40 +69,35 @@ export const CAMPANAS: Campana[] = [
   },
   {
     id: "c2",
-    name: "Cuatro para empezar (visual, a los 7 días)",
+    name: "Feliz Navidad + Los 100 de Rafa",
     audience: "not_purchased",
-    subject: "Cuatro vinos para empezar, desde 1 botella",
+    subject: "Feliz Navidad. Te compartimos los 100 vinos de Rafa",
     content: {
-      preheader: "Una selección corta para tu primera botella, y Wine Scan para encontrar un vino parecido al que ya te gusta.",
-      hero: { src: "/email/campana/rafa.jpg", alt: "Rafa Aguirre con una copa de vino blanco en una comida al aire libre", width: 1200, height: 800 },
-      eyebrow: "Para la lista de espera",
-      heading: "Cuatro vinos para empezar.",
+      preheader: "Cien vinos que Rafa probó en 2026 y recomienda para 2027. La lista completa y la revista, para ti.",
+      hero: { src: "/img/top100/og.jpg", alt: "Los 100 de Rafa 2026: portada de la guía con Rafa Aguirre y una copa de vino", width: 1200, height: 630 },
+      eyebrow: "Feliz Navidad",
+      heading: "Cien vinos para brindar contigo.",
       paragraphs: [
         "Hola:",
-        "La semana pasada te contamos que en Viviendo Vino ya puedes pedir desde 1 botella. Te escribimos de nuevo porque estás en nuestra lista de espera, y esta vez queremos ayudarte a elegir.",
-        "Si no sabes por dónde empezar, aquí van cuatro vinos de la selección de Rafa: uno para cada momento.",
+        "Hoy es Nochebuena y queremos desearte una feliz Navidad, con buena mesa y con la gente que quieres. Gracias por estar en la lista de espera de Viviendo Vino.",
+        "También queremos compartirte algo que acabamos de publicar: Los 100 de Rafa 2026. Son los cien vinos que Rafa Aguirre probó este año y recomienda para 2027, con su puntaje, sus notas de cata y con qué va cada uno.",
+        "Puedes ver la lista completa en el sitio y descargar la revista digital para llevarla en el celular.",
       ],
-      vinosTitulo: "Cuatro para empezar",
+      cta: { label: "Ver los 100 de Rafa", url: `${SITE_URL}${RUTA_TOP100}?${utm("navidad-top100")}` },
+      ctaArriba: true,
+      vinosTitulo: "De la lista, en nuestra tienda",
       vinos: [
-        { titulo: "Tinto para diario", nombre: "Merlot Veneto IGT 2024", meta: "Suave, con frutos rojos maduros", precio: "{precio:merlot-veneto-igt-2024}", img: "/email/campana/merlot-veneto-igt-2024.jpg", url: `${SITE_URL}/vinos/merlot-veneto-igt-2024?${utm("cuatro-para-empezar")}` },
-        { titulo: "Blanco fresco", nombre: "Pinot Grigio delle Venezie DOC 2024", meta: "Delicado, con manzana verde y pera", precio: "{precio:pinot-grigio-delle-venezie-doc-2024}", img: "/email/campana/pinot-grigio-delle-venezie-doc-2024.jpg", url: `${SITE_URL}/vinos/pinot-grigio-delle-venezie-doc-2024?${utm("cuatro-para-empezar")}` },
-        { titulo: "Para brindar", nombre: "Prosecco DOC Brut Imperial", meta: "Burbuja fina, flores blancas y pera", precio: "{precio:prosecco-doc-spumante-brut-imperial}", img: "/email/campana/prosecco-doc-spumante-brut-imperial.jpg", url: `${SITE_URL}/vinos/prosecco-doc-spumante-brut-imperial?${utm("cuatro-para-empezar")}` },
-        { titulo: "Para una gran cena", nombre: "Amarone della Valpolicella 2017", meta: "Intenso, con zarzamora, cereza y café", precio: "{precio:amarone-della-valpolicella-classico-docg-2017}", img: "/email/campana/amarone-della-valpolicella-classico-docg-2017.jpg", url: `${SITE_URL}/vinos/amarone-della-valpolicella-classico-docg-2017?${utm("cuatro-para-empezar")}` },
+        delTop100("amarone-della-valpolicella-classico-docg-2017", "Amarone della Valpolicella 2017", "Intenso, para una gran cena"),
+        delTop100("prosecco-doc-spumante-brut-imperial", "Prosecco DOC Brut Imperial", "Burbuja fina, para brindar"),
+        delTop100("merlot-veneto-igt-2024", "Merlot Veneto IGT 2024", "Suave, con frutos rojos maduros"),
+        delTop100("pinot-grigio-delle-venezie-doc-2024", "Pinot Grigio delle Venezie DOC 2024", "Fresco, con manzana verde y pera"),
       ],
-      pasosTitulo: "Así funciona ahora",
-      pasos: [
-        { titulo: "Elige botella por botella", texto: "Desde 1 botella. Mezcla tintos, blancos y espumosos como quieras." },
-        { titulo: "Escucha a Rafa", texto: "En la ficha de cada vino te cuenta en menos de un minuto por qué lo eligió." },
-        { titulo: "Paga una vez y recíbelo en casa", texto: "Envío gratis desde $2,000 por selección. Llega en hasta 7 días hábiles." },
-      ],
-      extrasTitulo: "Descubre más en la tienda",
-      extras: [
-        { etiqueta: "Nuevo · Wine Scan", titulo: "¿Te gustó un vino? Escanea su etiqueta.", texto: "Toma una foto de la etiqueta de cualquier vino, en un restaurante o en casa, y te sugerimos uno parecido de nuestras selecciones.", label: "Probar Wine Scan", url: `${SITE_URL}/wine-scan?${utm("cuatro-para-empezar")}` },
-        { etiqueta: "Quiz", titulo: "¿No sabes por dónde empezar?", texto: "Dinos qué plan tienes y qué habrá en la mesa, y te decimos qué botella llevar. Son cinco toques.", label: "Hacer el quiz", url: `${SITE_URL}/quiz?${utm("cuatro-para-empezar")}` },
-        { etiqueta: "Blog", titulo: "Historias de cada botella", texto: "Qué vino regalar en Navidad, cuántas botellas comprar para tu cena y la historia de cada vino de la selección.", label: "Leer el blog", url: `${SITE_URL}/blog?${utm("cuatro-para-empezar")}` },
+      closing: [
+        "Puedes pedir desde 1 botella, y tu código LISTAVIP sigue activo: 10% de descuento hasta el 31 de diciembre. Si pides hoy, tu vino llega {entrega}.",
+        "Que tengas una muy feliz Navidad.",
       ],
       signature: "Salud, Rafa Aguirre y el equipo de Viviendo Vino",
-      cta: { label: "Ver todos los vinos", url: `${SITE_URL}/vinos?${utm("cuatro-para-empezar")}` },
+      secondary: { label: "Ver todos los vinos de la tienda", url: `${SITE_URL}/vinos?${utm("navidad-top100")}` },
       reason:
         RAZON,
     },
@@ -119,6 +124,7 @@ function conPrecios(c: Campana, precios: PreciosCampana): Campana["content"] {
   if (!precios.desdeCentavos) throw new Error("Falta el precio más bajo de la tienda");
   const json = JSON.stringify(c.content)
     .replaceAll("{desde}", pesos(precios.desdeCentavos))
+    .replaceAll("{entrega}", textoEntrega(new Date()))
     .replace(PRECIO, (_, slug: string) => {
       const v = precios.porSlug[slug];
       if (!v) throw new Error(`Falta el precio de ${slug} (no está activo o no existe)`);

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       campana:
-        description: "Campaña: c1 = Desde 1 botella · c2 = Cuatro para empezar"
+        description: "Campaña: c1 = Desde 1 botella · c2 = Feliz Navidad + Los 100 de Rafa"
         required: true
         type: choice
         options: [c1, c2]
