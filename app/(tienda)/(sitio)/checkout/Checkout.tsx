@@ -412,7 +412,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
           </p>
           {fuePrueba && <Notice kind="info">Fue un pago de prueba: no se hizo ningún cargo.</Notice>}
           <ButtonLink href="/vinos" size="lg">
-            Seguir viendo vinos
+            Ver todos los vinos
           </ButtonLink>
         </div>
       </div>
@@ -430,7 +430,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
           </p>
           <p>Tus botellas siguen apartadas. Te escribimos por correo en cuanto se confirme; no tienes que hacer nada más.</p>
           <ButtonLink href="/vinos" variant="secondary">
-            Seguir viendo vinos
+            Ver todos los vinos
           </ButtonLink>
         </div>
       </div>
@@ -445,7 +445,7 @@ export function Checkout({ pagoPrueba, mpPublicKey }: { pagoPrueba: boolean; mpP
           <p className={styles.emptyTitle}>Tu carrito está vacío.</p>
           <p className={styles.muted}>Compra desde 1 botella para continuar.</p>
           <ButtonLink href="/vinos" size="lg">
-            Ver vinos
+            Ver todos los vinos
           </ButtonLink>
         </div>
       </div>

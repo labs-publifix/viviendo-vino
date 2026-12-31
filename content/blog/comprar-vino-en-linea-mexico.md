@@ -37,7 +37,7 @@ Esta es la lista que usaríamos nosotros, con Viviendo Vino como ejemplo de cóm
 
 ## ¿Qué revisar antes de comprar vino en línea?
 
-Cinco cosas: quién vende y quién envía, que la información de cada vino sea completa, cuánto vas a pagar al final con envío incluido, cómo pagas y si puedes facturar, y a quién escribirle si algo llega mal. Si una tienda responde con claridad esos cinco puntos antes de que pagues, vas por buen camino.
+Cinco cosas: quién vende y quién envía, que la información de cada vino sea completa, cuánto vas a pagar al final, ya con el envío, cómo pagas y si puedes facturar, y a quién escribirle si algo llega mal. Si una tienda responde con claridad esos cinco puntos antes de que pagues, vas por buen camino.
 
 Vamos uno por uno.
 
@@ -83,9 +83,9 @@ Cuando llegue tu caja, ábrela y revisa las botellas ese mismo día. Si no las v
 
 1. Sé quién vende y quién envía.
 2. Cada vino dice productor, origen y año.
-3. El precio final incluye el envío y no hay cargos sorpresa.
+3. Veo el costo del envío antes de pagar y no hay cargos sorpresa.
 4. El pago es con una plataforma conocida y puedo pedir factura.
 5. Me piden confirmar que soy mayor de edad.
 6. Tengo un contacto claro si algo llega mal.
 
-Si todo está en orden, es momento de elegir. Puedes [recorrer los vinos](/vinos), desde 1 botella, o, si es tu primera vez, leer antes [cómo armar tu primera caja de vino](/blog/tu-primera-caja-de-vino).
+Si todo está en orden, es momento de elegir. Puedes [recorrer los vinos](/vinos), desde 1 botella, o, si es tu primera vez, leer antes [cómo elegir tus primeros vinos](/blog/tu-primera-caja-de-vino).

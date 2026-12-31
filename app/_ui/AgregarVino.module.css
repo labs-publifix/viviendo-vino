@@ -16,8 +16,11 @@
   align-items: center;
   gap: 12px;
 }
+/* El botón cabe junto al selector también en pantallas angostas: se ajusta su relleno, no se sale de la tarjeta. */
 .fila > :last-child {
   flex: 1;
+  min-width: 0;
+  padding-inline: 12px;
 }
 .error {
   margin: 0;

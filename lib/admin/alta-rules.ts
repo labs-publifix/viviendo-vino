@@ -115,7 +115,7 @@ export function validarPerfil(i: PerfilInput, tipo: string): { ok: true; data: P
     return n;
   };
   const valores = Object.fromEntries(EJES_PERFIL.map((k) => [k, k === "tanino" && tipo !== "tinto" ? 0 : num(k)])) as Record<EjePerfil, number>;
-  if (!(i.rol in ROLES)) e.perfil_rol = "Elige su papel en un kit.";
+  if (!(i.rol in ROLES)) e.perfil_rol = "Elige su papel en la compra.";
   const lista = (xs: string[], vocab: Record<string, string>, campo: string, texto: string) => {
     const ok = [...new Set(xs)].filter((x) => x in vocab);
     if (!ok.length) e[campo] = texto;

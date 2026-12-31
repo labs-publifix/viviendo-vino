@@ -386,14 +386,14 @@ export const SERVICIOS: Servicio[] = [
     motivo: "regalos",
     seo: {
       titulo: "Regalos corporativos con vino · Viviendo Vino",
-      descripcion: "Kits de 6 botellas seleccionados por Rafael Aguirre para clientes, equipos y aliados, con cajas de madera, estuches, accesorios y productos gourmet. Según tu presupuesto y tu destinatario.",
+      descripcion: "Vinos seleccionados por Rafael Aguirre para clientes, equipos y aliados, con cajas de madera, estuches, accesorios y productos gourmet. Según tu presupuesto y tu destinatario.",
     },
     hero: {
       titulo: "Regalos corporativos con vino, elegidos por un conocedor",
-      subtitulo: "Kits de vino seleccionados por Rafael Aguirre, con más de 20 años recorriendo bodegas y regiones vinícolas de México y del mundo.",
+      subtitulo: "Vinos seleccionados por Rafael Aguirre, con más de 20 años recorriendo bodegas y regiones vinícolas de México y del mundo.",
       principal: "Cotizar por WhatsApp",
       secundario: { texto: "Enviar mensaje", ancla: "contacto" },
-      alt: "Caja de regalo abierta con seis botellas de vino tinto y un listón color vino sobre una mesa de madera",
+      alt: "Caja de regalo abierta con botellas de vino tinto y un listón color vino sobre una mesa de madera",
     },
     whatsapp: "Hola, vengo de viviendovino.com y quiero cotizar Regalos corporativos con vino.",
     secciones: [
@@ -407,7 +407,7 @@ export const SERVICIOS: Servicio[] = [
         titulo: "Por qué confiar en nuestras selecciones",
         rafael: true,
         parrafos: [
-          "Rafael Aguirre Palencia lleva más de 20 años dentro de la cultura del vino. Ha participado en numerosas catas y maridajes, ha colaborado con bodegas, restaurantes y tiendas de vino, y ha viajado por regiones productoras de México, Estados Unidos, Francia, España, Alemania y Portugal. De ahí sale el criterio con el que se elige cada vino de nuestros kits: conocer el origen, la bodega y cómo se disfruta cada botella.",
+          "Rafael Aguirre Palencia lleva más de 20 años dentro de la cultura del vino. Ha participado en numerosas catas y maridajes, ha colaborado con bodegas, restaurantes y tiendas de vino, y ha viajado por regiones productoras de México, Estados Unidos, Francia, España, Alemania y Portugal. De ahí sale el criterio con el que se elige cada vino de nuestras selecciones: conocer el origen, la bodega y cómo se disfruta cada botella.",
           "Esa trayectoria nos permite recomendarte vinos de distintas regiones y estilos según a quién va dirigido el regalo, en lugar de ofrecerte siempre lo mismo.",
         ],
       },
@@ -418,9 +418,9 @@ export const SERVICIOS: Servicio[] = [
           {
             tarjetas: [
               {
-                titulo: "Kits de 6 botellas",
+                titulo: "Desde una botella por persona",
                 texto:
-                  'Nuestro formato principal: seis botellas seleccionadas, listas para regalar. Puedes elegir entre kits ya armados, como "Blancos frescos" o "Tintos de diario", o armar el tuyo con los vinos de nuestro catálogo.',
+                  "Tú decides el tamaño del regalo: una botella especial, dos o tres para comparar, o una caja completa. Elige entre los vinos de nuestro catálogo o parte de una combinación que ya armó Rafa.",
               },
               {
                 titulo: "Selección según tu presupuesto y tu destinatario",
@@ -451,7 +451,7 @@ export const SERVICIOS: Servicio[] = [
             titulo: "Nos cuentas la ocasión.",
             texto: "Fin de año, aniversario, cierre de proyecto, agradecimiento a clientes o reconocimiento al equipo, y a cuántas personas vas a regalar.",
           },
-          { titulo: "Te proponemos la selección.", texto: "Te mostramos las opciones de kit y su precio para que elijas." },
+          { titulo: "Te proponemos la selección.", texto: "Te mostramos las opciones de vinos y su precio para que elijas." },
           { titulo: "Te lo entregamos.", texto: "Coordinamos el pedido y el envío para que llegue a tiempo." },
         ],
       },

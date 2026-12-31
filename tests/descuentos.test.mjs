@@ -69,7 +69,7 @@ test("estado del código", () => {
 test("textos para el cliente y del valor", () => {
   assert.equal(textoMotivo("no_existe"), "Este código no es válido o ya venció.");
   assert.equal(textoMotivo("vencido"), textoMotivo("no_existe"));
-  assert.equal(textoMotivo("min_kits", { minKits: 2 }), "Este código aplica en compras desde 2 kits.");
+  assert.equal(textoMotivo("min_kits", { minKits: 2 }), "Este código aplica en compras desde 12 botellas.");
   assert.equal(textoValor({ tipo: "porcentaje", valor: 1250, topeCentavos: 30000 }), "12.5 % (hasta $300)");
   assert.equal(textoValor({ tipo: "monto", valor: 20000, topeCentavos: null }), "$200");
 });

@@ -69,7 +69,7 @@ function Vigente({ p }: { p: Promo }) {
       </ul>
       <div className={styles.acciones}>
         <ButtonLink href="/vinos" size="lg">
-          Ver vinos
+          Ver todos los vinos
         </ButtonLink>
         <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
           Ver kits
@@ -91,7 +91,7 @@ function NoDisponible({ codigo }: { codigo: string | null }) {
       </p>
       <div className={styles.acciones}>
         <ButtonLink href="/vinos" size="lg">
-          Ver vinos
+          Ver todos los vinos
         </ButtonLink>
         <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
           Ver kits
@@ -109,7 +109,7 @@ async function Contenido({ params }: { params: Promise<{ codigo: string }> }) {
       <div className={styles.texto}>{usable ? <Vigente p={p} /> : <NoDisponible codigo={p?.codigo ?? null} />}</div>
       <div className={styles.media}>
         {/* eslint-disable-next-line @next/next/no-img-element -- foto ya optimizada */}
-        <img src="/img/kits/tintos-de-diario.webp" alt="Kit de seis botellas de vino tinto de Viviendo Vino" width={880} height={660} />
+        <img src="/img/kits/tintos-de-diario.webp" alt="Botellas de vino tinto de Viviendo Vino" width={880} height={660} />
       </div>
     </section>
   );

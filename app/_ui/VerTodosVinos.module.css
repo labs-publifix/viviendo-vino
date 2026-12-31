@@ -1,0 +1,7 @@
+.caja { display: flex; flex-direction: column; align-items: center; gap: var(--s-3); margin-top: var(--s-6); text-align: center; }
+/* Dentro de páginas de texto, el botón conserva su color (no el de los enlaces del párrafo). */
+.caja > a.boton { color: var(--b-fg); }
+.pregunta { margin: 0; font-size: var(--t-body-lg); font-weight: 600; }
+@media (max-width: 640px) {
+  .caja > a { width: 100%; justify-content: center; }
+}

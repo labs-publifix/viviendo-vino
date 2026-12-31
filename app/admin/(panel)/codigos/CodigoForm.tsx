@@ -138,7 +138,7 @@ export function CodigoForm({ codigo, kits, siteUrl }: { codigo: CodigoDatosForm;
               <TextField name="termina" type="datetime-local" label="Hasta (hora de CDMX)" optional hint="Vacío: sin fecha de fin." value={v.termina} onChange={set("termina")} error={e.termina} />
               <TextField name="usos_max" label="Usos totales" optional hint="Vacío: sin límite." inputMode="numeric" value={v.usos_max} onChange={set("usos_max")} error={e.usos_max} />
               <TextField name="usos_por_cliente" label="Usos por cliente" optional hint="Se cuenta por correo. Vacío: sin límite." inputMode="numeric" value={v.usos_por_cliente} onChange={set("usos_por_cliente")} error={e.usos_por_cliente} />
-              <TextField name="min_botellas" label="Compra mínima (botellas)" optional hint="Vacío: desde 1 botella. Un kit cuenta como 6." inputMode="numeric" value={v.min_botellas} onChange={set("min_botellas")} error={e.min_botellas} />
+              <TextField name="min_botellas" label="Compra mínima (botellas)" optional hint="Vacío: desde 1 botella. Cuentan todas las botellas del carrito, también las de un kit." inputMode="numeric" value={v.min_botellas} onChange={set("min_botellas")} error={e.min_botellas} />
               <TextField name="min_subtotal" label="Compra mínima (MXN)" optional hint="En vinos, sin contar el envío. Vacío: sin mínimo." inputMode="decimal" value={v.min_subtotal} onChange={set("min_subtotal")} error={e.min_subtotal} />
             </div>
             <Checkbox name="solo_primera_compra" label="Solo en la primera compra de cada cliente" checked={v.solo_primera_compra} onChange={(ev) => setV((o) => ({ ...o, solo_primera_compra: ev.target.checked }))} />

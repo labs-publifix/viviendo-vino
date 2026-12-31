@@ -1,3 +1,4 @@
+import { VerTodosVinos } from "@/app/_ui/VerTodosVinos";
 import type { Metadata } from "next";
 import { seo } from "@/lib/seo";
 import { JsonLd } from "@/app/_ui/JsonLd";
@@ -206,6 +207,7 @@ export default function PreguntasFrecuentes() {
           </div>
         </section>
       ))}
+      <VerTodosVinos pregunta="¿Todo claro? Elige tu primera botella." />
       <p className={styles.closing}>El abuso en el consumo de este producto es nocivo para la salud. Venta exclusiva a mayores de 18 años.</p>
     </InfoPage>
   );

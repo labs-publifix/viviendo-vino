@@ -106,7 +106,7 @@ export function textoMotivo(m: MotivoCodigo | string, c?: { minKits?: number | n
     case "sin_envio":
       return "Tu envío ya es gratis: este código no tiene nada que descontar.";
     case "min_kits":
-      return `Este código aplica en compras desde ${c?.minKits ?? 2} kits.`;
+      return `Este código aplica en compras desde ${(c?.minKits ?? 2) * 6} botellas.`;
     case "usado":
       return "Ya usaste este código en otra compra.";
     case "primera_compra":

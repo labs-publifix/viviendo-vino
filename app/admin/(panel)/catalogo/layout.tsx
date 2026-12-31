@@ -10,7 +10,7 @@ export default async function CatalogoLayout({ children }: { children: ReactNode
   if (user.rol === "aliado") {
     return (
       <>
-        <PageHead title="Tus vinos" text="Cuántas botellas tienes de cada vino. Cuando llega a 0, en la tienda aparece agotado y nadie lo puede agregar a su kit." />
+        <PageHead title="Tus vinos" text="Cuántas botellas tienes de cada vino. Cuando llega a 0, en la tienda aparece agotado y nadie lo puede agregar a su carrito." />
         {children}
       </>
     );

@@ -1,3 +1,5 @@
+import { VerTodosVinos } from "@/app/_ui/VerTodosVinos";
+import { ButtonLink } from "@/app/_ui/Button";
 import { PaginaCargando } from "@/app/_ui/PaginaCargando";
 import { pistaDe } from "@/lib/audio/pista";
 import { EscucharRafa, VozDeRafa } from "@/app/_ui/voz/Voz";
@@ -185,8 +187,12 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
             {wine.available ? (
               <AgregarVinoFicha slug={wine.slug} nombre={wine.name} stock={wine.stock} />
             ) : (
-              <p className={styles.soldOut}>Agotado por ahora. Vuelve pronto o elige otro vino de la selección.</p>
+              <p className={styles.soldOut}>Agotado por ahora. Elige otro vino de la selección o recorre el catálogo.</p>
             )}
+            {/* Siempre un paso siguiente: si el vino está agotado, este es el botón principal. */}
+            <ButtonLink href="/vinos" variant={wine.available ? "secondary" : "primary"} size="lg" block>
+              Ver todos los vinos <Icon name="arrow" size={18} />
+            </ButtonLink>
             {wine.available && <EntregaEstimada />}
             <ul className={styles.perks}>
               <li>
@@ -210,9 +216,9 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
       </article>
 
       {related.length > 0 && (
-        <section className={styles.related} aria-labelledby="mismo-kit">
+        <section className={styles.related} aria-labelledby="misma-seleccion">
           <NumberedLabel>{wine.selectionName}</NumberedLabel>
-          <h2 id="mismo-kit" className={styles.relatedTitle}>
+          <h2 id="misma-seleccion" className={styles.relatedTitle}>
             De la misma selección.
           </h2>
           <ul className={styles.grid}>
@@ -228,6 +234,8 @@ async function FichaVino({ params }: { params: Promise<{ slug: string }> }) {
           </ul>
         </section>
       )}
+
+      <VerTodosVinos pregunta="¿Buscas algo distinto?" />
 
       {kits.length > 0 && (
         <section className={styles.related} aria-labelledby="en-kits">

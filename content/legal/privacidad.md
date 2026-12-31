@@ -37,7 +37,7 @@ Son indispensables para la relación que tienes con nosotros y para cumplir tu c
 
 - Procesar, confirmar y dar seguimiento a tu pedido.
 
-- Coordinar con el importador aliado y la paquetería la preparación y entrega de tu kit.
+- Coordinar con el importador aliado y la paquetería la preparación y entrega de tu pedido.
 
 - Verificar que eres mayor de 18 años.
 
@@ -67,7 +67,7 @@ Puedes retirar tu consentimiento en cualquier momento mediante el enlace "Darme 
 
 | Destinatario                                   | Datos                                                                                          | Finalidad                                                               | Consentimiento                                  |
 |----------------------------------------------------|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------|
-| Importadores aliados que surten tu pedido          | Nombre, teléfono, domicilio de entrega y contenido del pedido; datos fiscales si solicitas factura | Preparar y enviar tu kit, atender daños y devoluciones, y emitir tu factura | No se requiere: es necesario para cumplir tu compra |
+| Importadores aliados que surten tu pedido          | Nombre, teléfono, domicilio de entrega y contenido del pedido; datos fiscales si solicitas factura | Preparar y enviar tu pedido, atender daños y devoluciones, y emitir tu factura | No se requiere: es necesario para cumplir tu compra |
 | Empresas de paquetería (por ejemplo, Tres Guerras) | Nombre, teléfono y domicilio de entrega                                                            | Entregar tu pedido y, en su caso, recoger devoluciones                      | No se requiere: es necesario para cumplir tu compra |
 | Autoridades competentes                            | Los que sean requeridos                                                                            | Atender requerimientos legales                                              | No se requiere: por mandato de ley                  |
 

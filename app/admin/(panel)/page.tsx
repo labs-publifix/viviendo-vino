@@ -197,7 +197,7 @@ function Comunidad({ c }: { c: NonNullable<Inicio["comunidad"]> }) {
       </div>
       <ul className={s.actions} data-n={5}>
         <Accion valor={c.lista_semana} label="Nuevos en la lista" nota={`${plural(c.lista_total, "persona", "personas")} en total`} href="/admin/comunidad/lista-de-espera" />
-        <Accion valor={c.quiz_semana} label="Quizzes terminados" nota="Perfil y kit recomendado" href="/admin/contenido/quiz" />
+        <Accion valor={c.quiz_semana} label="Quizzes terminados" nota="Vino recomendado" href="/admin/contenido/quiz" />
         <Accion valor={c.scans_semana} label="Etiquetas escaneadas" nota="Wine Scan" href="/admin/contenido/wine-scan" />
         <Accion valor={c.guias_semana} label="Guías pedidas" nota="PDF del blog" href="/admin/comunidad/guias" />
         <Accion valor={c.anuncios_activos} label="Mensajes en la marquesina" nota="Activos ahora" href="/admin/anuncios" />

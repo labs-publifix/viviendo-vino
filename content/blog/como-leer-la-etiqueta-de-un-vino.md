@@ -99,6 +99,6 @@ Cuando tomes una botella, haz este recorrido en orden:
 
 Cinco datos, unos segundos. Con eso ya sabes mucho más que antes de voltear la botella.
 
-Y si un vino te gusta, tómale una foto a la etiqueta. Es la forma más sencilla de armar tu propia lista. Muy pronto podrás hacerlo con nuestro [Wine Scan](/wine-scan): le tomas una foto a la etiqueta y te ayuda a entender qué estás tomando.
+Y si un vino te gusta, tómale una foto a la etiqueta. Es la forma más sencilla de armar tu propia lista. Con nuestro [Wine Scan](/wine-scan), esa misma foto te explica qué estás tomando y te sugiere un vino parecido.
 
 Si quieres seguir aprendiendo, lee [a qué temperatura servir cada vino](/blog/a-que-temperatura-servir-cada-vino) o descubre [qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta).

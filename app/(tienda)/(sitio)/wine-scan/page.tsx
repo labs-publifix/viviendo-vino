@@ -411,7 +411,7 @@ export default function WineScanPage() {
               <QrCard titleId="qr-title-final" nivel={3} />
             </div>
             <ButtonLink href="/vinos" variant="link">
-              ¿Prefieres elegir ya? Ver vinos
+              ¿Prefieres elegir ya? Ver todos los vinos
             </ButtonLink>
             <p className={styles.fine}>Disfruta con moderación. Este contenido es solo para mayores de edad.</p>
           </div>

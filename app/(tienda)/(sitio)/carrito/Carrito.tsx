@@ -75,7 +75,7 @@ export function Carrito({ wines, umbralCentavos, maxBotellas }: { wines: VinoCar
           <p className={styles.emptyText}>Empieza por la selección de Rafa: desde 1 botella, o con uno de sus kits.</p>
           <div className={styles.emptyActions}>
             <ButtonLink href="/vinos" size="lg">
-              Ver vinos
+              Ver todos los vinos
             </ButtonLink>
             <ButtonLink href="/vinos#kits" variant="secondary" size="lg">
               Ver kits

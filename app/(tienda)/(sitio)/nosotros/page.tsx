@@ -132,7 +132,7 @@ export default function Nosotros() {
           ))}
         </ol>
         <Link href="/vinos" className={styles.arrowLink}>
-          Ver el catálogo <Icon name="arrow" size={16} />
+          Ver todos los vinos <Icon name="arrow" size={16} />
         </Link>
       </section>
 
@@ -175,7 +175,7 @@ export default function Nosotros() {
         </div>
       </section>
 
-      {/* 6. Cierre: al constructor de kits (bloque oscuro, como el de la portada). */}
+      {/* 6. Cierre: al catálogo (bloque oscuro, como el de la portada). */}
       <DarkBlock aria-labelledby="cierre-title">
         <div className={styles.closing}>
           <div className={styles.closingCopy}>
@@ -188,7 +188,7 @@ export default function Nosotros() {
           </div>
           <div className={styles.closingActions}>
             <ButtonLink href="/vinos" tone="dark" size="lg">
-              Ver vinos →
+              Ver todos los vinos
             </ButtonLink>
             <p className={styles.closingNote}>Explora nuevos estilos y crea una experiencia hecha a tu gusto.</p>
           </div>

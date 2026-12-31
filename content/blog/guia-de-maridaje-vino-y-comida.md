@@ -90,7 +90,7 @@ El Montepulciano es de cuerpo pleno, con cereza y mora; el Primitivo di Manduria
 
 Entonces no la sigas. Estos principios son un punto de partida para cuando quieres que el vino y la comida se vean mejor juntos, no un examen. Lo que te gusta a ti siempre cuenta más.
 
-Si todavía no sabes qué estilo prefieres, descubre [qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta), recorre los [vinos del catálogo](/vinos) o [haz el quiz](/quiz) y te sugerimos un kit de 6 botellas.
+Si todavía no sabes qué estilo prefieres, descubre [qué tipo de vino te gusta](/blog/como-saber-que-tipo-de-vino-te-gusta), recorre los [vinos del catálogo](/vinos) o [haz el quiz](/quiz) y te decimos qué botella llevar.
 
 ## Llévala contigo
 

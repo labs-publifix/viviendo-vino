@@ -77,6 +77,6 @@ Antes de abrirlas, revisa [a qué temperatura servir cada vino](/blog/a-que-temp
 
 ## Cómo pedirlas
 
-En Viviendo Vino compras **desde 1 botella** y puedes mezclar las que quieras. Al juntar varias de la misma selección, llegas al envío gratis (lo explicamos en [Envíos](/envios)). Si prefieres algo ya armado, los [kits](/vinos#kits) traen 6 botellas y salen con envío gratis.
+En Viviendo Vino compras **desde 1 botella** y puedes mezclar las que quieras. Al juntar varias de la misma selección, llegas al envío gratis (lo explicamos en [Envíos](/envios)). Si prefieres algo ya armado, los [kits](/vinos#kits) son combinaciones que ya eligió Rafa.
 
 Pide con tiempo: el envío tarda hasta 7 días hábiles. Y si es para regalar, en [qué vino regalar en Navidad](/blog/que-vino-regalar) tienes más ideas.

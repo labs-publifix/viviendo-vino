@@ -77,7 +77,7 @@ export default async function Blog() {
           </h2>
           <div className={styles.closingActions}>
             <ButtonLink href="/vinos" tone="dark" size="lg">
-              Ver vinos
+              Ver todos los vinos
             </ButtonLink>
             <ButtonLink href="/quiz" variant="secondary" tone="dark" size="lg">
               Hacer el quiz

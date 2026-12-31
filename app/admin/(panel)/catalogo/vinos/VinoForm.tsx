@@ -272,11 +272,6 @@ export function VinoForm({ vino, categorias, aliados, inventario, audio, vendido
                 {descuento !== null && precioAntes && <small>Descuento de {descuento} %: el cliente ahorra {pesos(precioAntes - precioNuevo)} por botella.</small>}
               </div>
             )}
-            {precioNuevo && (
-              <p className={styles.small}>
-                6 botellas de este vino: <strong>{pesos(precioNuevo * 6)}</strong>
-              </p>
-            )}
             {cambioPrecio && (
               <Notice kind="aviso">
                 Antes {pesos(vino.precioCentavos!)}. {vino.kits.length ? `También cambia el total de ${vino.kits.join(", ")}.` : ""} Las personas que ya tienen este vino en su carrito verán el precio nuevo.
@@ -375,7 +370,7 @@ function PerfilSabor({ perfil, tipo, errores }: { perfil: PerfilInput; tipo: str
             options={NIVELES_PERFIL[k].map((t, i) => ({ value: String(i), label: t })).filter((o) => o.label)}
           />
         ))}
-        <Select name="perfil_rol" label="Papel en una caja" value={p.rol} onChange={(x) => setP((o) => ({ ...o, rol: x }))} placeholder="Elige" error={errores.perfil_rol} options={Object.entries(ROLES).map(([value, label]) => ({ value, label }))} />
+        <Select name="perfil_rol" label="Papel en una compra de varias botellas" value={p.rol} onChange={(x) => setP((o) => ({ ...o, rol: x }))} placeholder="Elige" error={errores.perfil_rol} options={Object.entries(ROLES).map(([value, label]) => ({ value, label }))} />
       </div>
       {grupo("aromas", "Aromas", AROMAS)}
       {grupo("ocasiones", "Ocasiones", OCASIONES)}

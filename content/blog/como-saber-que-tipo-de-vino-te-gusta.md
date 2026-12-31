@@ -84,11 +84,11 @@ Muchas veces la gente dice que un vino "es dulce" cuando en realidad es afrutado
 
 ## Cómo probar sin gastar de más
 
-La forma más sencilla de saber qué te gusta es comparar. En una caja de 6 puedes llevar varios estilos y descubrir cuál te gusta más en unas semanas. Dentro de una selección puedes mezclar blancos, rosados, tintos y espumosos en el mismo kit.
+La forma más sencilla de saber qué te gusta es comparar. No hace falta comprar mucho: con dos botellas de estilos distintos ya puedes notar la diferencia. Compras desde 1 botella y mezclas blancos, rosados, tintos y espumosos como quieras.
 
 Te dejamos tres caminos:
 
-- Lee [cómo armar tu primera caja de vino](/blog/tu-primera-caja-de-vino) y elige tú.
+- Lee [cómo elegir tus primeros vinos](/blog/tu-primera-caja-de-vino) y elige tú.
 - [Haz el quiz](/quiz): dinos qué plan tienes y qué habrá en la mesa, y te decimos qué botella llevar.
 - Recorre los [vinos del catálogo](/vinos): compras desde 1 botella.
 

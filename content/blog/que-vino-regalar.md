@@ -27,7 +27,7 @@ preguntas:
   - pregunta: "¿Qué vino regalar si no sé qué le gusta?"
     respuesta: "Un espumoso casi siempre funciona, porque se abre para brindar y gusta a mucha gente. Otra opción es regalar dos botellas distintas, por ejemplo un tinto y un espumoso, para que la persona descubra cuál prefiere."
   - pregunta: "¿Cuántas botellas conviene regalar?"
-    respuesta: "Una botella especial es un buen regalo por sí sola. Dos botellas distintas invitan a comparar. Y un kit de 6 es un regalo para varias semanas, o para una familia que se reúne seguido."
+    respuesta: "Una botella especial es un buen regalo por sí sola. Dos botellas distintas invitan a comparar. Y con varias botellas el regalo dura semanas, ideal para una familia que se reúne seguido."
   - pregunta: "¿Puedo enviar el vino directo a la persona que lo va a recibir?"
     respuesta: "Sí: en el checkout capturas la dirección donde quieres que llegue. Por ser bebida alcohólica, lo debe recibir una persona mayor de 18 años, y la paquetería puede pedirle una identificación."
 publicado: true
@@ -68,7 +68,7 @@ Si el Prosecco ya es un clásico en su mesa, sorpréndelo con un espumoso rosado
 |---|---|
 | Un detalle que se note | 1 botella especial, como el Amarone |
 | Que descubra qué le gusta | 2 botellas distintas: un tinto y un espumoso |
-| Que le dure toda la temporada | Un [kit de 6 con envío gratis](/vinos#kits), combinado por Rafa |
+| Que le dure toda la temporada | Varias botellas a tu gusto o un [kit combinado por Rafa](/vinos#kits) |
 
 Puedes mezclar los vinos que quieras de la selección. Cada selección llega en su propio envío, y el envío es gratis cuando sus botellas suman el monto que indicamos en [Envíos](/envios). El costo exacto lo ves en el carrito antes de pagar.
 
